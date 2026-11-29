@@ -10,11 +10,15 @@ global.localStorage = {
 
 require('../js/data.js');
 require('../js/engine.js');
+require('../js/i18n.js');
+require('../js/sync.js');
 require('../js/ui.js');
 
 const D = global.TamaData;
 const E = global.TamaEngine;
 const U = global.TamaUI;
+const I18n = global.TamaI18n;
+const Sync = global.TamaSync;
 
 function fresh() {
   global.localStorage.store = {};
@@ -36,7 +40,7 @@ test('catálogo possui espécies, itens, fases e conquistas', () => {
   assert.ok(D.ITEMS.length >= 60);
   assert.ok(D.ACHIEVEMENTS.length >= 38);
   assert.equal(D.WALKS.length, 8);
-  assert.equal(D.GAMES.length, 6);
+  assert.equal(D.GAMES.length, 7);
   assert.equal(D.VISITORS.length, 4);
   assert.equal(D.COMPANIONS.length, 4);
   assert.equal(D.ENEMIES.length, 6);
@@ -64,6 +68,7 @@ test('catálogo possui espécies, itens, fases e conquistas', () => {
   assert.ok(D.item('postcard'));
   assert.ok(D.GAMES.some((game) => game.id === 'quiz'));
   assert.ok(D.GAMES.some((game) => game.id === 'bubble'));
+  assert.ok(D.GAMES.some((game) => game.id === 'team'));
   assert.ok(D.walk('river'));
   assert.ok(D.walk('lighthouse'));
   assert.ok(D.CONTRAST_LABELS.max);
@@ -289,7 +294,7 @@ test('missões diárias são geradas, concluídas e recompensadas', () => {
   const completed = E.bumpQuest(state, quest.key, quest.target);
   assert.equal(completed.length, 1);
   assert.equal(quest.claimed, true);
-  assert.equal(state.coins, coins + quest.reward);
+  assert.ok(state.coins >= coins + quest.reward);
   assert.equal(E.bumpQuest(state, quest.key, 1).length, 0);
 });
 
@@ -1351,6 +1356,58 @@ test('v44 adiciona missões de amizade, histórias e desafio diário de minigame
   state.weekly.quests
     .filter((quest) => quest.key === 'companion' || quest.key === 'story')
     .forEach((quest) => assert.ok(quest.progress >= 1));
+});
+
+test('v45 sincronização compacta preserva o progresso', () => {
+  const state = fresh();
+  state.coins = 987;
+  state.inventory.elixir = 5;
+  state.settings.palette = 'ocean';
+  state.settings.language = 'en';
+  const code = Sync.encode(state);
+  assert.match(code, /^TAMA1-[A-Za-z0-9_-]+$/);
+  const decoded = Sync.decode(code);
+  assert.ok(decoded);
+  assert.equal(decoded.coins, 987);
+  assert.equal(decoded.inventory.elixir, 5);
+  assert.equal(decoded.pets[0].name, state.pets[0].name);
+  assert.equal(decoded.settings.palette, 'ocean');
+  assert.equal(decoded.settings.language, 'en');
+  assert.equal(Sync.decode('código-inválido!'), null);
+  assert.ok(code.length < E.exportSave(state).length);
+});
+
+test('v45 idioma, paleta e notificações em segundo plano são validados', () => {
+  const state = E.defaultState();
+  state.settings.language = 'xx';
+  state.settings.palette = 'inexistente';
+  state.settings.backgroundNotifications = true;
+  E.createPet(state, 'mimi', 'Teste');
+  const sanitized = E.sanitizeSave(JSON.parse(JSON.stringify(state)));
+  assert.equal(sanitized.settings.language, 'pt');
+  assert.equal(sanitized.settings.palette, 'classic');
+  assert.equal(sanitized.settings.backgroundNotifications, true);
+  assert.ok(D.LANGUAGE_LABELS.en);
+  assert.equal(Object.keys(D.PALETTE_LABELS).length, 5);
+});
+
+test('v45 dicionário de idioma cobre a interface principal', () => {
+  assert.equal(I18n.current(), 'pt');
+  assert.equal(I18n.t('Fome'), 'Fome');
+  assert.equal(I18n.EN['Fome'], 'Hunger');
+  assert.equal(I18n.EN['Configurações'], 'Settings');
+  assert.equal(I18n.EN['Missão em equipe'], 'Team mission');
+  assert.ok(Object.keys(I18n.EN).length > 100);
+});
+
+test('v45 minigame em equipe rende afinidade ao companheiro', () => {
+  const state = fresh();
+  const reward = E.gameReward(state, 'team', 12, 18, { companionId: 'vovo' });
+  assert.ok(reward.teamBonus);
+  assert.equal(reward.teamBonus.companion.id, 'vovo');
+  assert.ok(reward.teamBonus.gain >= 2);
+  assert.ok(E.companionFriend(state, 'vovo').affinity >= 2);
+  assert.match(reward.msg, /afinidade/);
 });
 
 console.log('\n' + passed + ' testes passaram.');

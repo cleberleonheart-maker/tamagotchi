@@ -6,6 +6,8 @@
   var A = global.TamaAudio;
   var Games = global.TamaGames;
   var D = global.TamaData;
+  var I18n = global.TamaI18n;
+  var Sync = global.TamaSync;
 
   var state = null;
   var currentTab = 'inventory';
@@ -717,7 +719,12 @@
             }
           }
           if (key === 'reminderMorning' || key === 'reminderEvening' || key.indexOf('routine:') === 0) scheduleReminders();
-          if (key === 'theme' || key === 'contrast' || key === 'fontSize' || key === 'reduceMotion' || key === 'visualCues' || key === 'narration' || key === 'narrationVoice' || key === 'narrationRate') UI.applyTheme(state);
+          if (key === 'backgroundNotifications') setupBackgroundNotifications(value);
+          if (key === 'language') {
+            I18n.setLanguage(value);
+            UI.render(state, { tab: currentTab });
+          }
+          if (key === 'theme' || key === 'palette' || key === 'contrast' || key === 'fontSize' || key === 'reduceMotion' || key === 'visualCues' || key === 'narration' || key === 'narrationVoice' || key === 'narrationRate') UI.applyTheme(state);
           if (key === 'theme') syncClock();
           UI.renderTopbar(state);
           persist();
@@ -740,35 +747,17 @@
     if (action === 'export-file') { exportSaveFile(); return { ok: true }; }
 
     if (action === 'import-save') {
-      UI.showImport(state, function (imported) {
-        state = imported;
-        unlockedCache = Object.keys(state.achievements);
-        questCache = (state.daily && state.daily.quests || []).map(function (quest) { return quest.claimed; });
-        weeklyCache = (state.weekly && state.weekly.quests || []).map(function (quest) { return quest.claimed; });
-        A.setEnabled(state.settings.sound);
-        A.setMusic(state.settings.music);
-        UI.closeModal();
-        refresh();
-        scheduleReminders();
-        UI.toast('Progresso importado com sucesso!', 'good');
-      });
+      UI.showImport(state, function (imported) { applyImportedState(imported); });
+      return { ok: true };
+    }
+
+    if (action === 'sync-save') {
+      UI.showSync(state, function (imported) { applyImportedState(imported, 'Progresso sincronizado!'); });
       return { ok: true };
     }
 
     if (action === 'restore-save') {
-      UI.showRestore(function (imported) {
-        state = imported;
-        unlockedCache = Object.keys(state.achievements);
-        questCache = (state.daily && state.daily.quests || []).map(function (quest) { return quest.claimed; });
-        weeklyCache = (state.weekly && state.weekly.quests || []).map(function (quest) { return quest.claimed; });
-        A.setEnabled(state.settings.sound);
-        A.setMusic(state.settings.music);
-        UI.applyTheme(state);
-        UI.closeModal();
-        refresh();
-        scheduleReminders();
-        UI.toast('Progresso restaurado com sucesso!', 'good');
-      });
+      UI.showRestore(function (imported) { applyImportedState(imported, 'Progresso restaurado com sucesso!'); });
       return { ok: true };
     }
 
@@ -812,6 +801,35 @@
     return null;
   }
 
+  function applyImportedState(imported, message) {
+    if (!imported) return false;
+    state = imported;
+    unlockedCache = Object.keys(state.achievements || {});
+    questCache = (state.daily && state.daily.quests || []).map(function (quest) { return quest.claimed; });
+    weeklyCache = (state.weekly && state.weekly.quests || []).map(function (quest) { return quest.claimed; });
+    A.setEnabled(state.settings.sound);
+    A.setMusic(state.settings.music);
+    I18n.setLanguage(state.settings.language || 'pt');
+    UI.applyTheme(state);
+    UI.closeModal();
+    refresh();
+    scheduleReminders();
+    setupBackgroundNotifications(!!state.settings.backgroundNotifications);
+    persist();
+    UI.toast(message || 'Progresso importado com sucesso!', 'good');
+    return true;
+  }
+
+  function teamGameOptions() {
+    var friends = (state.companions && state.companions.friends) || {};
+    var partner = D.COMPANIONS.slice().sort(function (a, b) {
+      var affinityA = friends[a.id] ? friends[a.id].affinity || 0 : 0;
+      var affinityB = friends[b.id] ? friends[b.id].affinity || 0 : 0;
+      return affinityB - affinityA;
+    })[0];
+    return partner ? { companionId: partner.id, companionName: partner.name } : null;
+  }
+
   function startGame(gameId) {
     if (!state || !state.pets.length) return null;
     var pet = E.activePet(state);
@@ -824,13 +842,14 @@
       return null;
     }
     UI.closeModal();
+    var gameOptions = gameId === 'team' ? teamGameOptions() : null;
     var started = Games.start(gameId, function (result) {
       var before = Object.keys(state.achievements);
       var questsBefore = (state.daily && state.daily.quests || []).map(function (quest) { return quest.claimed; });
-      var reward = E.gameReward(state, result.gameId, result.score, result.maxScore);
+      var reward = E.gameReward(state, result.gameId, result.score, result.maxScore, result.meta);
       afterAction(reward, { sound: 'level', fx: '🪙', fxCount: 5, achievementsBefore: before, questsBefore: questsBefore });
       UI.showGameResult(reward);
-    });
+    }, gameOptions);
     if (!started) UI.toast('Não foi possível iniciar o jogo.', 'bad');
     else A.play('game');
     return { ok: started };
@@ -916,6 +935,46 @@
       tag: 'tamavida-rotina-' + entry.key
     });
     persist();
+  }
+
+  function setupBackgroundNotifications(enabled) {
+    if (!enabled || !notificationsReady() || !('serviceWorker' in navigator) || !navigator.serviceWorker.ready) return;
+    navigator.serviceWorker.ready.then(function (registration) {
+      if (registration.periodicSync && registration.periodicSync.register) {
+        return registration.periodicSync.register('tamavida-care', { minInterval: 60 * 60 * 1000 });
+      }
+      if (registration.sync && registration.sync.register) return registration.sync.register('tamavida-care');
+      return null;
+    }).catch(function () { /* noop */ });
+  }
+
+  function clearShareLocation() {
+    try {
+      var url = new URL(location.href);
+      ['text', 'url', 'sync'].forEach(function (key) { url.searchParams.delete(key); });
+      url.hash = '';
+      history.replaceState(null, '', url.pathname + (url.search === '?' ? '' : url.search));
+    } catch (error) { /* noop */ }
+  }
+
+  function processSharedCode(code) {
+    var imported = Sync ? Sync.decode(code) : null;
+    if (!imported) { UI.toast('Não foi possível ler o código compartilhado.', 'bad'); return; }
+    UI.showConfirm('🔗 Sincronizar progresso?', 'Um progresso do TamaVida foi compartilhado com você.',
+      'Isso substitui o progresso atual deste dispositivo.', function () {
+        applyImportedState(imported, 'Progresso sincronizado!');
+      }, 'Importar');
+  }
+
+  function processSharedText(text) {
+    var value = String(text || '').trim();
+    if (!value) return;
+    var code = value.match(/(?:sync=|TAMA1-)[A-Za-z0-9_-]+/);
+    if (code) { processSharedCode(code[0].replace(/^sync=/, '')); return; }
+    E.addMoment(state, 'Momento compartilhado', value.slice(0, 180));
+    persist();
+    refresh();
+    UI.toast('Momento salvo no diário ilustrado!', 'good');
   }
 
   function scheduleReminders() {
@@ -1096,6 +1155,10 @@
       UI.showSoundCue(event.detail && event.detail.name);
     });
     state = E.load() || E.defaultState();
+    if (I18n) {
+      I18n.setLanguage(state.settings.language || 'pt');
+      I18n.observe();
+    }
     if (!state.inventory) state.inventory = {};
     if (!state.log) state.log = [];
     unlockedCache = Object.keys(state.achievements || {});
@@ -1209,6 +1272,7 @@
     });
 
     scheduleReminders();
+    setupBackgroundNotifications(!!state.settings.backgroundNotifications);
     setInterval(onTick, 1000);
     setInterval(persist, 10000);
     document.addEventListener('visibilitychange', function () {
@@ -1258,6 +1322,15 @@
     }
 
     var params = new URLSearchParams(location.search);
+    var syncCode = Sync ? Sync.readSync() : '';
+    var sharedText = params.get('text') || params.get('url') || '';
+    if (syncCode || sharedText) {
+      clearShareLocation();
+      setTimeout(function () {
+        if (syncCode) processSharedCode(syncCode);
+        else processSharedText(sharedText);
+      }, 600);
+    }
     var deepAction = params.get('action');
     if (deepAction === 'feed' || deepAction === 'play') {
       try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* noop */ }

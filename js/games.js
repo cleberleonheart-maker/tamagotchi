@@ -27,7 +27,7 @@
 
   function addCleanup(fn) { cleanup.push(fn); }
 
-  function close(score, maxScore) {
+  function close(score, maxScore, meta) {
     if (!current) return;
     generation += 1;
     current = null;
@@ -41,7 +41,7 @@
     var callback = onFinish;
     onFinish = null;
     if (callback && gameId && typeof score === 'number') {
-      callback({ gameId: gameId, score: score, maxScore: maxScore });
+      callback({ gameId: gameId, score: score, maxScore: maxScore, meta: meta || null });
     }
     gameId = null;
   }
@@ -514,13 +514,96 @@
     render();
   }
 
+  function playTeam(token, parts, options) {
+    var meta = options && options.companionId ? { companionId: options.companionId } : null;
+    var companion = (global.TamaData && global.TamaData.companion ? global.TamaData.companion(options && options.companionId) : null);
+    var helper = companion ? companion.emoji + ' ' + companion.name : '🤝 Amigo';
+    var tasks = [
+      { emoji: '🍗', label: 'Comida' },
+      { emoji: '🧼', label: 'Banho' },
+      { emoji: '🎾', label: 'Brincadeira' }
+    ];
+    var rounds = 18;
+    var round = 0;
+    var score = 0;
+    var target = 0;
+    var locked = false;
+    var roundTimer = null;
+    var assistTimer = null;
+
+    parts.arena.classList.add('team-arena');
+
+    function clearTimers() {
+      clearTimeout(roundTimer);
+      clearTimeout(assistTimer);
+      roundTimer = null;
+      assistTimer = null;
+    }
+
+    function nextRound() {
+      if (!alive(token)) return;
+      clearTimers();
+      round += 1;
+      if (round > rounds) { close(score, rounds, meta); return; }
+      locked = false;
+      target = Math.floor(Math.random() * tasks.length);
+      var assisted = round % 5 === 4;
+      parts.arena.innerHTML =
+        '<div class="team-partner" role="status">' + esc(helper) + (assisted ? ' assume esta rodada!' : ' conta com você!') + '</div>' +
+        '<div class="team-prompt" role="status">' + (assisted ? '🤝 Ajuda do amigo' : 'Traga ' + tasks[target].emoji + ' ' + tasks[target].label) + '</div>' +
+        '<div class="team-options">' + tasks.map(function (task, index) {
+          return '<button type="button" class="team-task" data-task="' + index + '" aria-label="' + (index + 1) + ' — ' + esc(task.label) + '"><kbd>' + (index + 1) + '</kbd>' + task.emoji + '</button>';
+        }).join('') + '</div>';
+      Array.prototype.forEach.call(parts.arena.querySelectorAll('.team-task'), function (button) {
+        button.addEventListener('click', function () { choose(Number(button.dataset.task)); });
+      });
+      if (assisted) {
+        locked = true;
+        assistTimer = setTimeout(function () {
+          if (!alive(token)) return;
+          score += 1;
+          setScore(parts, score);
+          if (global.TamaAudio) global.TamaAudio.play('happy');
+          nextRound();
+        }, 650);
+      } else {
+        roundTimer = setTimeout(nextRound, 1500);
+      }
+    }
+
+    function choose(index) {
+      if (!alive(token) || locked) return;
+      if (index !== target) {
+        if (global.TamaAudio) global.TamaAudio.play('error');
+        return;
+      }
+      locked = true;
+      clearTimers();
+      score += 1;
+      setScore(parts, score);
+      if (global.TamaAudio) global.TamaAudio.play('happy');
+      roundTimer = setTimeout(nextRound, 250);
+    }
+
+    keyHandler = function (event) {
+      var index = Number(event.key) - 1;
+      if (index >= 0 && index < tasks.length) {
+        event.preventDefault();
+        choose(index);
+      }
+    };
+    addCleanup(clearTimers);
+    startTimer(parts, 30, rounds, function () { return Math.min(score, rounds); });
+    nextRound();
+  }
+
   function esc(value) {
     return String(value).replace(/[&<>"']/g, function (ch) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
     });
   }
 
-  function start(id, callback) {
+  function start(id, callback, options) {
     if (current) return false;
     root = document.getElementById('gameRoot');
     if (!root) return false;
@@ -536,9 +619,10 @@
       memory: ' Mouse/toque: clique nas cores. Teclado: teclas 1 a 4.',
       fish: ' Mouse/toque: clique nos peixes. Teclado: teclas 1 a 5.',
       quiz: ' Mouse/toque: escolha uma resposta. Teclado: teclas 1 a 3.',
-      bubble: ' Mouse/toque: clique na bolha certa. Teclado: teclas 1 a 9.'
+      bubble: ' Mouse/toque: clique na bolha certa. Teclado: teclas 1 a 9.',
+      team: ' Mouse/toque: escolha a tarefa pedida. Teclado: teclas 1 a 3.'
     };
-    var seconds = id === 'memory' ? 45 : id === 'quiz' ? 30 : id === 'bubble' ? 25 : 20;
+    var seconds = id === 'memory' ? 45 : id === 'quiz' ? 30 : id === 'bubble' || id === 'team' ? 30 : 20;
     var parts = shell(definition.emoji + ' ' + definition.name, definition.desc + (hints[id] || ''), seconds);
     if (id === 'catch') playCatch(token, parts);
     else if (id === 'tap') playTap(token, parts);
@@ -546,6 +630,7 @@
     else if (id === 'fish') playFish(token, parts);
     else if (id === 'quiz') playQuiz(token, parts);
     else if (id === 'bubble') playBubble(token, parts);
+    else if (id === 'team') playTeam(token, parts, options);
     else { close(); return false; }
     if (parts.arena.focus) parts.arena.focus();
     return true;

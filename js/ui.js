@@ -138,6 +138,7 @@
     var settings = state.settings || {};
     document.body.dataset.contrast = settings.contrast || 'normal';
     document.body.dataset.font = settings.fontSize || 'normal';
+    document.body.dataset.palette = settings.palette || 'classic';
     document.body.dataset.motion = settings.reduceMotion ? 'reduce' : 'normal';
     document.body.dataset.cues = settings.visualCues === false ? 'off' : 'on';
     document.body.dataset.narration = settings.narration ? 'on' : 'off';
@@ -1401,6 +1402,7 @@
       { key: 'music', icon: '🎵', title: 'Música ambiente', sub: 'Melodia suave em segundo plano' },
       { key: 'ambientSound', icon: '🌦️', title: 'Sons do clima', sub: 'Chuva, neve e noite em segundo plano' },
       { key: 'notifications', icon: '🔔', title: 'Notificações', sub: 'Avisos quando precisar de cuidados' },
+      { key: 'backgroundNotifications', icon: '📡', title: 'Notificações em segundo plano', sub: 'Avisos mesmo com o app fechado (quando suportado)' },
       { key: 'vibration', icon: '📳', title: 'Vibração', sub: 'Feedback tátil em ações (quando suportado)' },
       { key: 'reduceMotion', icon: '🎞️', title: 'Reduzir movimento', sub: 'Desliga animações e transições' },
       { key: 'visualCues', icon: '👁️', title: 'Avisos visuais de som', sub: 'Mostra um sinal quando há efeito sonoro' },
@@ -1425,6 +1427,14 @@
       '<div class="settings-row"><div><b>🎨 Tema</b><small>Escolha o visual da interface</small></div>' +
       '<select id="themeSelect" style="border:1px solid var(--border-strong);border-radius:9px;background:var(--surface-2);color:var(--text);padding:6px">' +
         [['auto', 'Automático'], ['day', 'Dia'], ['night', 'Noite']].map(function (pair) { return '<option value="' + pair[0] + '"' + (pair[0] === theme ? ' selected' : '') + '>' + pair[1] + '</option>'; }).join('') +
+      '</select></div>' +
+      '<div class="settings-row"><div><b>🌈 Paleta de cores</b><small>Muda as cores do app</small></div>' +
+      '<select id="paletteSelect" style="border:1px solid var(--border-strong);border-radius:9px;background:var(--surface-2);color:var(--text);padding:6px">' +
+        Object.keys(DATA.PALETTE_LABELS).map(function (key) { return '<option value="' + key + '"' + (key === state.settings.palette ? ' selected' : '') + '>' + DATA.PALETTE_LABELS[key] + '</option>'; }).join('') +
+      '</select></div>' +
+      '<div class="settings-row"><div><b>🌐 Idioma</b><small>Muda o idioma da interface</small></div>' +
+      '<select id="languageSelect" style="border:1px solid var(--border-strong);border-radius:9px;background:var(--surface-2);color:var(--text);padding:6px">' +
+        Object.keys(DATA.LANGUAGE_LABELS).map(function (key) { return '<option value="' + key + '"' + (key === state.settings.language ? ' selected' : '') + '>' + DATA.LANGUAGE_LABELS[key] + '</option>'; }).join('') +
       '</select></div>' +
       '<div class="settings-row"><div><b>🌗 Contraste</b><small>Deixa textos e botões mais nítidos</small></div>' +
       '<select id="contrastSelect" style="border:1px solid var(--border-strong);border-radius:9px;background:var(--surface-2);color:var(--text);padding:6px">' +
@@ -1489,6 +1499,14 @@
         $('#themeSelect', modal).addEventListener('change', function (event) {
           state.settings.theme = event.target.value;
           if (handlers && handlers.onChange) handlers.onChange('theme', state.settings.theme);
+        });
+        $('#paletteSelect', modal).addEventListener('change', function (event) {
+          state.settings.palette = event.target.value;
+          if (handlers && handlers.onChange) handlers.onChange('palette', state.settings.palette);
+        });
+        $('#languageSelect', modal).addEventListener('change', function (event) {
+          state.settings.language = event.target.value;
+          if (handlers && handlers.onChange) handlers.onChange('language', state.settings.language);
         });
         $('#contrastSelect', modal).addEventListener('change', function (event) {
           state.settings.contrast = event.target.value;
@@ -1641,6 +1659,54 @@
           var code = $('#importCode', modal).value;
           var imported = E.importSave(code);
           if (!imported) { toast('Código inválido!', 'bad'); return false; }
+          onImport(imported);
+          return false;
+        } }
+      ]
+    });
+  }
+
+  function showSync(state, onImport) {
+    var sync = global.TamaSync;
+    var code = sync ? sync.encode(state) : '';
+    var link = sync && code ? sync.syncUrl(code) : '';
+    openModal({
+      title: '🔗 Sincronizar progresso',
+      sub: 'Código compacto para transferir seu progresso com segurança.',
+      body: '<div class="field"><label for="syncCode">Código de sincronização</label><textarea id="syncCode" readonly rows="3">' + esc(code) + '</textarea></div>' +
+        '<div class="field"><label for="syncLink">Link de sincronização</label><input id="syncLink" type="text" readonly value="' + esc(link) + '"></div>' +
+        '<div class="field"><label for="syncInput">Colar código ou link</label><textarea id="syncInput" rows="3" placeholder="Cole aqui o código ou o link..."></textarea></div>' +
+        '<p class="muted">Abra este link em outro dispositivo ou compartilhe o código para importar o progresso.</p>',
+      actions: [
+        { label: 'Fechar', cls: 'ghost' },
+        { label: '📋 Copiar código', cls: 'ghost', onClick: function (modal) {
+          var area = $('#syncCode', modal);
+          area.select();
+          try {
+            document.execCommand('copy');
+            state.lastExportAt = Date.now();
+            toast('Código copiado!', 'good');
+          } catch (error) { toast('Selecione e copie manualmente.', 'bad'); }
+          return false;
+        } },
+        { label: '🔗 Compartilhar', cls: 'ghost', onClick: function (modal) {
+          var value = $('#syncLink', modal).value;
+          if (global.navigator && navigator.share) {
+            navigator.share({ title: 'TamaVida', text: 'Sincronize meu bichinho!', url: value })
+              .catch(function () { /* noop */ });
+          } else {
+            var input = $('#syncLink', modal);
+            input.select();
+            try { document.execCommand('copy'); toast('Link copiado!', 'good'); }
+            catch (error) { toast('Copie o link manualmente.', 'bad'); }
+          }
+          return false;
+        } },
+        { label: 'Aplicar', cls: 'primary', onClick: function (modal) {
+          var pasted = $('#syncInput', modal).value.trim();
+          var match = pasted.match(/(?:sync=|TAMA1-)[A-Za-z0-9_-]+/);
+          var imported = sync ? sync.decode(match ? match[0].replace(/^sync=/, '') : pasted) : null;
+          if (!imported) { toast('Não foi possível ler o código.', 'bad'); return false; }
           onImport(imported);
           return false;
         } }
@@ -1839,6 +1905,7 @@
     showChangelog: showChangelog,
     showExport: showExport,
     showImport: showImport,
+    showSync: showSync,
     showRestore: showRestore,
     showStory: showStory,
     showReset: showReset,

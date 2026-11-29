@@ -1,17 +1,19 @@
-const CACHE_NAME = 'tamavida-v44';
+const CACHE_NAME = 'tamavida-v45';
 const CACHE_PREFIX = 'tamavida-';
 const CACHE_VERSION = CACHE_NAME.slice(CACHE_PREFIX.length).replace('v', '');
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=44',
-  './js/data.js?v=44',
-  './js/audio.js?v=44',
-  './js/engine.js?v=44',
-  './js/games.js?v=44',
-  './js/ui.js?v=44',
-  './js/app.js?v=44',
-  './manifest.json?v=44',
+  './styles.css?v=45',
+  './js/data.js?v=45',
+  './js/audio.js?v=45',
+  './js/engine.js?v=45',
+  './js/i18n.js?v=45',
+  './js/sync.js?v=45',
+  './js/games.js?v=45',
+  './js/ui.js?v=45',
+  './js/app.js?v=45',
+  './manifest.json?v=45',
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -37,14 +39,42 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
+function careNotification(title, body, tag) {
+  return self.registration.showNotification(title, {
+    body: body,
+    icon: './icons/icon-192.png',
+    badge: './icons/icon-192.png',
+    tag: tag || 'tamavida-care',
+    data: { action: 'feed' }
+  });
+}
+
+self.addEventListener('push', (event) => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; } catch (error) { payload = { body: event.data ? event.data.text() : '' }; }
+  event.waitUntil(careNotification(payload.title || '🐾 TamaVida', payload.body || 'Seu bichinho precisa de você!', payload.tag));
+});
+
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag !== 'tamavida-care') return;
+  event.waitUntil(careNotification('⏰ Hora de cuidar do seu bichinho', 'Alimente, brinque ou dê banho para manter tudo em dia.', 'tamavida-periodic'));
+});
+
+self.addEventListener('sync', (event) => {
+  if (event.tag !== 'tamavida-care') return;
+  event.waitUntil(careNotification('🐾 TamaVida', 'Seu bichinho está esperando por você!', 'tamavida-sync'));
+});
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  const action = (event.notification.data && event.notification.data.action) || 'feed';
+  const target = './index.html?action=' + encodeURIComponent(action);
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {
-        if ('focus' in client) return client.focus();
+        if ('focus' in client) { client.focus(); return client.navigate(target); }
       }
-      if (self.clients.openWindow) return self.clients.openWindow('./?action=feed');
+      if (self.clients.openWindow) return self.clients.openWindow(target);
       return null;
     })
   );

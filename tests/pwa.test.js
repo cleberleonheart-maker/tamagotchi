@@ -83,13 +83,39 @@ test('v43 expõe companheiros, restauração e recursos de acessibilidade', () =
   assert.ok(ui.includes('function showStory('));
 });
 
+test('v45 expõe idiomas, paletas, sincronização e minigame cooperativo', () => {
+  const html = read('index.html');
+  const css = read('styles.css');
+  const ui = read('js/ui.js');
+  const app = read('js/app.js');
+  const worker = read('service-worker.js');
+  const manifest = JSON.parse(read('manifest.json'));
+  assert.ok(html.includes('data-action="sync-save"'));
+  assert.ok(html.includes('js/i18n.js'));
+  assert.ok(html.includes('js/sync.js'));
+  assert.ok(ui.includes('function showSync('));
+  assert.ok(ui.includes('languageSelect'));
+  assert.ok(ui.includes('paletteSelect'));
+  assert.ok(app.includes('processSharedCode('));
+  assert.ok(app.includes('setupBackgroundNotifications('));
+  assert.ok(css.includes("body[data-palette='ocean']"));
+  assert.ok(css.includes('.team-arena'));
+  assert.ok(D.GAMES.some((game) => game.id === 'team'));
+  assert.equal(Object.keys(D.PALETTE_LABELS).length, 5);
+  assert.equal(Object.keys(D.LANGUAGE_LABELS).length, 2);
+  assert.ok(manifest.share_target && manifest.share_target.params.text === 'text');
+  assert.match(worker, /addEventListener\('push'/);
+  assert.match(worker, /addEventListener\('periodicsync'/);
+  assert.match(worker, /addEventListener\('sync'/);
+});
+
 test('v44 expõe backup em arquivo, desafio diário e narração configurável', () => {
   const html = read('index.html');
   const css = read('styles.css');
   const ui = read('js/ui.js');
   const app = read('js/app.js');
   const engine = read('js/engine.js');
-  assert.equal(D.VERSION, 'v44');
+  assert.equal(D.VERSION, 'v45');
   assert.ok(html.includes('data-action="export-file"'));
   assert.ok(ui.includes('narrationVoiceSelect'));
   assert.ok(ui.includes('narrationRateSelect'));

@@ -549,6 +549,7 @@
         sound: true, music: false, ambientSound: true, notifications: false, reminderMorning: '08:00', reminderEvening: '20:00',
         speed: 3, theme: 'auto', contrast: 'normal', fontSize: 'normal', reduceMotion: false, visualCues: true, vibration: true,
         narration: false, narrationRate: 1, narrationVoice: 'default',
+        language: 'pt', palette: 'classic', backgroundNotifications: false,
         shortcuts: { feed: 'Space', shop: 'KeyC', games: 'KeyJ', help: 'Slash' }
       },
       lastExportAt: 0,
@@ -687,6 +688,9 @@
       vibration: settings.vibration !== false,
       narration: settings.narration === true,
       narrationRate: DATA.NARRATION_RATE_LABELS[Number(settings.narrationRate)] ? Number(settings.narrationRate) : 1,
+      language: DATA.LANGUAGE_LABELS[settings.language] ? settings.language : 'pt',
+      palette: DATA.PALETTE_LABELS[settings.palette] ? settings.palette : 'classic',
+      backgroundNotifications: settings.backgroundNotifications === true,
       narrationVoice: (function (value) {
         return value === 'default' || /^[\p{L}\p{N}_. -]{1,120}$/u.test(value) ? value.slice(0, 120) : 'default';
       })(String(settings.narrationVoice || 'default')),
@@ -1263,6 +1267,22 @@
       unlocked.push(gift);
     });
     return unlocked;
+  }
+
+  function awardCompanionAffinity(state, companionId, amount, timestamp) {
+    if (!state) return null;
+    var companion = DATA.companion(companionId);
+    var friend = companionFriend(state, companionId);
+    if (!companion || !friend) return null;
+    var gain = Math.floor(clamp(amount, 0, 100));
+    friend.affinity = Math.floor(num(friend.affinity, 0, 0, 100000) + gain);
+    friend.visits = savedCounter(friend.visits, 0) + 1;
+    friend.lastDay = dateKey(new Date(timestamp || now()));
+    var stories = unlockCompanionStories(state, companion, friend, timestamp);
+    var gifts = unlockCompanionGifts(state, companion, friend, timestamp);
+    if (stories.length || gifts.length) bumpQuest(state, 'companion', 1, timestamp);
+    addLog(state, '🤝 ' + companion.name + ': amizade +' + gain + '.', 'good');
+    return { companion: companion, friend: friend, gain: gain, stories: stories, gifts: gifts };
   }
 
   function bumpCompanionRequests(state, key, amount, timestamp) {
@@ -2005,7 +2025,7 @@
     return { ok: true, msg: battle.log[battle.log.length - 1], damage: damage, enemyDamage: enemyDamage, hp: battle.hp, enemyHp: battle.enemyHp };
   }
 
-  function gameReward(state, gameId, score, maxScore) {
+  function gameReward(state, gameId, score, maxScore, meta) {
     var pet = activePet(state);
     if (!pet) return { ok: false, msg: '' };
     score = clamp(Math.round(score), 0, maxScore);
@@ -2037,6 +2057,11 @@
       loot = { name: fish.name, emoji: fish.emoji, itemId: fish.itemId, amount: amount };
       addLog(state, 'Pesca: ' + amount + 'x ' + fish.name + ' ' + fish.emoji + '.', 'good');
     }
+    var teamBonus = null;
+    if (gameId === 'team' && meta && meta.companionId) {
+      teamBonus = awardCompanionAffinity(state, meta.companionId, 2 + Math.round(ratio * 4));
+      if (teamBonus) addLog(state, 'Equipe com ' + teamBonus.companion.name + ': afinidade +' + teamBonus.gain + '.', 'good');
+    }
     pet.message = ratio > 0.7 ? 'Ganhei! Somos ótimos juntos! 🏆' : 'Foi divertido! Vamos de novo?';
     checkAchievements(state, pet);
     return {
@@ -2045,7 +2070,10 @@
       coins: coins,
       xp: xp,
       loot: loot,
-      msg: 'Pontuação ' + score + '/' + maxScore + ' • +' + coins + ' 🪙 • +' + xp + ' XP' + (loot ? ' • +' + loot.amount + 'x ' + loot.name : ''),
+      teamBonus: teamBonus,
+      msg: 'Pontuação ' + score + '/' + maxScore + ' • +' + coins + ' 🪙 • +' + xp + ' XP' +
+        (loot ? ' • +' + loot.amount + 'x ' + loot.name : '') +
+        (teamBonus ? ' • 🤝 ' + teamBonus.companion.name + ' +' + teamBonus.gain + ' afinidade' : ''),
       ratio: ratio
     };
   }
@@ -2191,6 +2219,7 @@
     ensureCompanions: ensureCompanions,
     bumpCompanionRequests: bumpCompanionRequests,
     unlockCompanionGifts: unlockCompanionGifts,
+    awardCompanionAffinity: awardCompanionAffinity,
     readCompanionStory: readCompanionStory,
     focusStart: focusStart,
     focusStop: focusStop,

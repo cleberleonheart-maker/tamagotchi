@@ -5,7 +5,12 @@
   "description": "Tamagotchi completo em PWA com evolução, aniversário, foco, figurinhas, ofertas, passeios, batalhas RPG, diário ilustrado, missões, streak, oficina, acessibilidade e funcionamento offline.",
   "scripts": {
     "test": "node tests/engine.test.js && node tests/pwa.test.js",
-    "check": "node --check js/data.js && node --check js/audio.js && node --check js/engine.js && node --check js/games.js && node --check js/ui.js && node --check js/app.js && node --check service-worker.js && node --check tests/engine.test.js && node --check tests/pwa.test.js",
+    "test:e2e": "playwright test",
+    "test:all": "npm run check && npm test && npm run test:e2e",
+    "check": "node --check js/data.js && node --check js/audio.js && node --check js/engine.js && node --check js/i18n.js && node --check js/sync.js && node --check js/games.js && node --check js/ui.js && node --check js/app.js && node --check service-worker.js && node --check playwright.config.js && node --check tests/engine.test.js && node --check tests/pwa.test.js && node --check tests/e2e/app.spec.js",
     "start": "python3 -m http.server 8080"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.50.0"
   }
 }

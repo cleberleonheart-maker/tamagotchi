@@ -35,6 +35,23 @@ body[data-theme='day'] {
   --shadow: 0 16px 40px rgba(81, 57, 150, 0.16);
 }
 
+body[data-palette='candy'] {
+  --primary: #ff6fae; --primary-2: #ff9ec7; --pink: #ff8fb1; --green: #7fe0c4;
+  --yellow: #ffd98a; --blue: #8fc9ff; --red: #ff7d92;
+}
+body[data-palette='forest'] {
+  --primary: #4fae7a; --primary-2: #86d29b; --pink: #f0a0a0; --green: #7ddc8c;
+  --yellow: #e8d47a; --blue: #7fc4c9; --red: #e8837b;
+}
+body[data-palette='ocean'] {
+  --primary: #3f9fd8; --primary-2: #66c8e8; --pink: #f39ac4; --green: #62d6bd;
+  --yellow: #f2d47c; --blue: #63bdf2; --red: #f07f96;
+}
+body[data-palette='sunset'] {
+  --primary: #e0784f; --primary-2: #f2a45f; --pink: #ff9b8a; --green: #8ecf9a;
+  --yellow: #ffcf7a; --blue: #8fb2e8; --red: #e97a74;
+}
+
 * { box-sizing: border-box; }
 
 html { scroll-behavior: smooth; }
@@ -923,6 +940,17 @@ body[data-theme='day'] .field input, body[data-theme='day'] .field textarea, bod
 .memory-btn:hover { transform: scale(1.04); }
 .memory-btn.lit { filter: brightness(1.7); transform: scale(1.07); opacity: 1; }
 .memory-btn.wrong { animation: trainShake .35s; }
+
+.team-arena { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.team-partner { font-weight: 800; color: var(--green); }
+.team-prompt { font-size: 1.25rem; font-weight: 800; text-align: center; min-height: 2rem; }
+.team-options { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.team-task {
+  width: 92px; height: 92px; border-radius: 18px; border: 2px solid rgba(255, 255, 255, .22);
+  background: rgba(255, 255, 255, .12); color: var(--text); font-size: 2.2rem; cursor: pointer;
+}
+.team-task:hover { transform: translateY(-3px); border-color: var(--green); }
+.team-task kbd { display: block; font-size: .7rem; color: var(--muted); }
 
 .game-result { text-align: center; }
 .game-result .result-emoji { font-size: 3.4rem; animation: happyBounce .8s ease-in-out infinite; }

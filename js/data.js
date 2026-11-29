@@ -469,7 +469,8 @@
     { id: 'memory', name: 'Memória', emoji: '🧠', desc: 'Repita a sequência de cores.', color: '#8b7bff' },
     { id: 'fish', name: 'Pesca do clima', emoji: '🎣', desc: 'Pesque peixes que aparecem conforme o tempo.', color: '#6cc6ff' },
     { id: 'quiz', name: 'Quiz do cuidado', emoji: '🧠', desc: 'Responda perguntas rápidas sobre cuidados.', color: '#a78bfa' },
-    { id: 'bubble', name: 'Bolhas em ordem', emoji: '🫧', desc: 'Estoure as bolhas na sequência certa.', color: '#67e8f9' }
+    { id: 'bubble', name: 'Bolhas em ordem', emoji: '🫧', desc: 'Estoure as bolhas na sequência certa.', color: '#67e8f9' },
+    { id: 'team', name: 'Missão em equipe', emoji: '🤝', desc: 'Jogue junto com um companheiro e ganhe afinidade.', color: '#5ce0a8' }
   ];
 
   var SPEED_LABELS = { 1: 'Normal', 3: 'Rápida', 10: 'Turbo' };
@@ -477,6 +478,8 @@
 
   var CONTRAST_LABELS = { normal: 'Padrão', high: 'Alto contraste', max: 'Contraste máximo' };
   var FONT_LABELS = { normal: 'Normal', large: 'Ampliada' };
+  var LANGUAGE_LABELS = { pt: 'Português', en: 'English' };
+  var PALETTE_LABELS = { classic: 'Clássica', candy: 'Doce', forest: 'Floresta', ocean: 'Oceano', sunset: 'Pôr do sol' };
   var SHORTCUT_LABELS = { Space: 'Espaço', KeyC: 'C', KeyJ: 'J', KeyG: 'G', KeyH: 'H', KeyF: 'F', Slash: '? (barra)' };
   var SHORTCUT_OPTIONS = [
     { key: 'feed', label: 'Fazer carinho', default: 'Space' },
@@ -600,6 +603,16 @@
 
   var CHANGES = [
     {
+      version: 'v45',
+      title: 'Idiomas, temas e sincronização',
+      items: [
+        'Interface em português e inglês, cinco paletas de cores e notificações em segundo plano quando o navegador permite.',
+        'Código de sincronização compacto, link compartilhável e recebimento de textos pelo menu de compartilhar.',
+        'Novo minigame cooperativo Missão em equipe, com afinidade extra para o companheiro.',
+        'Testes end-to-end com Playwright e novas verificações de PWA.'
+      ]
+    },
+    {
       version: 'v44',
       title: 'Kit de cuidados e amizades mais vivas',
       items: [
@@ -668,7 +681,7 @@
   ];
 
   global.TamaData = {
-    VERSION: 'v44',
+    VERSION: 'v45',
     CHANGES: CHANGES,
     STAGES: STAGES,
     SPECIES: SPECIES,
@@ -700,6 +713,8 @@
     NARRATION_RATE_LABELS: NARRATION_RATE_LABELS,
     CONTRAST_LABELS: CONTRAST_LABELS,
     FONT_LABELS: FONT_LABELS,
+    LANGUAGE_LABELS: LANGUAGE_LABELS,
+    PALETTE_LABELS: PALETTE_LABELS,
     SHORTCUT_LABELS: SHORTCUT_LABELS,
     SHORTCUT_OPTIONS: SHORTCUT_OPTIONS,
     dayIndex: dayIndex,

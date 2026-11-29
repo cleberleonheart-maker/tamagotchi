@@ -1,5 +1,9 @@
 # TamaVida 🐾
 
+[![tests](https://github.com/cleberleonheart-maker/tamagotchi/actions/workflows/tests.yml/badge.svg)](https://github.com/cleberleonheart-maker/tamagotchi/actions/workflows/tests.yml)
+[![Playwright](https://img.shields.io/badge/E2E-Playwright-45ba4b?logo=playwright)](https://playwright.dev/)
+[![PWA](https://img.shields.io/badge/PWA-offline%20ready-7c5cff)](https://web.dev/progressive-web-apps/)
+
 Tamagotchi completo em PWA (HTML, CSS e JavaScript puro), com cuidados em tempo real, evolução, economia, conquistas, minigames, companheiros recorrentes, missões diárias, sequência semanal, horta, cozinha com buffs, ranking local, mercado de trocas, cartão compartilhável, oficina, tutorial, acessibilidade avançada, narração, atalhos personalizáveis, estatísticas, aniversários, modo foco, álbum de figurinhas, ofertas diárias, diário ilustrado, eventos, doenças, decoração, sons do clima, atualização pelo navegador, backup automático e salvamento offline.
 
 ## Como executar
@@ -31,7 +35,7 @@ Acesse `http://localhost:8080`, clique no botão **Instalar aplicativo** do nave
 - **Visuais de evento**: o cenário ganha decorações e brilho próprios para feira, chuva, festival, lua cheia e neve, com aura de humor no sprite, balões de fala com cauda, plantas da horta em estágios de crescimento e pódio no ranking.
 - **Economia**: moedas, loja com 60 itens, 3 ofertas diárias com desconto e estoque limitado, venda de itens, recompensas por nível/evolução/minigames/missões/foco. Compras pedem confirmação e mostram o saldo restante; o elixir exibe o nome do bichinho antes de reanimar.
 - **Inventário e loja filtráveis**: chips rápidos por categoria e busca por nome na loja.
-- **6 minigames**: Pega comida, Tap Tap, Memória, Pesca do clima, Quiz e Bolhas em ordem (pontuação → moedas + XP; a pesca também rende peixes), todos jogáveis por teclado e com um desafio diferente destacado a cada dia.
+- **7 minigames**: Pega comida, Tap Tap, Memória, Pesca do clima, Quiz, Bolhas em ordem e Missão em equipe (pontuação → moedas + XP; a pesca também rende peixes e a missão em equipe rende afinidade), todos jogáveis por teclado e com um desafio diferente destacado a cada dia.
 - **38 conquistas** que rendem +50 moedas cada.
 - **Sequência diária (streak)**: voltar todos os dias aumenta o contador e rende moedas extras em marcos de 3, 5 e 7 dias.
 - **Check-in diário**: faça check-in uma vez por dia no painel de desafios e ganhe 1 item surpresa; o prêmio do dia é fixo para todos e o check-in fica salvo no progresso.
@@ -55,6 +59,10 @@ Acesse `http://localhost:8080`, clique no botão **Instalar aplicativo** do nave
 - **Notificações** opcionais quando uma necessidade fica baixa.
 - **Tema dia/noite automático** que acompanha o relógio (06h-18h dia, 18h-06h noite), com opção manual, alto contraste, contraste máximo, tamanho de fonte ampliado, narração opcional com escolha de voz e velocidade, atalhos personalizáveis, modo reduzir movimento e avisos visuais para efeitos sonoros.
 - **Efeitos sonoros via WebAudio**, música ambiente, **sons do clima** (chuva, neve e noite), velocidade do tempo (1x/3x/10x) e layout responsivo com navegação inferior no celular.
+- **Interface em português e inglês** com troca instantânea em Configurações → Idioma, e **5 paletas de cores** (clássica, doce, floresta, oceano e pôr do sol) independentes do tema dia/noite.
+- **Sincronização entre dispositivos**: gere um código compacto `TAMA1-…` ou um link em **Seu progresso → Sincronizar**, compartilhe pelo menu nativo do sistema e importe no outro dispositivo. O app também recebe códigos e textos pelo menu **Compartilhar** (share target do PWA).
+- **Notificações em segundo plano**: quando o navegador permite, o service worker agenda lembretes periódicos e exibe notificações push mesmo com o app fechado; sem suporte, os lembretes locais continuam funcionando.
+- **Missão em equipe**: 7º minigame, jogado com o companheiro de maior afinidade; cada rodada concluída rende afinidade extra, histórias e presentes.
 
 ## Atalhos
 
@@ -73,6 +81,7 @@ Os atalhos principais podem ser alterados em **Configurações → Acessibilidad
 | `1`–`5` | Pesca: escolher o peixe |
 | `1`–`3` | Quiz: escolher a resposta |
 | `1`–`9` | Bolhas: estourar a bolha certa |
+| `1`–`3` | Missão em equipe: escolher a tarefa do companheiro |
 
 ## Estrutura
 
@@ -82,26 +91,42 @@ tamagotchi/
 ├── styles.css              Tema, layout e sprite pixel art
 ├── js/
 │   ├── data.js             Espécies, fases, itens, companheiros, histórias, atalhos, pratos, trocas, peixes, missões, eventos, receitas, tutorial, conquistas
-│   ├── engine.js           Regras do jogo, tempo, economia, save
-│   ├── audio.js            Efeitos e música com WebAudio
-│   ├── games.js            Minigames
-│   ├── ui.js               Renderização, modais, gráfico
-│   └── app.js              Eventos, loop, notificações, PWA
-├── icons/                  Ícones PNG gerados por tools/generate_icons.py
-├── tests/engine.test.js    Testes de lógica (Node)
-├── manifest.json
-├── service-worker.js
-└── tools/generate_icons.py
+  │   ├── engine.js           Regras do jogo, tempo, economia, save
+  │   ├── i18n.js             Dicionário PT/EN e tradução da interface
+  │   ├── sync.js             Código compacto, LZW e link de sincronização
+  │   ├── audio.js            Efeitos e música com WebAudio
+  │   ├── games.js            Minigames
+  │   ├── ui.js               Renderização, modais, gráfico
+  │   └── app.js              Eventos, loop, notificações, PWA
+  ├── icons/                  Ícones PNG gerados por tools/generate_icons.py
+  ├── tests/
+  │   ├── engine.test.js      Testes de lógica (Node)
+  │   ├── pwa.test.js         Testes estáticos de PWA (Node)
+  │   └── e2e/app.spec.js     Testes de interface (Playwright)
+  ├── playwright.config.js    Servidor local e navegador dos testes E2E
+  ├── manifest.json
+  ├── service-worker.js
+  └── tools/generate_icons.py
 ```
 
 ## Testes
 
 ```bash
+npm install
 npm run check
 npm test
 ```
 
-Suíte atual: 91 testes de engine e 7 testes de consistência PWA cobrindo tempo, evolução, economia, itens, troca de acessórios e decorações, elixir protegido, kit inicial com remédios e elixires, missões diárias/semanais e climáticas, check-in diário, calendário de cuidados, lembretes, foco com tarefa e missões, personalidade, caminhos adultos, visitantes, companheiros, pedidos, presentes, histórias, desafio diário de minigame, backup automático, aviso de restauração, download do save, narração com voz e velocidade, atalhos personalizáveis, contraste máximo, streak, oficina, cozinha, buffs, mercado de trocas, pesca, estatísticas, acessibilidade, aniversário, figurinhas, ofertas, momentos, passeios, batalhas, doenças, slots, sanitização, eventos climáticos, acessórios de frio, efeitos do clima em aventuras, tema dia/noite automático, horta, rotina, ranking semanal, cache/versionamento do PWA, exportações usadas pelo app e correções de robustez.
+Testes de interface (Playwright, com servidor HTTP local automático):
+
+```bash
+npx playwright install --with-deps chromium
+npm run test:e2e
+# ou tudo de uma vez:
+npm run test:all
+```
+
+Suíte atual: 95 testes de engine, 8 testes de consistência PWA e 6 testes E2E cobrindo tempo, evolução, economia, itens, troca de acessórios e decorações, elixir protegido, kit inicial com remédios e elixires, missões diárias/semanais e climáticas, check-in diário, calendário de cuidados, lembretes, foco com tarefa e missões, personalidade, caminhos adultos, visitantes, companheiros, pedidos, presentes, histórias, desafio diário de minigame, backup automático, aviso de restauração, download do save, narração com voz e velocidade, atalhos personalizáveis, contraste máximo, streak, oficina, cozinha, buffs, mercado de trocas, pesca, estatísticas, acessibilidade, aniversário, figurinhas, ofertas, momentos, passeios, batalhas, doenças, slots, sanitização, eventos climáticos, acessórios de frio, efeitos do clima em aventuras, tema dia/noite automático, horta, rotina, ranking semanal, sincronização compacta, idioma PT/EN, paletas, notificações em segundo plano, minigame cooperativo, share target, cache/versionamento do PWA, exportações usadas pelo app, adoção e troca de idioma/paleta no navegador, além de correções de robustez.
 
 ## Salvamento
 
