@@ -24,7 +24,7 @@ test('o idioma da interface pode ser trocado para inglês', async ({ page }) => 
   await page.locator('#languageSelect').selectOption('en');
   expect(await page.evaluate(() => document.body.dataset.palette)).toBe('classic');
   await expect(page.getByRole('button', { name: 'Done' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Inventory/ })).toBeVisible();
+  await expect(page.getByRole('tab', { name: /Inventory/ })).toBeVisible();
 });
 
 test('paletas de cores trocam os atributos do tema', async ({ page }) => {
