@@ -24,15 +24,40 @@
   var hadServiceWorkerController = false;
   var refreshingAfterUpdate = false;
   var lastAutoBackupAt = 0;
+  var persistTimer = null;
+  var persistDirty = false;
 
-  function persist() {
+  function persistNow() {
+    persistTimer = null;
+    persistDirty = false;
+    if (!state) return;
     if (!E.save(state)) return;
-    if (!state || !state.pets || !state.pets.length) return;
+    if (!state.pets || !state.pets.length) return;
     var info = E.autoBackupInfo();
     if (!lastAutoBackupAt) lastAutoBackupAt = info ? Math.min(info.savedAt, Date.now()) : 0;
     if (!info || Date.now() - lastAutoBackupAt > 10 * 60 * 1000) {
       if (E.autoBackup(state)) lastAutoBackupAt = Date.now();
     }
+  }
+
+  function persist(options) {
+    options = options || {};
+    persistDirty = true;
+    if (options.immediate) return persistNow();
+    if (persistTimer) return;
+    persistTimer = setTimeout(function () {
+      persistTimer = null;
+      if (global.requestIdleCallback) global.requestIdleCallback(persistNow, { timeout: 800 });
+      else persistNow();
+    }, 250);
+  }
+
+  function flushPersist() {
+    if (persistTimer) {
+      clearTimeout(persistTimer);
+      persistTimer = null;
+    }
+    if (persistDirty) persistNow();
   }
 
   function syncUpdateButton(available) {
@@ -63,7 +88,7 @@
     var worker = pendingUpdateWorker;
     if (!worker) return;
     hideUpdateAvailable();
-    UI.closeModal();
+    UI.closeAllModals();
     try { global.localStorage.setItem('tamavida.justUpdated', '1'); } catch (e) { /* noop */ }
     worker.postMessage({ type: 'SKIP_WAITING' });
   }
@@ -310,7 +335,7 @@
     A.setEnabled(state.settings.sound);
     A.setMusic(state.settings.music);
     UI.applyTheme(state);
-    UI.closeModal();
+    UI.closeAllModals();
     refresh();
     scheduleReminders();
     UI.toast('Slot ' + index + ' carregado!', 'good');
@@ -418,7 +443,10 @@
       haptic([18, 40, 18]);
       return result;
     }
-    if (result.msg) UI.toast(result.msg, options.type || 'good');
+    if (result.msg) {
+      var deltas = result.deltas && result.deltas.length ? ' (' + result.deltas.join(', ') + ')' : '';
+      UI.toast(result.msg + deltas, options.type || 'good');
+    }
     if (options.sound) A.play(options.sound);
     if (options.fx) UI.playFx(options.fx, options.fxCount || 3);
     if (options.actionFx) UI.setActionFx(options.actionFx);
@@ -447,39 +475,46 @@
     };
   }
 
-  function perform(action, data) {
-    data = data || {};
-    var outcome;
-    var pet = E.activePet(state);
+  function runEngine(fn, options) {
+    options = options || {};
+    var outcome = rewardOf(fn);
+    return afterAction(outcome.result, {
+      sound: options.sound,
+      fx: options.fx,
+      fxCount: options.fxCount,
+      actionFx: options.actionFx,
+      haptic: options.haptic,
+      type: options.type,
+      achievementsBefore: outcome.before,
+      questsBefore: outcome.questsBefore,
+      weeklyBefore: outcome.weeklyBefore
+    });
+  }
 
-    if (action === 'free') {
-      outcome = rewardOf(function () { return E.freeAction(state, data.kind); });
+  var ACTION_HANDLERS = {
+    'free': function (data) {
+      var outcome = rewardOf(function () { return E.freeAction(state, data.kind); });
       var sound = { sleep: 'sleep', train: 'game', pet: 'happy', talk: 'click' }[data.kind];
       var emoji = { pet: '💜', talk: '💬', train: '💪', sleep: '💤' }[data.kind];
       return afterAction(outcome.result, { sound: sound, fx: emoji, fxCount: data.kind === 'pet' ? 4 : 2, haptic: 10, achievementsBefore: outcome.before, questsBefore: outcome.questsBefore });
-    }
-
-    if (action === 'daily-checkin') {
+    },
+    'daily-checkin': function () {
       var checkinResult = E.dailyCheckin(state);
       return afterAction(checkinResult, { sound: checkinResult.ok ? 'coin' : 'error', fx: checkinResult.ok ? '🎁' : null, fxCount: 5, haptic: checkinResult.ok ? [12, 30, 12] : 0, type: 'info' });
-    }
-
-    if (action === 'plant-crop') {
+    },
+    'plant-crop': function (data) {
       var plantResult = E.plantCrop(state, data.crop, data.plot);
       return afterAction(plantResult, { sound: plantResult.ok ? 'coin' : 'error', fx: plantResult.ok ? '🌱' : null, fxCount: 4 });
-    }
-
-    if (action === 'water-crop') {
+    },
+    'water-crop': function (data) {
       var waterResult = E.waterCrop(state, data.plot);
       return afterAction(waterResult, { sound: waterResult.ok ? 'happy' : 'error', fx: waterResult.ok ? '💧' : null, fxCount: 4 });
-    }
-
-    if (action === 'harvest-crop') {
+    },
+    'harvest-crop': function (data) {
       var harvestResult = E.harvestCrop(state, data.plot);
       return afterAction(harvestResult, { sound: harvestResult.ok ? 'coin' : 'error', fx: harvestResult.ok ? '🌾' : null, fxCount: 5 });
-    }
-
-    if (action === 'use-item') {
+    },
+    'use-item': function (data) {
       var item = D.item(data.item);
       function applyItem() {
         var itemOutcome = rewardOf(function () { return E.useItem(state, data.item); });
@@ -494,8 +529,8 @@
         });
       }
       if (data.item === 'elixir') {
-        var elixirPet = E.activePet(state);
-        if (!elixirPet || elixirPet.status !== 'critical') {
+        var elixirPet = E.criticalPet(state);
+        if (!elixirPet) {
           UI.toast('Use o elixir somente em um bichinho em estado crítico.', 'bad');
           A.play('error');
           return { ok: false };
@@ -504,7 +539,7 @@
         UI.showConfirm(
           '🧪 Usar Elixir da vida?',
           'Gasta 1 unidade para reanimar ' + elixirName + '.',
-          '<p>O elixir vai para <b>' + elixirName + '</b>, o bichinho ativo agora. Confira o nome antes de confirmar.</p>',
+          '<p>O elixir vai para <b>' + elixirName + '</b>' + (elixirPet.id === state.activePetId ? ', o bichinho ativo agora' : ', o bichinho em estado crítico') + '. Confira o nome antes de confirmar.</p>',
           applyItem,
           'Reanimar ' + elixirName
         );
@@ -512,33 +547,25 @@
         return { ok: true };
       }
       return applyItem();
-    }
-
-    if (action === 'revive') {
-      outcome = rewardOf(function () { return E.revive(state); });
-      return afterAction(outcome.result, { sound: 'evolve', fx: '✨', fxCount: 8, achievementsBefore: outcome.before, questsBefore: outcome.questsBefore });
-    }
-
-    if (action === 'buy') {
+    },
+    'revive': function () {
+      return runEngine(function () { return E.revive(state); }, { sound: 'evolve', fx: '✨', fxCount: 8 });
+    },
+    'buy': function (data) {
       var buyItem = D.item(data.item);
       if (!buyItem) return afterAction({ ok: false, msg: 'Item inválido.' });
       var buyQty = shopQuantity();
       return confirmPurchase(buyQty + 'x ' + buyItem.name, buyItem.price * buyQty, function () {
         return afterAction(E.buy(state, data.item, buyQty), { sound: 'coin', type: 'info' });
       });
-    }
-
-    if (action === 'craft') {
-      outcome = rewardOf(function () { return E.craft(state, data.recipe); });
-      return afterAction(outcome.result, { sound: 'level', fx: '🛠️', fxCount: 4, achievementsBefore: outcome.before, questsBefore: outcome.questsBefore });
-    }
-
-    if (action === 'cook') {
-      outcome = rewardOf(function () { return E.cook(state, data.dish); });
-      return afterAction(outcome.result, { sound: 'happy', fx: '🍳', fxCount: 4, achievementsBefore: outcome.before, questsBefore: outcome.questsBefore });
-    }
-
-    if (action === 'buy-deal') {
+    },
+    'craft': function (data) {
+      return runEngine(function () { return E.craft(state, data.recipe); }, { sound: 'level', fx: '🛠️', fxCount: 4 });
+    },
+    'cook': function (data) {
+      return runEngine(function () { return E.cook(state, data.dish); }, { sound: 'happy', fx: '🍳', fxCount: 4 });
+    },
+    'buy-deal': function (data) {
       var deal = D.dealsForDay().find(function (entry) { return entry.itemId === data.item; });
       var dealItem = deal ? D.item(deal.itemId) : null;
       if (!deal || !dealItem) return afterAction({ ok: false, msg: 'Oferta inválida.' });
@@ -546,79 +573,63 @@
       return confirmPurchase(qtyDeal + 'x ' + dealItem.name + ' (oferta)', deal.price * qtyDeal, function () {
         return afterAction(E.buyDeal(state, data.item, qtyDeal), { sound: 'coin', type: 'info' });
       });
-    }
-
-    if (action === 'go-walk') {
-      outcome = rewardOf(function () { return E.goWalk(state, data.place); });
-      return afterAction(outcome.result, { sound: 'happy', fx: '🌳', fxCount: 4, achievementsBefore: outcome.before, questsBefore: outcome.questsBefore });
-    }
-
-    if (action === 'start-battle') {
+    },
+    'go-walk': function (data) {
+      return runEngine(function () { return E.goWalk(state, data.place); }, { sound: 'happy', fx: '🌳', fxCount: 4 });
+    },
+    'start-battle': function (data) {
       return afterAction(E.startBattle(state, data.enemy), { sound: 'game', type: 'info' });
-    }
-
-    if (action === 'battle-move') {
-      outcome = rewardOf(function () { return E.battleMove(state, data.move); });
-      return afterAction(outcome.result, { sound: data.move === 'item' ? 'eat' : 'game', fx: data.move === 'flee' ? '🏃' : data.move === 'item' ? '💊' : '⚔️', fxCount: 3, achievementsBefore: outcome.before, questsBefore: outcome.questsBefore });
-    }
-
-    if (action === 'focus-start') {
+    },
+    'battle-move': function (data) {
+      return runEngine(function () { return E.battleMove(state, data.move); }, {
+        sound: data.move === 'item' ? 'eat' : 'game',
+        fx: data.move === 'flee' ? '🏃' : data.move === 'item' ? '💊' : '⚔️',
+        fxCount: 3
+      });
+    },
+    'focus-start': function (data) {
       var taskInput = document.getElementById('focusTask');
       return afterAction(E.focusStart(state, data.minutes, data.mode, taskInput ? taskInput.value : ''), { sound: 'click', type: 'info' });
-    }
-
-    if (action === 'focus-stop') {
+    },
+    'focus-stop': function () {
       return afterAction(E.focusStop(state), { sound: 'click', type: 'info' });
-    }
-
-    if (action === 'focus-reset') {
+    },
+    'focus-reset': function () {
       state.focus = { running: false, mode: 'focus', minutes: 25, task: '', endsAt: 0, remaining: 25 * 60000 };
       refresh();
       UI.toast('Timer de foco zerado.', 'info');
       return { ok: true };
-    }
-
-    if (action === 'exchange-sticker') {
-      outcome = rewardOf(function () { return E.exchangeSticker(state); });
-      return afterAction(outcome.result, { sound: 'coin', fx: '🌟', fxCount: 4, achievementsBefore: outcome.before, questsBefore: outcome.questsBefore });
-    }
-
-    if (action === 'trade-item') {
-      outcome = rewardOf(function () { return E.tradeItem(state, data.trade); });
-      return afterAction(outcome.result, { sound: 'coin', fx: '🔄', fxCount: 4, achievementsBefore: outcome.before, questsBefore: outcome.questsBefore });
-    }
-
-    if (action === 'add-moment') {
+    },
+    'exchange-sticker': function () {
+      return runEngine(function () { return E.exchangeSticker(state); }, { sound: 'coin', fx: '🌟', fxCount: 4 });
+    },
+    'trade-item': function (data) {
+      return runEngine(function () { return E.tradeItem(state, data.trade); }, { sound: 'coin', fx: '🔄', fxCount: 4 });
+    },
+    'add-moment': function () {
       UI.showMoment(function (title, note) {
-        outcome = rewardOf(function () { return E.addMoment(state, title, note); });
-        afterAction(outcome.result, { sound: 'happy', fx: '📸', fxCount: 4, achievementsBefore: outcome.before, questsBefore: outcome.questsBefore });
+        runEngine(function () { return E.addMoment(state, title, note); }, { sound: 'happy', fx: '📸', fxCount: 4 });
       });
       return { ok: true };
-    }
-
-    if (action === 'export-moments') {
+    },
+    'export-moments': function () {
       exportMomentsPng();
       return { ok: true };
-    }
-
-    if (action === 'share-card') {
+    },
+    'share-card': function () {
       exportShareCard();
       return { ok: true };
-    }
-
-    if (action === 'sell') {
+    },
+    'sell': function (data) {
       return afterAction(E.sell(state, data.item), { sound: 'coin', type: 'info' });
-    }
-
-    if (action === 'unequip') {
+    },
+    'unequip': function () {
       return afterAction(E.unequip(state), { sound: 'click', type: 'info' });
-    }
-
-    if (action === 'remove-decor') {
+    },
+    'remove-decor': function () {
       return afterAction(E.removeDecor(state), { sound: 'click', type: 'info', fx: '✨', fxCount: 3 });
-    }
-
-    if (action === 'switch-pet') {
+    },
+    'switch-pet': function (data) {
       if (!state.pets.some(function (item) { return item.id === data.id; })) return null;
       state.activePetId = data.id;
       UI.closeModal();
@@ -626,18 +637,16 @@
       UI.toast('Agora você está cuidando de ' + E.activePet(state).name + '.', 'info');
       A.play('click');
       return { ok: true };
-    }
-
-    if (action === 'open-adopt') {
+    },
+    'open-adopt': function () {
       UI.showAdoption(state, function (speciesId, name) {
         var adopted = E.createPet(state, speciesId, name);
         UI.closeModal();
         afterAction(adopted, { sound: 'happy', fx: '🐣', fxCount: 5 });
       });
       return { ok: true };
-    }
-
-    if (action === 'open-inventory') {
+    },
+    'open-inventory': function (data) {
       currentTab = 'inventory';
       currentFilter = data.filter || 'all';
       refresh({ tab: currentTab, filter: currentFilter });
@@ -645,35 +654,33 @@
       if (card) card.scrollIntoView({ behavior: UI.scrollBehavior(state), block: 'start' });
       A.play('click');
       return { ok: true };
-    }
-
-    if (action === 'open-shop') {
+    },
+    'open-shop': function () {
       currentTab = 'shop';
       refresh({ tab: currentTab });
       var card2 = document.getElementById('tabsCard');
       if (card2) card2.scrollIntoView({ behavior: UI.scrollBehavior(state), block: 'start' });
       A.play('click');
       return { ok: true };
-    }
-
-    if (action === 'go-games' || action === 'open-games') {
+    },
+    'go-games': function () {
       var world = document.getElementById('sectionWorld');
       if (world) world.scrollIntoView({ behavior: UI.scrollBehavior(state), block: 'start' });
       A.play('click');
       return { ok: true };
-    }
-
-    if (action === 'play-game' || action === 'replay-game') {
+    },
+    'play-game': function (data) {
       return startGame(data.game);
-    }
-
-    if (action === 'care-menu') {
+    },
+    'replay-game': function (data) {
+      return startGame(data.game);
+    },
+    'care-menu': function () {
       UI.showCareMenu(state);
       A.play('click');
       return { ok: true };
-    }
-
-    if (action === 'open-tutorial') {
+    },
+    'open-tutorial': function (data) {
       UI.showTutorial(state, function () {
         state.tutorial.done = true;
         persist();
@@ -684,28 +691,24 @@
       }, { restart: !!(data && data.restart) });
       A.play('click');
       return { ok: true };
-    }
-
-    if (action === 'choose-path') {
+    },
+    'choose-path': function () {
       var petForPath = E.activePet(state);
       if (!petForPath || petForPath.stageIndex < 4 || petForPath.path) {
         UI.toast('O caminho já foi escolhido ou ainda não está disponível.', 'info');
         return { ok: false };
       }
       UI.showPathChoice(state, function (pathId) {
-        var outcome = rewardOf(function () { return E.choosePath(state, pathId); });
-        afterAction(outcome.result, { sound: 'level', fx: '🌟', fxCount: 6, achievementsBefore: outcome.before, questsBefore: outcome.questsBefore, weeklyBefore: outcome.weeklyBefore });
+        runEngine(function () { return E.choosePath(state, pathId); }, { sound: 'level', fx: '🌟', fxCount: 6 });
       });
       A.play('click');
       return { ok: true };
-    }
-
-    if (action === 'help') {
+    },
+    'help': function () {
       UI.showHelp(state);
       return { ok: true };
-    }
-
-    if (action === 'settings') {
+    },
+    'settings': function () {
       UI.showSettings(state, {
         onChange: function (key, value) {
           if (key === 'sound') { A.setEnabled(value); syncClock(); }
@@ -722,7 +725,7 @@
           if (key === 'backgroundNotifications') setupBackgroundNotifications(value);
           if (key === 'language') {
             I18n.setLanguage(value);
-            UI.render(state, { tab: currentTab });
+            UI.render(state, { tab: currentTab, filter: currentFilter });
           }
           if (key === 'theme' || key === 'palette' || key === 'contrast' || key === 'fontSize' || key === 'reduceMotion' || key === 'visualCues' || key === 'narration' || key === 'narrationVoice' || key === 'narrationRate') UI.applyTheme(state);
           if (key === 'theme') syncClock();
@@ -740,65 +743,77 @@
       });
       A.play('click');
       return { ok: true };
-    }
-
-    if (action === 'export-save') { UI.showExport(state); persist(); return { ok: true }; }
-    if (action === 'export-csv') { exportCsv(); return { ok: true }; }
-    if (action === 'export-file') { exportSaveFile(); return { ok: true }; }
-
-    if (action === 'import-save') {
+    },
+    'export-save': function () {
+      UI.showExport(state);
+      persist();
+      return { ok: true };
+    },
+    'export-csv': function () {
+      exportCsv();
+      return { ok: true };
+    },
+    'export-file': function () {
+      exportSaveFile();
+      return { ok: true };
+    },
+    'import-save': function () {
       UI.showImport(state, function (imported) { applyImportedState(imported); });
       return { ok: true };
-    }
-
-    if (action === 'sync-save') {
+    },
+    'sync-save': function () {
       UI.showSync(state, function (imported) { applyImportedState(imported, 'Progresso sincronizado!'); });
       return { ok: true };
-    }
-
-    if (action === 'restore-save') {
+    },
+    'restore-save': function () {
       UI.showRestore(function (imported) { applyImportedState(imported, 'Progresso restaurado com sucesso!'); });
       return { ok: true };
-    }
-
-    if (action === 'read-story') {
+    },
+    'read-story': function (data) {
       var story = E.readCompanionStory(state, data.companion, data.story);
       if (!story) return { ok: false, msg: 'História indisponível.' };
       UI.showStory(story);
       A.play('happy');
       refresh();
       return { ok: true };
-    }
-
-    if (action === 'check-update') {
+    },
+    'check-update': function () {
       manualUpdateCheck(null);
       return { ok: true };
-    }
-
-    if (action === 'reset-game') {
+    },
+    'reset-game': function () {
       UI.showReset(function () {
         try { global.localStorage.removeItem(E.STORAGE_KEY); } catch (error) { /* noop */ }
+        E.clearAutoBackup();
+        [1, 2, 3].forEach(function (index) { E.deleteSlot(index); });
+        E.clearCorruptedSave();
         state = E.defaultState();
         A.setMusic(false);
         UI.closeModal();
         refresh();
-          UI.showAdoption(state, function (speciesId, name) {
-            var adopted = E.createPet(state, speciesId, name);
-            UI.closeModal();
-            afterAction(adopted, { sound: 'happy', fx: '🐣', fxCount: 5 });
-            if (!state.tutorial.done) setTimeout(function () { perform('open-tutorial'); }, 500);
-          });
+        UI.showAdoption(state, function (speciesId, name) {
+          var adopted = E.createPet(state, speciesId, name);
+          UI.closeModal();
+          afterAction(adopted, { sound: 'happy', fx: '🐣', fxCount: 5 });
+          if (!state.tutorial.done) setTimeout(function () { perform('open-tutorial'); }, 500);
         });
-        return { ok: true };
-    }
-
-    if (action === 'alert-action') {
+      });
+      return { ok: true };
+    },
+    'alert-action': function (data) {
       if (data.kind === 'revive') return perform('revive');
       if (data.kind === 'adopt') return perform('open-adopt');
       return perform(data.kind, data);
     }
+  };
 
-    return null;
+  ACTION_HANDLERS['open-games'] = ACTION_HANDLERS['go-games'];
+
+  function perform(action, data) {
+    data = data || {};
+    var handler = ACTION_HANDLERS[action];
+    if (!handler) return null;
+    return handler(data);
   }
 
   function applyImportedState(imported, message) {
@@ -811,7 +826,7 @@
     A.setMusic(state.settings.music);
     I18n.setLanguage(state.settings.language || 'pt');
     UI.applyTheme(state);
-    UI.closeModal();
+    UI.closeAllModals();
     refresh();
     scheduleReminders();
     setupBackgroundNotifications(!!state.settings.backgroundNotifications);
@@ -1155,6 +1170,12 @@
       UI.showSoundCue(event.detail && event.detail.name);
     });
     state = E.load() || E.defaultState();
+    var corruptedRaw = E.corruptedSave();
+    if (corruptedRaw) {
+      setTimeout(function () {
+        UI.toast('⚠️ O save anterior estava corrompido. Uma cópia foi guardada em “Seu progresso → Restaurar”.', 'bad');
+      }, 1400);
+    }
     if (I18n) {
       I18n.setLanguage(state.settings.language || 'pt');
       I18n.observe();
@@ -1279,15 +1300,16 @@
       if (document.visibilityState === 'visible') {
         onTick();
         UI.updateLive(state);
-        persist();
+        flushPersist();
         checkUpdateQuietly();
       } else {
-        persist();
+        flushPersist();
       }
     });
     global.addEventListener('pageshow', checkUpdateQuietly);
     setInterval(checkUpdateQuietly, 10 * 60 * 1000);
-    global.addEventListener('beforeunload', persist);
+    global.addEventListener('beforeunload', flushPersist);
+    global.addEventListener('pagehide', flushPersist);
 
     if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       hadServiceWorkerController = Boolean(navigator.serviceWorker.controller);

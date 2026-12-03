@@ -56,6 +56,26 @@ test('minigame cooperativo aceita teclado', async ({ page }) => {
   await expect(page.locator('.game-overlay')).toHaveCount(0);
 });
 
+test('ajuda e novidades usam pilha de modais', async ({ page }) => {
+  await adopt(page);
+  await page.keyboard.press('?');
+  await expect(page.getByRole('heading', { name: /Ajuda rápida/ })).toBeVisible();
+  await page.getByRole('button', { name: /Novidades/ }).click();
+  await expect(page.getByRole('heading', { name: /Novidades/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Fechar' }).click();
+  await expect(page.getByRole('heading', { name: /Ajuda rápida/ })).toBeVisible();
+});
+
+test('a tarefa do foco e o foco do teclado sobrevivem ao redesenho', async ({ page }) => {
+  await adopt(page);
+  const task = page.locator('#focusTask');
+  await task.fill('Estudar matemática');
+  await task.press('End');
+  await page.locator('#action-pet').click();
+  await expect(task).toHaveValue('Estudar matemática');
+  await expect(page.locator('#action-pet')).toBeFocused();
+});
+
 test('o manifesto declara share target e a PWA funcionou offline', async ({ page, request }) => {
   await adopt(page);
   const response = await request.get('/manifest.json');

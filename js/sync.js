@@ -123,12 +123,13 @@
       'version', 'createdAt', 'updatedAt', 'settings', 'lastExportAt', 'coins', 'inventory', 'totals',
       'achievements', 'daily', 'weekly', 'garden', 'routine', 'ranking', 'buffs', 'careCalendar', 'streak',
       'tutorial', 'stickers', 'stickerDust', 'deals', 'focus', 'focusLog', 'moments', 'companions',
-      'adventure', 'activeDecor', 'pets', 'activePetId'
+      'adventure', 'activeDecor', 'pets', 'activePetId', 'history', 'log'
     ];
     var payload = {};
     keys.forEach(function (key) {
       if (state && state[key] !== undefined) payload[key] = state[key];
     });
+    if (Array.isArray(payload.log)) payload.log = payload.log.slice(0, 80);
     return payload;
   }
 

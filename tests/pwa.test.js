@@ -115,7 +115,7 @@ test('v44 expõe backup em arquivo, desafio diário e narração configurável',
   const ui = read('js/ui.js');
   const app = read('js/app.js');
   const engine = read('js/engine.js');
-  assert.equal(D.VERSION, 'v45');
+  assert.equal(D.VERSION, 'v46');
   assert.ok(html.includes('data-action="export-file"'));
   assert.ok(ui.includes('narrationVoiceSelect'));
   assert.ok(ui.includes('narrationRateSelect'));

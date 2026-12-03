@@ -1410,4 +1410,142 @@ test('v45 minigame em equipe rende afinidade ao companheiro', () => {
   assert.match(reward.msg, /afinidade/);
 });
 
+
+test('v46 salvar não reinicia o relógio do jogo', () => {
+  const state = fresh();
+  const stamp = Date.now() - 10 * 60 * 1000;
+  state.updatedAt = stamp;
+  E.save(state);
+  assert.equal(state.updatedAt, stamp);
+  assert.equal(E.load().updatedAt, stamp);
+  const before = state.pets[0].hunger;
+  E.tick(state, stamp + 10 * 60 * 1000);
+  assert.ok(state.pets[0].hunger < before, 'a fome deve cair com o tempo acumulado');
+});
+
+test('v46 save corrompido é preservado para restauração', () => {
+  global.localStorage.store = {};
+  global.localStorage.setItem(E.STORAGE_KEY, '{não é json');
+  assert.equal(E.load(), null);
+  assert.equal(E.corruptedSave(), '{não é json');
+  const invalid = JSON.stringify({ version: 1, pets: [] });
+  global.localStorage.setItem(E.STORAGE_KEY, invalid);
+  assert.equal(E.load(), null);
+  assert.equal(E.corruptedSave(), invalid);
+  assert.equal(E.loadCorruptedSave(), null);
+  const raw = JSON.stringify({ version: 1, pets: [{ id: 'p1', speciesId: 'draco', name: 'Resgatado' }], coins: 42 });
+  global.localStorage.setItem(E.STORAGE_KEY, raw);
+  global.localStorage.setItem('tamavida.save.corrupted', raw);
+  const rescued = E.loadCorruptedSave();
+  assert.ok(rescued);
+  assert.equal(rescued.pets[0].name, 'Resgatado');
+  assert.equal(rescued.coins, 42);
+  E.clearCorruptedSave();
+  assert.equal(E.corruptedSave(), null);
+});
+
+test('v46 recomeçar apaga backup automático e slots', () => {
+  const state = fresh();
+  E.save(state);
+  E.autoBackup(state);
+  E.saveSlot(state, 1);
+  assert.ok(E.autoBackupInfo());
+  assert.ok(E.listSlots()[0].savedAt);
+  E.clearAutoBackup();
+  E.deleteSlot(1);
+  assert.equal(E.autoBackupInfo(), null);
+  assert.equal(E.listSlots()[0].savedAt, null);
+});
+
+test('v46 elixir reanimou qualquer bichinho crítico', () => {
+  const state = fresh();
+  const second = E.createPet(state, 'panda', 'Secundário');
+  state.activePetId = state.pets[0].id;
+  state.pets[1].status = 'critical';
+  state.pets[1].health = 0;
+  state.inventory.elixir = 1;
+  const result = E.revive(state);
+  assert.equal(result.ok, true);
+  assert.equal(state.pets[1].status, 'alive');
+  assert.equal(state.pets[0].status, 'alive');
+  assert.match(result.msg, /Secundário/);
+});
+
+test('v46 nomes com HTML são neutralizados', () => {
+  const state = fresh();
+  const created = E.createPet(state, 'coala', '<img src=x>');
+  assert.equal(created.pet.name, 'img src=x');
+  const raw = JSON.parse(JSON.stringify(state));
+  raw.pets[0].name = '<b>bold</b>';
+  const clean = E.sanitizeSave(raw);
+  assert.equal(clean.pets[0].name, 'bbold/b');
+});
+
+test('v46 sincronização leva diário e histórico', () => {
+  const state = fresh();
+  state.log = [{ t: Date.now(), text: 'Registro do diário', type: 'good' }];
+  state.history[state.pets[0].id] = [{ t: Date.now(), hunger: 50, happiness: 60, energy: 70, hygiene: 80, health: 90 }];
+  const decoded = Sync.decode(Sync.encode(state));
+  assert.ok(decoded);
+  assert.equal(decoded.log.length, 1);
+  assert.equal(decoded.log[0].text, 'Registro do diário');
+  assert.equal(decoded.history[state.pets[0].id].length, 1);
+});
+
+test('v46 ações informam os deltas de atributos', () => {
+  const state = fresh();
+  state.pets[0].hunger = 40;
+  state.pets[0].hygiene = 40;
+  state.inventory.apple = 1;
+  const fed = E.useItem(state, 'apple');
+  assert.equal(fed.ok, true);
+  assert.ok(fed.deltas.length >= 1);
+  assert.match(fed.deltas.join(' '), /fome/);
+  const trained = E.freeAction(state, 'train');
+  assert.equal(trained.ok, true);
+  assert.ok(trained.deltas.some((delta) => /disciplina/.test(delta)));
+});
+
+test('v46 passeios aplicam o efeito próprio de cada lugar', () => {
+  const state = fresh();
+  const pet = E.activePet(state);
+  pet.xp = 2000;
+  pet.level = 12;
+  pet.energy = 100;
+  pet.hygiene = 50;
+  const before = state.coins;
+  const city = E.goWalk(state, 'city');
+  assert.equal(city.ok, true);
+  assert.ok(city.coins > 0);
+  assert.match(city.msg, /30% de moedas/);
+  assert.ok(state.coins > before);
+  pet.level = 12;
+  pet.energy = 100;
+  pet.hygiene = 50;
+  const beach = E.goWalk(state, 'beach');
+  assert.equal(beach.ok, true);
+  assert.ok(pet.hygiene >= 50, 'o banho de mar não deve sujar o bichinho');
+  assert.ok(beach.deltas.some((delta) => /higiene/.test(delta)));
+});
+
+test('v46 ranking pondera foco e carinhos', () => {
+  const state = fresh();
+  E.bumpRanking(state, 'focus', 60);
+  E.bumpRanking(state, 'pet', 10);
+  E.bumpRanking(state, 'feed', 4);
+  const ranking = E.ensureRanking(state);
+  assert.equal(ranking.scores.focus, 6);
+  assert.equal(ranking.scores.pet, 2);
+  assert.equal(ranking.scores.feed, 4);
+});
+
+test('v46 loja mostra itens equilibrados e horta informa o valor', () => {
+  const apple = D.item('apple');
+  const soap = D.item('soap');
+  assert.ok(apple.hunger / apple.price <= 1, 'maçã não pode dominar o custo-benefício');
+  assert.ok(soap.hygiene / soap.price <= 1.4, 'sabão não pode dominar o custo-benefício');
+  const crops = D.CROPS.map((crop) => ({ crop, sale: Math.floor(D.item(crop.itemId).price * 0.5) * crop.amount }));
+  crops.forEach((entry) => assert.ok(entry.sale > 0));
+});
+
 console.log('\n' + passed + ' testes passaram.');
