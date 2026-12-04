@@ -1,4 +1,8 @@
 const { test, expect } = require('@playwright/test');
+const fs = require('fs');
+const path = require('path');
+
+const SW_PATH = path.resolve(__dirname, '../../service-worker.js');
 
 async function adopt(page) {
   await page.goto('/index.html');
@@ -88,4 +92,47 @@ test('o manifesto declara share target e a PWA funcionou offline', async ({ page
     return keys.some((key) => key.startsWith('tamavida-'));
   });
   expect(typeof cached).toBe('boolean');
+});
+
+test('a verificação manual de atualização detecta um novo service worker', async ({ page }) => {
+  const original = fs.readFileSync(SW_PATH, 'utf8');
+  try {
+    await adopt(page);
+    await page.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller, null, { timeout: 20000 });
+    fs.writeFileSync(SW_PATH, original + '\n// e2e update probe\n');
+    await page.locator('#updateBtn').click();
+    await expect(page.locator('#toastRoot')).toContainText('Nova versão disponível', { timeout: 30000 });
+    await expect(page.locator('#updateBanner')).toBeVisible();
+  } finally {
+    fs.writeFileSync(SW_PATH, original);
+  }
+});
+
+test('a checagem de atualização espera o download antes de dizer que está na última versão', async ({ page }) => {
+  await adopt(page);
+  await page.evaluate(() => {
+    const listeners = {};
+    const worker = {
+      state: 'installing',
+      addEventListener(type, fn) { (listeners[type] = listeners[type] || []).push(fn); },
+      postMessage() {},
+      transitionTo(state) {
+        this.state = state;
+        (listeners.statechange || []).forEach((fn) => fn());
+      }
+    };
+    navigator.serviceWorker.getRegistration = () => Promise.resolve({
+      installing: worker,
+      waiting: null,
+      update() {
+        return new Promise((resolve) => {
+          setTimeout(() => { worker.transitionTo('installed'); resolve(); }, 3000);
+        });
+      }
+    });
+  });
+  await page.locator('#updateBtn').click();
+  await expect(page.locator('#toastRoot')).not.toContainText('mais recente', { timeout: 2500 });
+  await expect(page.locator('#toastRoot')).toContainText('Nova versão disponível', { timeout: 15000 });
+  await expect(page.locator('#updateBanner')).toBeVisible();
 });

@@ -70,6 +70,10 @@
 
   function showUpdateAvailable(worker) {
     if (!worker || pendingUpdateWorker === worker) return;
+    if (!navigator.serviceWorker || !navigator.serviceWorker.controller) {
+      hideUpdateAvailable();
+      return;
+    }
     pendingUpdateWorker = worker;
     var banner = document.getElementById('updateBanner');
     if (banner) banner.hidden = false;
@@ -93,6 +97,32 @@
     worker.postMessage({ type: 'SKIP_WAITING' });
   }
 
+  function waitForWorker(worker, timeout) {
+    return new Promise(function (resolve) {
+      if (!worker) return resolve('none');
+      if (worker.state === 'installed' || worker.state === 'activated') return resolve('installed');
+      if (worker.state === 'redundant') return resolve('failed');
+      var settled = false;
+      var timer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        resolve('timeout');
+      }, timeout || 20000);
+      worker.addEventListener('statechange', function () {
+        if (settled) return;
+        if (worker.state === 'installed' || worker.state === 'activated') {
+          settled = true;
+          clearTimeout(timer);
+          resolve('installed');
+        } else if (worker.state === 'redundant') {
+          settled = true;
+          clearTimeout(timer);
+          resolve('failed');
+        }
+      });
+    });
+  }
+
   function manualUpdateCheck(button) {
     if (!('serviceWorker' in navigator) || !navigator.serviceWorker.getRegistration) {
       UI.toast('Atualização disponível só no modo app/navegador compatível.', 'info');
@@ -102,16 +132,31 @@
     navigator.serviceWorker.getRegistration().then(function (registration) {
       if (!registration) {
         UI.toast('Service worker não registrado. Abra pelo servidor/app instalado.', 'bad');
-        return;
+        return null;
       }
+      var installing = registration.installing;
       return registration.update().then(function () {
         if (registration.waiting) {
           showUpdateAvailable(registration.waiting);
-          return;
+          return null;
         }
-        setTimeout(function () {
-          if (!pendingUpdateWorker) UI.toast('Você já está na versão mais recente.', 'info');
-        }, 1500);
+        var worker = registration.installing || installing;
+        if (!worker) {
+          UI.toast('Você já está na versão mais recente.', 'info');
+          return null;
+        }
+        return waitForWorker(worker).then(function (status) {
+          if (status === 'installed') {
+            showUpdateAvailable(registration.waiting || worker);
+            return null;
+          }
+          if (status === 'timeout') {
+            UI.toast('A atualização ainda está sendo baixada. Verifique de novo em alguns segundos.', 'info');
+            return null;
+          }
+          UI.toast('Não foi possível instalar a atualização agora. Tente novamente.', 'bad');
+          return null;
+        });
       });
     }).catch(function () {
       UI.toast('Não foi possível verificar atualização agora.', 'bad');
