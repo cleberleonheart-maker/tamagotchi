@@ -63,6 +63,8 @@ Acesse `http://localhost:8080`, clique no botão **Instalar aplicativo** do nave
 - **Sincronização entre dispositivos**: gere um código compacto `TAMA1-…` ou um link em **Seu progresso → Sincronizar**, compartilhe pelo menu nativo do sistema e importe no outro dispositivo. O app também recebe códigos e textos pelo menu **Compartilhar** (share target do PWA).
 - **Notificações em segundo plano**: quando o navegador permite, o service worker agenda lembretes periódicos e exibe notificações push mesmo com o app fechado; sem suporte, os lembretes locais continuam funcionando.
 - **Missão em equipe**: 7º minigame, jogado com o companheiro de maior afinidade; cada rodada concluída rende afinidade extra, histórias e presentes.
+- **Árvore de habilidades**: 3 níveis de escolha por espécie (básico, avançado e raro), liberados nos níveis 10, 20 e 30 do bichinho, com bônus de fome, higiene, humor, disciplina, energia, XP, moedas, recuperação de energia e queda mais lenta de necessidades.
+- **Saves versionados**: o progresso guarda `schemaVersion` e migra sozinho do formato antigo; saves vindos de versões futuras são preservados em vez de sobrescritos.
 
 ## Atalhos
 

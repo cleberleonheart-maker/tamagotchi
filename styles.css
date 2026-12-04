@@ -1659,6 +1659,26 @@ body[data-motion='reduce'] *::after {
 .seed-btn small { color: var(--muted); }
 .seed-btn .seed-net { color: var(--green-ink); font-weight: 700; }
 .mini-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary-ink); }
+.skill-tree { display: grid; gap: 12px; margin-top: 12px; }
+.skill-tier {
+  border: 1px dashed var(--border-strong); border-radius: 14px; padding: 12px;
+  background: var(--surface-2); display: grid; gap: 10px;
+}
+.skill-tier.unlocked { border-style: solid; border-color: var(--primary-ink); }
+.skill-tier-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.skill-tier-head b { font-size: .85rem; }
+.skill-tier-head small { color: var(--muted); font-size: .72rem; }
+.skill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.skill-card {
+  display: grid; gap: 5px; padding: 12px; border-radius: 14px;
+  border: 1px solid var(--border); background: var(--surface); text-align: left;
+}
+.skill-card.chosen { border-color: var(--green-ink); box-shadow: 0 0 0 1px rgba(92, 224, 168, .25) inset; }
+.skill-emoji { font-size: 1.5rem; }
+.skill-card b { font-size: .82rem; }
+.skill-card small { color: var(--muted); font-size: .72rem; line-height: 1.35; }
+.skill-state { color: var(--green-ink); font-size: .72rem; font-weight: 800; }
+.skill-card .mini-btn { justify-self: start; }
 .rank-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .rank-row {
   display: grid;

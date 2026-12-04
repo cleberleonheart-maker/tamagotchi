@@ -1548,4 +1548,139 @@ test('v46 loja mostra itens equilibrados e horta informa o valor', () => {
   crops.forEach((entry) => assert.ok(entry.sale > 0));
 });
 
+test('v47 save antigo é migrado para o schema atual', () => {
+  const legacy = {
+    version: 1,
+    coin: 42,
+    bag: { apple: 2 },
+    pets: [{ id: 'p1', speciesId: 'draco', name: 'Pipoca', level: 3 }],
+    activePetId: 'p1'
+  };
+  const migrated = E.migrateState(legacy);
+  assert.equal(migrated.schemaVersion, E.SCHEMA_VERSION);
+  assert.equal(migrated.coins, 42);
+  assert.deepEqual(migrated.inventory, { apple: 2 });
+  assert.equal(migrated.pets[0].path, null);
+  assert.equal(typeof migrated.pets[0].skills, 'object');
+  assert.equal(migrated.garden.plots.length, 4);
+  assert.equal(typeof migrated.ranking.scores, 'object');
+});
+
+test('v47 save sem schemaVersion continua carregando do armazenamento', () => {
+  global.localStorage.store = {};
+  const state = fresh();
+  const raw = JSON.parse(JSON.stringify(state));
+  delete raw.schemaVersion;
+  global.localStorage.setItem(E.STORAGE_KEY, JSON.stringify(raw));
+  const loaded = E.load();
+  assert.ok(loaded, 'o save antigo deve carregar');
+  assert.equal(loaded.schemaVersion, E.SCHEMA_VERSION);
+  assert.equal(loaded.pets[0].name, 'Teste');
+});
+
+test('v47 save de versão futura é preservado em vez de sobrescrito', () => {
+  global.localStorage.store = {};
+  const state = fresh();
+  const raw = JSON.parse(JSON.stringify(state));
+  raw.schemaVersion = E.SCHEMA_VERSION + 5;
+  global.localStorage.setItem(E.STORAGE_KEY, JSON.stringify(raw));
+  const loaded = E.load();
+  assert.equal(loaded, null);
+  assert.equal(E.lastLoadError(), 'too-new');
+  assert.ok(E.corruptedSave(), 'a cópia do save deve ser preservada');
+});
+
+test('árvore de habilidades oferece opções por espécie e nível', () => {
+  const state = fresh();
+  const pet = E.activePet(state);
+  const status = E.skillStatus(state, pet);
+  assert.ok(status, 'o status das habilidades deve existir');
+  assert.equal(status.tiers.length, D.SKILL_TIERS.length);
+  status.tiers.forEach((tier) => {
+    if (!tier.unlocked) {
+      assert.equal(tier.options.length, 0);
+      return;
+    }
+    assert.ok(tier.options.length > 0, 'nível liberado deve ter opções');
+    tier.options.forEach((option) => {
+      assert.equal(option.tier, tier.tier);
+    });
+  });
+  const locked = status.tiers.filter((tier) => !tier.unlocked);
+  assert.ok(locked.length > 0, 'tiers futuros começam bloqueados');
+});
+
+test('escolher habilidade registra no tier e bloqueia segunda escolha', () => {
+  const state = fresh();
+  const pet = E.activePet(state);
+  pet.level = 10;
+  const options = D.skillOptions(pet.speciesId, 1);
+  const chosen = E.chooseSkill(state, pet.id, options[0].id);
+  assert.equal(chosen.ok, true);
+  assert.equal(pet.skills.tier1, options[0].id);
+  const again = E.chooseSkill(state, pet.id, options[1].id);
+  assert.equal(again.ok, false);
+  assert.equal(pet.skills.tier1, options[0].id);
+});
+
+test('escolher habilidade bloqueada por nível ou species é recusado', () => {
+  const state = fresh();
+  const pet = E.activePet(state);
+  pet.level = 1;
+  const tier1 = D.skillOptions(pet.speciesId, 1)[0];
+  const low = E.chooseSkill(state, pet.id, tier1.id);
+  assert.equal(low.ok, false);
+  assert.match(low.msg, /nível 10/);
+  const outside = D.SKILLS.find((entry) => entry.tier === 1 && !D.skillOptions(pet.speciesId, 1).some((option) => option.id === entry.id));
+  pet.level = 10;
+  const alien = E.chooseSkill(state, pet.id, outside.id);
+  assert.equal(alien.ok, false);
+  assert.match(alien.msg, /não é uma opção/);
+  pet.level = 20;
+  const tier2 = D.skillOptions(pet.speciesId, 2)[0];
+  const ok = E.chooseSkill(state, pet.id, tier2.id);
+  assert.equal(ok.ok, true);
+  assert.equal(pet.skills.tier2, tier2.id);
+});
+
+test('efeitos de habilidade alteram o ganho de comida e o XP', () => {
+  const state = fresh();
+  const pet = E.activePet(state);
+  pet.level = 10;
+  pet.skills.tier1 = 'coruja';
+  pet.hunger = 10;
+  state.inventory.apple = 2;
+  const beforeHunger = pet.hunger;
+  const used = E.useItem(state, 'apple');
+  assert.equal(used.ok, true);
+  const gained = pet.hunger - beforeHunger;
+  const base = D.item('apple').hunger;
+  assert.ok(gained > base, 'a fome deve render mais com a habilidade');
+
+  const plain = fresh();
+  const plainPet = E.activePet(plain);
+  plainPet.hunger = 10;
+  plain.inventory.apple = 2;
+  E.useItem(plain, 'apple');
+  assert.ok(gained > plainPet.hunger - 10, 'sem a habilidade o ganho é menor');
+
+  const xpState = fresh();
+  const xpPet = E.activePet(xpState);
+  xpPet.skills.tier3 = 'insight';
+  xpState.inventory.apple = 2;
+  const beforeXp = xpPet.xp;
+  E.useItem(xpState, 'apple');
+  assert.ok(xpPet.xp - beforeXp > D.item('apple').xp, 'o XP deve render mais');
+});
+
+test('skillEffects soma efeitos das habilidades escolhidas', () => {
+  const state = fresh();
+  const pet = E.activePet(state);
+  pet.skills.tier1 = 'coruja';
+  pet.skills.tier3 = 'mesa';
+  const effects = E.skillEffects(pet);
+  assert.equal(effects.food, 0.65);
+  assert.equal(effects.heal, 0.1);
+});
+
 console.log('\n' + passed + ' testes passaram.');

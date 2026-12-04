@@ -700,6 +700,25 @@
       A.play('click');
       return { ok: true };
     },
+    'open-skills': function () {
+      currentTab = 'skills';
+      refresh({ tab: currentTab });
+      var skillCard = document.getElementById('tabsCard');
+      if (skillCard) skillCard.scrollIntoView({ behavior: UI.scrollBehavior(state), block: 'start' });
+      A.play('click');
+      return { ok: true };
+    },
+    'choose-skill': function (data) {
+      var pet = E.activePet(state);
+      var chosen = E.chooseSkill(state, pet && pet.id, data.skill);
+      if (!chosen.ok) {
+        UI.toast(chosen.msg, 'bad');
+        A.play('error');
+        return { ok: false };
+      }
+      afterAction(chosen, { sound: 'level', fx: '🌟', fxCount: 6 });
+      return { ok: true };
+    },
     'open-shop': function () {
       currentTab = 'shop';
       refresh({ tab: currentTab });
@@ -1090,6 +1109,7 @@
       minutes: target.dataset.minutes,
       companion: target.dataset.companion,
       story: target.dataset.story,
+      skill: target.dataset.skill,
       restart: target.dataset.restart === 'true'
       });
   }
@@ -1215,8 +1235,13 @@
       UI.showSoundCue(event.detail && event.detail.name);
     });
     state = E.load() || E.defaultState();
+    var loadError = E.lastLoadError ? E.lastLoadError() : null;
     var corruptedRaw = E.corruptedSave();
-    if (corruptedRaw) {
+    if (loadError === 'too-new') {
+      setTimeout(function () {
+        UI.toast('⚠️ Este save veio de uma versão mais nova do app. A cópia foi guardada em “Seu progresso → Restaurar”.', 'bad');
+      }, 1400);
+    } else if (corruptedRaw) {
       setTimeout(function () {
         UI.toast('⚠️ O save anterior estava corrompido. Uma cópia foi guardada em “Seu progresso → Restaurar”.', 'bad');
       }, 1400);

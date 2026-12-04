@@ -224,7 +224,7 @@
       var active = pet.id === state.activePetId;
       return '<button class="pet-chip' + (active ? ' active' : '') + '" data-action="switch-pet" data-id="' + pet.id + '" type="button">' +
         '<span class="avatar">' + species.emoji + '</span>' +
-        '<span class="pet-chip-info"><b>' + esc(pet.name) + '</b><small>Nv. ' + pet.level + ' • ' + E.stageOf(pet).name + '</small></span>' +
+        '<span class="pet-chip-info"><b data-i18n-skip>' + esc(pet.name) + '</b><small>Nv. ' + pet.level + ' • ' + E.stageOf(pet).name + '</small></span>' +
         '<span class="status-dot' + (pet.status !== 'alive' || pet.health < 40 ? ' bad' : '') + '"></span>' +
       '</button>';
     }).join('');
@@ -372,6 +372,10 @@
       alerts = [{ text: otherCritical.name + ' está em estado crítico! Reanime com um elixir.', action: 'revive', label: (state.inventory.elixir ? 'Reanimar' : 'Ver elixir') }].concat(alerts);
     } else if (pet.status === 'gone') {
       alerts = [{ text: pet.name + ' não está mais aqui. Adote um novo amigo!', action: 'open-adopt', label: 'Adotar' }];
+    }
+    var skillStatus = E.skillStatus ? E.skillStatus(state, pet) : null;
+    if (skillStatus && skillStatus.pending && pet.status === 'alive') {
+      alerts.unshift({ text: 'Nova habilidade disponível no nível ' + skillStatus.pending.level + '!', action: 'open-skills', label: 'Escolher' });
     }
     if (!alerts.length) {
       var next = pet.stageIndex < DATA.STAGES.length - 1 ? DATA.stage(pet.stageIndex + 1) : null;
@@ -700,7 +704,7 @@
     }
     return button + '<div class="moment-grid">' + state.moments.map(function (moment, index) {
       return '<div class="moment-card"><canvas width="160" height="110" data-moment="' + index + '"></canvas>' +
-        '<b>' + esc(moment.title) + '</b><small>' + esc(moment.name) + ' • ' + fmtTime(moment.t) + '</small>' +
+        '<b data-i18n-skip>' + esc(moment.title) + '</b><small data-i18n-skip>' + esc(moment.name) + ' • ' + fmtTime(moment.t) + '</small>' +
         '<p>' + esc(moment.note) + '</p></div>';
     }).join('') + '</div>';
   }
@@ -760,7 +764,7 @@
       return header +
         '<div class="battle-arena">' +
           '<div class="battle-row"><span class="battle-emoji">' + esc(DATA.species(pet.speciesId).emoji) + '</span>' +
-            '<div class="battle-fighter"><b>' + esc(pet.name) + '</b>' +
+            '<div class="battle-fighter"><b data-i18n-skip>' + esc(pet.name) + '</b>' +
               '<div class="hp-bar"><i style="width:' + myPct + '%"></i></div>' +
               '<small>' + battle.hp + '/' + battle.maxHp + ' HP • nível ' + pet.level + '</small></div></div>' +
           '<div class="battle-vs">⚔️ VS</div>' +
@@ -882,6 +886,35 @@
       '<div class="garden-grid">' + plots + '</div>';
   }
 
+  function skillsMarkup(state) {
+    var status = E.skillStatus(state);
+    if (!status) return '<div class="empty-state"><span class="empty-emoji">🌟</span>Adote um bichinho para desbloquear habilidades.</div>';
+    var pet = status.pet;
+    var tiers = status.tiers.map(function (entry) {
+      var cards = entry.options.map(function (option) {
+        var chosen = entry.chosen && entry.chosen.id === option.id;
+        return '<div class="skill-card' + (chosen ? ' chosen' : '') + '">' +
+          '<span class="skill-emoji">' + option.emoji + '</span>' +
+          '<b>' + esc(option.name) + '</b>' +
+          '<small>' + esc(option.desc) + '</small>' +
+          (chosen
+            ? '<span class="skill-state">✓ Escolhida</span>'
+            : '<button class="mini-btn primary" type="button" data-action="choose-skill" data-skill="' + option.id + '">Escolher</button>') +
+          '</div>';
+      }).join('');
+      return '<div class="skill-tier' + (entry.unlocked ? ' unlocked' : '') + '">' +
+        '<div class="skill-tier-head"><b>' + entry.emoji + ' ' + esc(entry.name) + '</b><small>Nível ' + entry.level + '</small></div>' +
+        (entry.unlocked ? '<div class="skill-grid">' + cards + '</div>' : '<p class="muted">Bloqueada • alcance o nível ' + entry.level + '.</p>') +
+        '</div>';
+    }).join('');
+    var pending = status.pending
+      ? '<div class="alert-row quick">🌟 Nova habilidade disponível para ' + esc(pet.name) + '!</div>'
+      : '<div class="alert-row ok">🌟 Todas as habilidades desbloqueadas foram escolhidas.</div>';
+    return '<div class="panel-head"><div><h3>🌟 Árvore de habilidades</h3><p class="muted">' +
+      esc(status.species.name) + ' • nível ' + pet.level + '. Cada espécie oferece habilidades diferentes.</p></div>' +
+      '<span class="pill">Nv. ' + pet.level + '</span></div>' + pending + '<div class="skill-tree">' + tiers + '</div>';
+  }
+
   function rankingMarkup(state) {
     var ranking = E.ensureRanking(state);
     var meta = {
@@ -946,6 +979,7 @@
       else if (activeTab === 'companions') panel.innerHTML = companionsMarkup(state);
       else if (activeTab === 'garden') panel.innerHTML = gardenMarkup(state);
       else if (activeTab === 'ranking') panel.innerHTML = rankingMarkup(state);
+      else if (activeTab === 'skills') panel.innerHTML = skillsMarkup(state);
       else if (activeTab === 'moments') {
         panel.innerHTML = momentsMarkup(state);
         $$('canvas[data-moment]', panel).forEach(function (canvas) {
@@ -1583,7 +1617,7 @@
       }).join('') + '</div>' +
       '<div class="slots-section"><b>💾 Slots de salvamento</b><small>Armazene até 3 progressos separados neste dispositivo.</small>' +
         '<div class="slot-list">' + E.listSlots().map(function (slot) {
-          return '<div class="slot-row"><span><b>Slot ' + slot.index + '</b><small>' + esc(slot.name) + ' • 🪙 ' + slot.coins + (slot.savedAt ? ' • ' + fmtTime(slot.savedAt) : '') + '</small></span>' +
+          return '<div class="slot-row"><span><b>Slot ' + slot.index + '</b><small><span data-i18n-skip>' + esc(slot.name) + '</span> • 🪙 ' + slot.coins + (slot.savedAt ? ' • ' + fmtTime(slot.savedAt) : '') + '</small></span>' +
             '<button class="mini-btn" type="button" data-slot-save="' + slot.index + '">Salvar</button>' +
             '<button class="mini-btn" type="button" data-slot-load="' + slot.index + '"' + (slot.savedAt ? '' : ' disabled') + '>Carregar</button></div>';
         }).join('') + '</div></div>' +

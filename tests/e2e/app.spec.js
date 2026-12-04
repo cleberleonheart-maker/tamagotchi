@@ -31,6 +31,64 @@ test('o idioma da interface pode ser trocado para inglês', async ({ page }) => 
   await expect(page.getByRole('tab', { name: /Inventory/ })).toBeVisible();
 });
 
+test('a interface em inglês não deixa texto em português', async ({ page }) => {
+  await adopt(page);
+  await page.locator('#settingsBtn').click();
+  await page.locator('#languageSelect').selectOption('en');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.overlay')).toHaveCount(0);
+  const tabs = ['inventory', 'shop', 'adventure', 'companions', 'garden', 'craft', 'kitchen', 'trades', 'stickers', 'moments', 'achievements', 'ranking', 'diary', 'chart', 'skills'];
+  for (const tab of tabs) {
+    await page.locator('.tab[data-tab="' + tab + '"]').dispatchEvent('click');
+    await page.waitForTimeout(80);
+  }
+  const leftovers = await page.evaluate(() => {
+    const EN = window.TamaI18n.EN;
+    const keys = Object.keys(EN).filter((key) => key.length >= 4 && EN[key] !== key && EN[key].indexOf(key) === -1);
+    const found = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (!parent || parent.closest('textarea, input, script, style, code, pre, [data-i18n-skip]')) continue;
+      const text = node.nodeValue.replace(/\s+/g, ' ').trim();
+      if (!text) continue;
+      for (const key of keys) {
+        if (text.indexOf(key) !== -1) {
+          found.push(key + ' → ' + text.slice(0, 80));
+          break;
+        }
+      }
+    }
+    return found;
+  });
+  expect(leftovers).toEqual([]);
+});
+
+test('a árvore de habilidades desbloqueia e salva a escolha', async ({ page }) => {
+  await adopt(page);
+  await page.evaluate(() => {
+    const state = window.TamaApp.getState();
+    const pet = window.TamaEngine.activePet(state);
+    pet.level = 12;
+    pet.xp = 2000;
+    window.TamaEngine.save(state);
+  });
+  await page.reload();
+  await page.locator('.tab[data-tab="skills"]').dispatchEvent('click');
+  await expect(page.locator('.skill-tier.unlocked').first()).toBeVisible();
+  await expect(page.locator('#tabPanel')).toContainText('Nova habilidade disponível');
+  const choose = page.locator('#tabPanel button[data-action="choose-skill"]').first();
+  await expect(choose).toBeVisible();
+  await choose.dispatchEvent('click');
+  await expect(page.locator('#toastRoot')).toContainText('aprendeu');
+  const skills = await page.evaluate(() => window.TamaEngine.activePet(window.TamaApp.getState()).skills.tier1);
+  expect(skills).toBeTruthy();
+  await page.reload();
+  await page.locator('.tab[data-tab="skills"]').dispatchEvent('click');
+  await expect(page.locator('.skill-card.chosen').first()).toBeVisible();
+});
+
 test('paletas de cores trocam os atributos do tema', async ({ page }) => {
   await adopt(page);
   await page.locator('#settingsBtn').click();

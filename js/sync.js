@@ -180,7 +180,11 @@
       if (!Array.isArray(parts) || parts.length !== 2 || !Array.isArray(parts[0])) return null;
       var data = expandKeys(parts[1], parts[0]);
       var engine = global.TamaEngine;
-      return engine && engine.sanitizeSave ? engine.sanitizeSave(data) : data;
+      if (!engine) return data;
+      if (engine.migrateState) {
+        try { data = engine.migrateState(data); } catch (error) { return null; }
+      }
+      return engine.sanitizeSave ? engine.sanitizeSave(data) : data;
     } catch (error) {
       return null;
     }
