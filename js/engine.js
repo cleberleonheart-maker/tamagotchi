@@ -629,6 +629,11 @@
   var COOLDOWNS = { train: 30000, talk: 15000, pet: 4000 };
   var RANKING_WEIGHTS = { pet: 0.2, focus: 0.1 };
 
+  function rt(text) {
+    var i18n = global.TamaI18n;
+    return i18n && i18n.rt ? i18n.rt(text) : text;
+  }
+
   function statSnapshot(pet) {
     var snapshot = {};
     if (!pet) return snapshot;
@@ -1761,7 +1766,7 @@
       if (previousId && previousId !== itemId) {
         state.inventory[previousId] = (state.inventory[previousId] || 0) + 1;
         var previous = DATA.item(previousId);
-        result.msg = pet.name + ' trocou ' + previous.name + ' por ' + item.name + '. ' + previous.name + ' voltou para a bolsa.';
+        result.msg = pet.name + rt(' trocou ') + previous.name + rt(' por ') + item.name + '. ' + previous.name + rt(' voltou para a bolsa.');
       } else {
         result.msg = pet.name + ' equipou ' + item.name + ' ' + item.emoji;
       }

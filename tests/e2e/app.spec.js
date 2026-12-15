@@ -118,14 +118,26 @@ test('minigame cooperativo aceita teclado', async ({ page }) => {
   await expect(page.locator('.game-overlay')).toHaveCount(0);
 });
 
-test('ajuda e novidades usam pilha de modais', async ({ page }) => {
+test('ajuda e novidades abrem sem pilha de modais', async ({ page }) => {
   await adopt(page);
   await page.keyboard.press('?');
   await expect(page.getByRole('heading', { name: /Ajuda rápida/ })).toBeVisible();
   await page.getByRole('button', { name: /Novidades/ }).click();
   await expect(page.getByRole('heading', { name: /Novidades/ })).toBeVisible();
   await page.getByRole('button', { name: 'Fechar' }).click();
-  await expect(page.getByRole('heading', { name: /Ajuda rápida/ })).toBeVisible();
+  await expect(page.locator('.overlay')).toHaveCount(0);
+});
+
+test('o tutorial avança sem deixar etapas antigas na pilha', async ({ page }) => {
+  await adopt(page);
+  await page.locator('.tip-tutorial').click();
+  await expect(page.getByRole('heading', { name: /Bem-vindo ao TamaVida/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Próximo' }).click();
+  await expect(page.getByRole('heading', { name: /Alimente/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Voltar' }).click();
+  await expect(page.getByRole('heading', { name: /Bem-vindo ao TamaVida/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Pular' }).click();
+  await expect(page.locator('.overlay')).toHaveCount(0);
 });
 
 test('a tarefa do foco e o foco do teclado sobrevivem ao redesenho', async ({ page }) => {

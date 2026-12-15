@@ -437,7 +437,7 @@
       setTimeout(function () {
         UI.playFx('🎂', 8);
         A.play('happy');
-        UI.toast('🎂 Feliz aniversário, ' + events.birthday.join(' e ') + '! Ganhou bolo e moedas.', 'good');
+        UI.toast('🎂 Feliz aniversário, ' + events.birthday.join(rt(' e ')) + '! Ganhou bolo e moedas.', 'good');
       }, 400);
       refresh();
     }
@@ -478,6 +478,11 @@
     try {
       if (navigator.vibrate && state && state.settings && state.settings.vibration !== false && !state.settings.reduceMotion) navigator.vibrate(pattern || 12);
     } catch (e) { /* noop */ }
+  }
+
+  function rt(text) {
+    var i18n = global.TamaI18n;
+    return i18n && i18n.rt ? i18n.rt(text) : text;
   }
 
   function afterAction(result, options) {

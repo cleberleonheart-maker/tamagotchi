@@ -1289,12 +1289,14 @@
 
   function toast(message, type) {
     if (!toastRoot) return;
+    var i18n = global.TamaI18n;
+    var text = i18n && i18n.t ? i18n.t(message) : message;
     var node = document.createElement('div');
     node.className = 'toast ' + (type || '');
     node.setAttribute('role', type === 'bad' || type === 'critical' ? 'alert' : 'status');
-    node.textContent = message;
+    node.textContent = text;
     toastRoot.appendChild(node);
-    narrate(message);
+    narrate(text);
     setTimeout(function () {
       node.classList.add('out');
       setTimeout(function () { node.remove(); }, 320);
@@ -1329,8 +1331,12 @@
     if (!modalRoot) return;
     config = config || {};
     if (!modalRoot.firstChild || !modalRoot.contains(document.activeElement)) modalRoot._restoreFocus = document.activeElement;
-    modalStack.push(config);
+    modalStack = [config];
     renderModal(config);
+  }
+
+  function replaceModal(config) {
+    openModal(config);
   }
 
   function renderModal(config) {
@@ -1380,19 +1386,9 @@
     if (initialFocus) setTimeout(function () { if (document.contains(initialFocus)) initialFocus.focus(); }, 60);
   }
 
-  function closeModal(config) {
+  function closeModal() {
     if (!modalRoot) return;
-    if (config) {
-      var index = modalStack.indexOf(config);
-      if (index !== -1) modalStack.splice(index, 1);
-      else modalStack.pop();
-    } else {
-      modalStack.pop();
-    }
-    if (modalStack.length) {
-      renderModal(modalStack[modalStack.length - 1]);
-      return;
-    }
+    modalStack = [];
     if (modalRoot._trap) {
       document.removeEventListener('keydown', modalRoot._trap);
       modalRoot._trap = null;
@@ -1409,14 +1405,12 @@
   }
 
   function closeAllModals() {
-    if (!modalRoot) return;
-    modalStack.length = 0;
     closeModal();
   }
 
   function isModalLocked() {
     if (!modalRoot || !modalStack.length) return false;
-    return !!modalStack[modalStack.length - 1].locked;
+    return !!modalRoot._locked;
   }
 
   function showAdoption(state, onAdopt) {
@@ -1512,7 +1506,7 @@
         '</div>' +
         '<p class="muted" style="margin-top:12px">Dica: use 📲 para instalar o app e jogar offline. Quando houver nova versão, use a faixa ⬆️ no topo para atualizar. Versão atual: <b>' + DATA.VERSION + '</b>.</p>',
       actions: [
-        { label: '📜 Novidades', cls: 'ghost', onClick: function () { showChangelog(); return true; } },
+        { label: '📜 Novidades', cls: 'ghost', onClick: function () { closeModal(); showChangelog(); return true; } },
         { label: 'Fechar', cls: 'primary' }
       ]
     });
@@ -1895,7 +1889,7 @@
         '<div class="summary-row"><span>Conquistas</span><b>' + Object.keys(imported.achievements || {}).length + '</b></div>' +
         '</div>' + warning + '<p class="muted" style="margin-top:10px">O progresso atual será substituído. Os slots não são apagados.</p>',
       actions: [
-        { label: 'Cancelar', cls: 'ghost' },
+        { label: 'Voltar', cls: 'ghost', onClick: function () { showRestore(onRestore); return true; } },
         { label: 'Restaurar', cls: 'primary', onClick: function () {
           if (onRestore) onRestore(imported);
           return false;
@@ -1997,7 +1991,7 @@
         return '<i class="' + (index === step ? 'active' : index < step ? 'done' : '') + '"></i>';
       }).join('');
       if (onProgress) onProgress(step);
-      openModal({
+      replaceModal({
         title: item.emoji + ' ' + item.title,
         sub: 'Passo ' + (step + 1) + ' de ' + total,
         body: '<p class="tutorial-text">' + esc(item.text) + '</p><div class="tutorial-dots">' + dots + '</div>',
@@ -2024,10 +2018,12 @@
             return true;
           } }
         ],
-        onMount: function (modal) {
-          var button = $('.btn.primary', modal);
-          if (button) button.focus();
-        }
+      onMount: function (modal) {
+        var button = $('.btn.primary', modal);
+        if (button) button.focus();
+      },
+      restoreFocus: false
+
       });
     }
     renderStep();
@@ -2053,6 +2049,7 @@
     narrate: narrate,
     showSoundCue: showSoundCue,
     openModal: openModal,
+    replaceModal: replaceModal,
     closeModal: closeModal,
     closeAllModals: closeAllModals,
     isModalLocked: isModalLocked,
