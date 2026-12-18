@@ -113,6 +113,8 @@
     'Estoure as bolhas na sequência certa.': 'Pop the bubbles in the right order.',
     'Missão em equipe': 'Team mission',
     'Jogue junto com um companheiro e ganhe afinidade.': 'Play with a companion and earn affinity.',
+    'Pegue o presente': 'Catch the gift',
+    'Pegue os presentes que caem do céu antes que o tempo acabe.': 'Catch the falling presents before time runs out.',
     '🎯 Desafio de hoje': '🎯 Today\'s challenge',
     '❓ Rever tutorial': '❓ Replay tutorial',
     'Fome em queda': 'Hunger dropping',
@@ -579,7 +581,11 @@
     'Fruta do bosque': 'Forest berry',
     'Pequena, doce e cheia de energia.': 'Small, sweet and full of energy.',
     'Cartão postal': 'Postcard',
-    'Uma lembrança dos passeios e dos amigos.': 'A memory of walks and friends.'
+    'Uma lembrança dos passeios e dos amigos.': 'A memory of walks and friends.',
+    'Panetone': 'Panettone',
+    'Doce natalino que alegra e alimenta.': 'Sweet Christmas treat that cheers and feeds.',
+    'Chapéu de Natal': 'Santa hat',
+    'Chapéu de papai noel. Aparece automaticamente no Natal.': "Santa's hat. Appears automatically during Christmas."
   });
 
   extend(EN, {
@@ -727,6 +733,10 @@
     'Dormir recupera 30% mais energia.': 'Sleeping restores 30% more energy.',
     'Dia nevado': 'Snowy day',
     'A energia cai 30% mais rápido e passeios rendem 25% menos.': 'Energy falls 30% faster and walks give 25% less.',
+    'Natal': 'Christmas',
+    'Chapéu de natal nos bichinhos e companheiros. Dura até 25/12.': "Santa hats on pets and companions. Lasts until 12/25.",
+    'Ano Novo': 'New Year',
+    'Semana do ano novo: moedas em dobro e brilho no ar.': "New Year's week: double coins and sparkles in the air.",
     'Bem': 'Good',
     'Mais ou menos': 'So-so',
     'Triste': 'Sad',

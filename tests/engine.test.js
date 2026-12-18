@@ -40,7 +40,7 @@ test('catálogo possui espécies, itens, fases e conquistas', () => {
   assert.ok(D.ITEMS.length >= 60);
   assert.ok(D.ACHIEVEMENTS.length >= 38);
   assert.equal(D.WALKS.length, 8);
-  assert.equal(D.GAMES.length, 7);
+  assert.equal(D.GAMES.length, 8);
   assert.equal(D.VISITORS.length, 4);
   assert.equal(D.COMPANIONS.length, 4);
   assert.equal(D.ENEMIES.length, 6);

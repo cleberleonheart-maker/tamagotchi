@@ -1,0 +1,43 @@
+name: CI & Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Syntax check
+        run: npm run check
+
+      - name: Run tests
+        run: npm test
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: .
+          exclude_assets: 'node_modules, tests, .git, package-lock.json, opencode.tar.gz, .android, .cache, .config, .gradle, .local, .npm, .node20, .opencode, .pki, .pm2, .ssh, .sommelierrc, .wget-hsts, .Xauthority, .bash_history, .bash_logout, .bashrc, .gitconfig, .profile, .sudo_as_admin_successful, agents.md, pulsa.pem, WhatsApp*.jpeg'
+          keep_files: false
+          commit_message: 'deploy: v${{ github.run_number }}'

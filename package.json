@@ -1,6 +1,6 @@
 {
   "name": "tamavida",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Tamagotchi completo em PWA com evolução, aniversário, foco, figurinhas, ofertas, passeios, batalhas RPG, diário ilustrado, missões, streak, oficina, acessibilidade e funcionamento offline.",
   "scripts": {

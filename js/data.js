@@ -191,9 +191,11 @@
     { id: 'bamboo', name: 'Broto de bambu', emoji: '🎋', type: 'food', price: 80, hunger: 34, happiness: 8, weight: 2, xp: 13, desc: 'Crocante e leve. O lanche favorito da Coalinha.' },
     { id: 'compass', name: 'Bússola', emoji: '🧭', type: 'toy', price: 84, happiness: 26, discipline: 12, xp: 13, desc: 'Brincadeira que desperta o espírito explorador.' },
     { id: 'bell', name: 'Sininho', emoji: '🔔', type: 'accessory', price: 180, bonus: { happiness: 0.1, energy: 0.06 }, desc: 'Um som alegre que anima e cansa menos.' },
+    { id: 'santahat', name: 'Chapéu de Natal', emoji: '🎅', type: 'accessory', price: 0, bonus: { happiness: 0.1 }, desc: 'Chapéu de papai noel. Aparece automaticamente no Natal.' },
     { id: 'shell', name: 'Concha brilhante', emoji: '🐚', type: 'decor', decor: 'seashell', price: 210, xp: 12, desc: 'Um brilho do mar para enfeitar o quarto.' },
     { id: 'berry', name: 'Fruta do bosque', emoji: '🫐', type: 'food', price: 38, hunger: 20, happiness: 8, weight: 1, xp: 8, desc: 'Pequena, doce e cheia de energia.' },
-    { id: 'postcard', name: 'Cartão postal', emoji: '💌', type: 'toy', price: 68, happiness: 24, discipline: 6, xp: 10, desc: 'Uma lembrança dos passeios e dos amigos.' }
+    { id: 'postcard', name: 'Cartão postal', emoji: '💌', type: 'toy', price: 68, happiness: 24, discipline: 6, xp: 10, desc: 'Uma lembrança dos passeios e dos amigos.' },
+    { id: 'panettone', name: 'Panetone', emoji: '🎂', type: 'food', price: 90, hunger: 40, happiness: 18, weight: 4, xp: 14, desc: 'Doce natalino que alegra e alimenta.' }
   ];
 
   var QUESTS = [
@@ -420,6 +422,20 @@
     { id: 'neve', name: 'Dia nevado', emoji: '❄️', desc: 'A energia cai 30% mais rápido e passeios rendem 25% menos.', effect: { energy: 1.3, walk: 0.75 } }
   ];
 
+  var NATAL_EVENT = { id: 'natal', name: 'Natal', emoji: '🎄', desc: 'Chapéu de natal nos bichinhos e companheiros. Dura até 25/12.', effect: {} };
+  var ANO_NOVO_EVENT = { id: 'ano_novo', name: 'Ano Novo', emoji: '🎆', desc: 'Semana do ano novo: moedas em dobro e brilho no ar.', effect: { coins: 1.5 } };
+
+  function isChristmas(date) {
+    var d = date || new Date();
+    return d.getMonth() === 11 && d.getDate() >= 1 && d.getDate() < 25;
+  }
+
+  function isNewYearWeek(date) {
+    var d = date || new Date();
+    // 26/12 até 1º/01 (semana do ano novo)
+    return (d.getMonth() === 11 && d.getDate() >= 26) || (d.getMonth() === 0 && d.getDate() <= 1);
+  }
+
   function dayIndex(date) {
     var value = date || new Date();
     return Math.floor(Date.UTC(value.getFullYear(), value.getMonth(), value.getDate()) / 86400000);
@@ -433,9 +449,17 @@
 
   function questsForDay(date) {
     var index = dayIndex(date);
-    var weather = WEATHER_QUESTS[eventForDay(date).id];
-    var pool = QUESTS.filter(function (quest) { return quest.key !== weather.key; });
-    var templates = [weather, pool[index % pool.length], pool[(index + 3) % pool.length]];
+    var event = eventForDay(date);
+    var weather = WEATHER_QUESTS[event.id];
+    var pool;
+    var templates;
+    if (weather) {
+      pool = QUESTS.filter(function (quest) { return quest.key !== weather.key; });
+      templates = [weather, pool[index % pool.length], pool[(index + 3) % pool.length]];
+    } else {
+      pool = QUESTS;
+      templates = [pool[index % pool.length], pool[(index + 3) % pool.length], pool[(index + 7) % pool.length]];
+    }
     return templates.map(function (template) {
       return {
         id: template.id + '-' + index,
@@ -444,7 +468,7 @@
         reward: template.reward,
         emoji: template.emoji,
         name: template.name,
-        weather: template === weather ? eventForDay(date).id : null,
+        weather: weather ? event.id : null,
         progress: 0,
         claimed: false
       };
@@ -477,7 +501,10 @@
   }
 
   function eventForDay(date) {
-    return EVENTS[dayIndex(date) % EVENTS.length];
+    var d = date || new Date();
+    if (isChristmas(d)) return NATAL_EVENT;
+    if (isNewYearWeek(d)) return ANO_NOVO_EVENT;
+    return EVENTS[dayIndex(d) % EVENTS.length];
   }
 
   function fishForDay(date) {
@@ -546,7 +573,8 @@
     { id: 'fish', name: 'Pesca do clima', emoji: '🎣', desc: 'Pesque peixes que aparecem conforme o tempo.', color: '#6cc6ff' },
     { id: 'quiz', name: 'Quiz do cuidado', emoji: '🧠', desc: 'Responda perguntas rápidas sobre cuidados.', color: '#a78bfa' },
     { id: 'bubble', name: 'Bolhas em ordem', emoji: '🫧', desc: 'Estoure as bolhas na sequência certa.', color: '#67e8f9' },
-    { id: 'team', name: 'Missão em equipe', emoji: '🤝', desc: 'Jogue junto com um companheiro e ganhe afinidade.', color: '#5ce0a8' }
+    { id: 'team', name: 'Missão em equipe', emoji: '🤝', desc: 'Jogue junto com um companheiro e ganhe afinidade.', color: '#5ce0a8' },
+    { id: 'santa', name: 'Pegue o presente', emoji: '🎁', desc: 'Pegue os presentes que caem do céu antes que o tempo acabe.', color: '#ff7ba9' }
   ];
 
   var SPEED_LABELS = { 1: 'Normal', 3: 'Rápida', 10: 'Turbo' };
@@ -664,6 +692,14 @@
   });
 
   function dealsForDay(date) {
+    var d = date || new Date();
+    if (isChristmas(d)) {
+      return [
+        { itemId: 'panettone', discount: 50, price: Math.max(1, Math.ceil(90 * 0.5)), stock: 5 },
+        { itemId: 'cake', discount: 40, price: Math.max(1, Math.ceil(72 * 0.6)), stock: 3 },
+        { itemId: 'milk', discount: 30, price: Math.max(1, Math.ceil(38 * 0.7)), stock: 8 }
+      ];
+    }
     var index = dayIndex(date);
     return [0, 1, 2].map(function (offset) {
       var item = ITEMS[(index * 3 + offset * 7 + Math.floor(index / 5)) % ITEMS.length];
@@ -678,6 +714,18 @@
   }
 
   var CHANGES = [
+    {
+      version: 'v48',
+      title: 'Natal, Ano Novo e CI com deploy no GitHub Pages',
+      items: [
+        'Evento de Natal de 1 a 24 de dezembro: chapéu de natal automático nos bichinhos e companheiros, com animação de balanço.',
+        'Ofertas especiais de Natal na loja: Panetone -50%, Bolo -40% e Leite -30%.',
+        'Novo minigame de Natal: Pegue o presente, pegue os presentes que caem do céu antes que o tempo acabe.',
+        'Semana do Ano Novo (26/12 a 1/1): moedas em dobro em todas as ações.',
+        'Item Panetone adicionado ao catálogo e traduzido para inglês.',
+        'CI com GitHub Actions: roda testes e faz deploy automático para o GitHub Pages a cada push na main.'
+      ]
+    },
     {
       version: 'v47',
       title: 'Dicionário completo, saves versionados e árvore de habilidades',
@@ -778,7 +826,7 @@
   ];
 
   global.TamaData = {
-    VERSION: 'v47',
+    VERSION: 'v48',
     CHANGES: CHANGES,
     STAGES: STAGES,
     SPECIES: SPECIES,
@@ -830,6 +878,8 @@
     weekKey: weekKey,
     questsForWeek: questsForWeek,
     eventForDay: eventForDay,
+    isChristmas: isChristmas,
+    isNewYearWeek: isNewYearWeek,
     fishForDay: fishForDay,
     gameForDay: gameForDay,
     item: function (id) {

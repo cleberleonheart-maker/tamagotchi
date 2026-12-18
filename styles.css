@@ -459,6 +459,10 @@ body[data-motion='reduce'] .weather-layer b { animation: none; opacity: .25 !imp
 .sprite-emoji[data-accessory='gloves'] .sprite-accessory::after { content: '🧤'; left: calc(var(--emoji-size, 3rem) * .18); transform: scaleX(-1); }
 .sprite-emoji[data-accessory='boots'] .sprite-accessory::after { content: '🥾'; left: calc(var(--emoji-size, 3rem) * .18); transform: scaleX(-1); }
 
+.sprite .christmas-hat { top: -26px; font-size: 2.2rem; z-index: 5; animation: hatBounce 2.5s ease-in-out infinite; filter: drop-shadow(0 3px 3px rgba(0,0,0,.3)); }
+.companion-hat { margin-left: 4px; font-size: 1.2rem; opacity: .9; }
+@keyframes hatBounce { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-6px); } }
+
 .sprite[data-species='mimi'] .ear { height: 42px; }
 .sprite[data-species='robo'] .body { border-radius: 24px 24px 20px 20px; box-shadow: inset -8px -10px 0 rgba(0, 0, 0, .14), inset 7px 7px 0 rgba(255, 255, 255, .25), 0 6px 12px rgba(0, 0, 0, .25); }
 .sprite[data-species='robo'] .ear { top: -20px; width: 6px; height: 22px; clip-path: none; border-radius: 4px; left: 50%; right: auto; transform: translateX(-50%); background: #d8e5ff; z-index: 0; }

@@ -22,6 +22,10 @@
 
   var COOLDOWN_LABELS = { train: '+ disciplina', pet: '+ felicidade', talk: '+ humor' };
 
+  function christmasHat() {
+    return DATA.isChristmas && DATA.isChristmas() ? '🎄' : '';
+  }
+
   var TIPS = [
     ['Fome em queda', 'Alimente com frequência. Comidas muito doces aumentam o peso rapidamente.'],
     ['Humor importa', 'Brincar e fazer carinho aumentam a felicidade e aceleram a evolução.'],
@@ -186,6 +190,7 @@
         '<div class="pet-emoji">' + species.emoji + '</div>' +
         (DATA.path(pet.path) ? '<div class="path-badge">' + DATA.path(pet.path).emoji + '</div>' : '') +
         (item ? '<div class="sprite-accessory">' + item.emoji + '</div>' : '') +
+        (christmasHat() ? '<div class="sprite-accessory christmas-hat">' + christmasHat() + '</div>' : '') +
         '</div>';
     }
     return '' +
@@ -212,6 +217,7 @@
           '</div>' +
           '<div class="foot left"></div><div class="foot right"></div>' +
           (item ? '<div class="sprite-accessory">' + item.emoji + '</div><div class="accessory-glow">✦ ✧ ✦</div>' : '') +
+          (christmasHat() ? '<div class="sprite-accessory christmas-hat">' + christmasHat() + '</div>' : '') +
         '</div>' +
       '</div>';
   }
@@ -738,7 +744,8 @@
               '📖 ' + esc(story.title) + (unlocked.readAt ? ' <small>lida</small>' : ' <small>nova!</small>') + '</button>'
           : '<div class="companion-story locked">🔒 ' + esc(story.title) + ' <small>amizade ' + story.minAffinity + '</small></div>';
       }).join('');
-      return '<div class="companion-card"><div class="companion-top"><span class="companion-emoji">' + companion.emoji + '</span>' +
+      var hat = christmasHat() ? ' <span class="companion-hat">' + christmasHat() + '</span>' : '';
+      return '<div class="companion-card"><div class="companion-top"><span class="companion-emoji">' + companion.emoji + '</span>' + hat + '<div><b>' + esc(companion.name) + '</b><small>' + esc(companion.trait) + '</small></div>' +
         '<div><b>' + esc(companion.name) + '</b><small>' + esc(companion.trait) + '</small></div>' +
         '<span class="companion-level">' + (friend.affinity || 0) + '💚</span></div>' +
         '<div class="mini-progress"><i style="width:' + affinity + '%"></i></div>' +
