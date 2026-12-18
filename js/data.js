@@ -13,6 +13,7 @@
   var SPECIES = [
     {
       id: 'draco',
+      skillTags: ['play', 'train'],
       name: 'Dragozinho',
       emoji: '🐉',
       colors: ['#7cf0b8', '#41c98f', '#1f8f68'],
@@ -22,6 +23,7 @@
     },
     {
       id: 'mimi',
+      skillTags: ['mood', 'care'],
       name: 'Mimoso',
       emoji: '🐱',
       colors: ['#ffd6a5', '#ffac7d', '#e27657'],
@@ -31,6 +33,7 @@
     },
     {
       id: 'robo',
+      skillTags: ['train', 'tech'],
       name: 'Robozinho',
       emoji: '🤖',
       colors: ['#a9c7ff', '#6f95f5', '#4568c4'],
@@ -40,6 +43,7 @@
     },
     {
       id: 'fada',
+      skillTags: ['care', 'mood'],
       name: 'Fadinha',
       emoji: '🧚',
       colors: ['#f7b8ff', '#d987f0', '#a152c7'],
@@ -49,6 +53,7 @@
     },
     {
       id: 'bunu',
+      skillTags: ['mood', 'food'],
       name: 'Buninho',
       emoji: '🐰',
       colors: ['#ffe6f2', '#ffb0ce', '#d26498'],
@@ -58,6 +63,7 @@
     },
     {
       id: 'urso',
+      skillTags: ['food', 'sleep'],
       name: 'Ursinho',
       emoji: '🐻',
       colors: ['#f2cfaa', '#c99263', '#8b5b3c'],
@@ -67,6 +73,7 @@
     },
     {
       id: 'panda',
+      skillTags: ['food', 'calm'],
       name: 'Pandinha',
       emoji: '🐼',
       colors: ['#f7f7f7', '#2b2b35', '#7ecb9c'],
@@ -76,6 +83,7 @@
     },
     {
       id: 'nuvem',
+      skillTags: ['mood', 'calm'],
       name: 'Nuvem',
       emoji: '🌈',
       colors: ['#a8e6ff', '#f6c1ff', '#fff3a6'],
@@ -85,6 +93,7 @@
     },
     {
       id: 'tartaruga',
+      skillTags: ['calm', 'train'],
       name: 'Tartaruga',
       emoji: '🐢',
       colors: ['#8fd6a0', '#4b8f6b', '#e6d27a'],
@@ -94,6 +103,7 @@
     },
     {
       id: 'raposa',
+      skillTags: ['play', 'train'],
       name: 'Raposinha',
       emoji: '🦊',
       colors: ['#ff9a55', '#e2632f', '#ffe8c9'],
@@ -103,6 +113,7 @@
     },
     {
       id: 'coala',
+      skillTags: ['sleep', 'food'],
       name: 'Coalinha',
       emoji: '🐨',
       colors: ['#c6d2d8', '#8fa3ad', '#b7c98a'],
@@ -112,6 +123,7 @@
     },
     {
       id: 'baleia',
+      skillTags: ['mood', 'play'],
       name: 'Baleia',
       emoji: '🐳',
       colors: ['#8fd8ff', '#4aa3dd', '#d7f3ff'],
@@ -122,37 +134,37 @@
   ];
 
   var ITEMS = [
-    { id: 'apple', name: 'Maçã', emoji: '🍎', type: 'food', price: 12, hunger: 14, weight: 1, xp: 3, desc: 'Um lanche saudável e simples.' },
+    { id: 'apple', name: 'Maçã', emoji: '🍎', type: 'food', price: 15, hunger: 14, weight: 1, xp: 3, desc: 'Um lanche saudável e simples.' },
     { id: 'carrot', name: 'Cenoura', emoji: '🥕', type: 'food', price: 18, hunger: 18, weight: 0, xp: 4, desc: 'Snack leve que não engorda.' },
-    { id: 'milk', name: 'Leite', emoji: '🥛', type: 'food', price: 34, hunger: 26, health: 4, weight: 2, xp: 6, desc: 'Fortalece e mata a fome.' },
-    { id: 'cookie', name: 'Biscoito', emoji: '🍪', type: 'food', price: 26, hunger: 24, happiness: 4, weight: 3, xp: 5, desc: 'Crocante e delicioso.' },
-    { id: 'sushi', name: 'Sushi', emoji: '🍣', type: 'food', price: 48, hunger: 38, happiness: 6, weight: 3, xp: 9, desc: 'Uma refeição completa.' },
+    { id: 'milk', name: 'Leite', emoji: '🥛', type: 'food', price: 38, hunger: 26, health: 4, weight: 2, xp: 6, desc: 'Fortalece e mata a fome.' },
+    { id: 'cookie', name: 'Biscoito', emoji: '🍪', type: 'food', price: 28, hunger: 24, happiness: 4, weight: 3, xp: 5, desc: 'Crocante e delicioso.' },
+    { id: 'sushi', name: 'Sushi', emoji: '🍣', type: 'food', price: 46, hunger: 38, happiness: 6, weight: 3, xp: 9, desc: 'Uma refeição completa.' },
     { id: 'cake', name: 'Bolo', emoji: '🍰', type: 'food', price: 72, hunger: 48, happiness: 14, weight: 6, xp: 14, desc: 'Festa instantânea, mas engorda.' },
     { id: 'energy', name: 'Energético', emoji: '⚡', type: 'food', price: 65, hunger: 18, energy: 32, weight: 1, xp: 8, desc: 'Recarrega as baterias.' },
     { id: 'soup', name: 'Sopa da horta', emoji: '🍲', type: 'food', price: 88, hunger: 42, happiness: 6, weight: 4, xp: 12, buff: 'soup', buffMinutes: 30, desc: 'Fome mais lenta por 30 min.' },
     { id: 'juice', name: 'Suco energético', emoji: '🧃', type: 'food', price: 92, hunger: 28, energy: 20, weight: 2, xp: 12, buff: 'juice', buffMinutes: 30, desc: 'Energia mais lenta por 30 min.' },
     { id: 'luckpie', name: 'Torta da sorte', emoji: '🥧', type: 'food', price: 105, hunger: 36, happiness: 10, weight: 5, xp: 14, buff: 'luck', buffMinutes: 20, desc: '+25% de moedas em jogos por 20 min.' },
     { id: 'shineTea', name: 'Chá brilhante', emoji: '🍵', type: 'food', price: 110, hunger: 20, happiness: 12, weight: 1, xp: 14, buff: 'tea', buffMinutes: 20, desc: '+25% de XP por 20 min.' },
-    { id: 'fish', name: 'Peixe prateado', emoji: '🐟', type: 'food', price: 34, hunger: 20, happiness: 3, weight: 2, xp: 7, desc: 'Pescado comum, rico em proteína.' },
+    { id: 'fish', name: 'Peixe prateado', emoji: '🐟', type: 'food', price: 36, hunger: 20, happiness: 3, weight: 2, xp: 7, desc: 'Pescado comum, rico em proteína.' },
     { id: 'tropicalfish', name: 'Peixe tropical', emoji: '🐠', type: 'food', price: 58, hunger: 24, happiness: 6, weight: 2, xp: 10, desc: 'Um peixe colorido dos dias de festa.' },
     { id: 'pufferfish', name: 'Baiacu', emoji: '🐡', type: 'food', price: 66, hunger: 28, happiness: 8, weight: 3, xp: 12, desc: 'Pescado esperto, encontrado na chuva e na neve.' },
     { id: 'bubbletea', name: 'Chá com bolhas', emoji: '🧋', type: 'food', price: 95, hunger: 26, happiness: 16, energy: 10, weight: 3, xp: 12, desc: 'Doce e refrescante. Anima até o bichinho mais tímido.' },
     { id: 'mooncake', name: 'Bolo da lua', emoji: '🥮', type: 'food', price: 120, hunger: 34, happiness: 20, health: 4, weight: 4, xp: 16, desc: 'Um bolinho dourado que alegra e fortalece.' },
-    { id: 'soap', name: 'Sabão', emoji: '🧼', type: 'care', price: 22, hygiene: 38, happiness: 2, xp: 4, desc: 'Tira a sujeira do dia.' },
-    { id: 'shampoo', name: 'Shampoo', emoji: '🫧', type: 'care', price: 46, hygiene: 65, happiness: 8, xp: 7, desc: 'Banho completo e cheiroso.' },
-    { id: 'brush', name: 'Escova', emoji: '🪥', type: 'care', price: 38, hygiene: 18, discipline: 14, xp: 6, desc: 'Higiene e disciplina em um só item.' },
+    { id: 'soap', name: 'Sabão', emoji: '🧼', type: 'care', price: 28, hygiene: 38, happiness: 2, xp: 4, desc: 'Tira a sujeira do dia.' },
+    { id: 'shampoo', name: 'Shampoo', emoji: '🫧', type: 'care', price: 50, hygiene: 65, happiness: 8, xp: 7, desc: 'Banho completo e cheiroso.' },
+    { id: 'brush', name: 'Escova', emoji: '🪥', type: 'care', price: 40, hygiene: 18, discipline: 14, xp: 6, desc: 'Higiene e disciplina em um só item.' },
     { id: 'medicine', name: 'Remédio', emoji: '💊', type: 'care', price: 58, health: 38, cures: true, xp: 6, desc: 'Cura doenças e fortalece a saúde.' },
     { id: 'bandage', name: 'Bandagem', emoji: '🩹', type: 'care', price: 44, health: 28, cures: true, xp: 8, desc: 'Cura doenças rapidamente.' },
-    { id: 'perfume', name: 'Perfume', emoji: '🌸', type: 'care', price: 55, hygiene: 30, happiness: 12, xp: 8, desc: 'Cheiroso e animado.' },
+    { id: 'perfume', name: 'Perfume', emoji: '🌸', type: 'care', price: 52, hygiene: 30, happiness: 12, xp: 8, desc: 'Cheiroso e animado.' },
     { id: 'elixir', name: 'Elixir da vida', emoji: '🧪', type: 'care', price: 160, health: 100, energy: 40, xp: 30, desc: 'Reanima um bichinho em estado crítico.' },
-    { id: 'sponge', name: 'Esponja mágica', emoji: '🧽', type: 'care', price: 40, hygiene: 30, happiness: 4, xp: 6, desc: 'Remove sujeira teimosa sem gastar muito.' },
+    { id: 'sponge', name: 'Esponja mágica', emoji: '🧽', type: 'care', price: 44, hygiene: 30, happiness: 4, xp: 6, desc: 'Remove sujeira teimosa sem gastar muito.' },
     { id: 'vitamin', name: 'Vitamina', emoji: '🍊', type: 'care', price: 70, health: 20, energy: 12, xp: 8, desc: 'Um reforço diário de saúde e disposição.' },
-    { id: 'ball', name: 'Bola', emoji: '⚽', type: 'toy', price: 42, happiness: 22, energy: 8, xp: 8, desc: 'Brincadeira clássica.' },
+    { id: 'ball', name: 'Bola', emoji: '⚽', type: 'toy', price: 44, happiness: 22, energy: 8, xp: 8, desc: 'Brincadeira clássica.' },
     { id: 'piano', name: 'Pianinho', emoji: '🎹', type: 'toy', price: 96, happiness: 38, energy: 10, xp: 15, desc: 'Seu bichinho vai amar fazer música.' },
     { id: 'console', name: 'Videogame', emoji: '🎮', type: 'toy', price: 185, happiness: 58, energy: 14, xp: 24, desc: 'Diversão garantida por horas.' },
     { id: 'musicbox', name: 'Caixa de música', emoji: '🎵', type: 'toy', price: 110, happiness: 42, energy: 6, xp: 18, desc: 'Uma melodia que acalma e diverte.' },
     { id: 'gift', name: 'Presente surpresa', emoji: '🎁', type: 'toy', price: 100, happiness: 50, health: 10, xp: 20, desc: 'Uma caixa misteriosa. Perfeita para aniversários.' },
-    { id: 'kite', name: 'Pipeta colorida', emoji: '🪁', type: 'toy', price: 80, happiness: 32, energy: 12, xp: 12, desc: 'Correr atrás do vento nunca foi tão divertido.' },
+    { id: 'kite', name: 'Pipeta colorida', emoji: '🪁', type: 'toy', price: 74, happiness: 32, energy: 12, xp: 12, desc: 'Correr atrás do vento nunca foi tão divertido.' },
     { id: 'puzzle', name: 'Quebra-cabeça', emoji: '🧩', type: 'toy', price: 120, happiness: 40, discipline: 10, xp: 16, desc: 'Diversão que também exercita a paciência.' },
     { id: 'hat', name: 'Boné', emoji: '🧢', type: 'accessory', price: 120, bonus: { happiness: 0.18 }, desc: 'Estilo despojado. Reduz a tristeza.' },
     { id: 'glasses', name: 'Óculos', emoji: '👓', type: 'accessory', price: 150, bonus: { hunger: 0.16 }, desc: 'Parece inteligente. Fica com fome mais devagar.' },
@@ -169,19 +181,21 @@
     { id: 'galaxy', name: 'Mural galáxia', emoji: '🌌', type: 'decor', decor: 'space', price: 260, xp: 15, desc: 'Um céu estrelado dentro de casa.' },
     { id: 'lantern', name: 'Lanterna de papel', emoji: '🏮', type: 'decor', decor: 'lantern', price: 140, xp: 8, desc: 'Uma luz quentinha para o quarto à noite.' },
     { id: 'bookshelf', name: 'Estante de livros', emoji: '📚', type: 'decor', decor: 'library', price: 220, xp: 12, desc: 'Histórias e conforto em cada prateleira.' },
-    { id: 'melon', name: 'Melão doce', emoji: '🍈', type: 'food', price: 88, hunger: 30, happiness: 10, weight: 3, xp: 11, desc: 'Doce e suculento. Acalma a fome sem pesar.' },
-    { id: 'icecream', name: 'Sorvete', emoji: '🍦', type: 'food', price: 105, hunger: 18, happiness: 26, energy: 6, weight: 3, xp: 12, desc: 'Um refresco cremoso que alegra qualquer dia.' },
+    { id: 'melon', name: 'Melão doce', emoji: '🍈', type: 'food', price: 74, hunger: 30, happiness: 10, weight: 3, xp: 11, desc: 'Doce e suculento. Acalma a fome sem pesar.' },
+    { id: 'icecream', name: 'Sorvete', emoji: '🍦', type: 'food', price: 88, hunger: 18, happiness: 26, energy: 6, weight: 3, xp: 12, desc: 'Um refresco cremoso que alegra qualquer dia.' },
     { id: 'sorbet', name: 'Sorbete refrescante', emoji: '🍧', type: 'food', price: 150, hunger: 22, happiness: 30, health: 3, weight: 4, xp: 16, buff: 'sorbet', buffMinutes: 25, desc: 'Feito na cozinha. Fome e humor ficam mais lentos.' },
-    { id: 'towel', name: 'Toalha quente', emoji: '🧺', type: 'care', price: 36, hygiene: 34, happiness: 6, xp: 7, desc: 'Seca e aqueca depois do banho.' },
-    { id: 'yoyo', name: 'Ioiô colorido', emoji: '🪀', type: 'toy', price: 65, happiness: 28, discipline: 8, xp: 10, desc: 'Brincadeira simples que exercita a paciência.' },
+    { id: 'towel', name: 'Toalha quente', emoji: '🧺', type: 'care', price: 40, hygiene: 34, happiness: 6, xp: 7, desc: 'Seca e aquece depois do banho.' },
+    { id: 'yoyo', name: 'Ioiô colorido', emoji: '🪀', type: 'toy', price: 60, happiness: 28, discipline: 8, xp: 10, desc: 'Brincadeira simples que exercita a paciência.' },
     { id: 'bow', name: 'Laço de festa', emoji: '🎀', type: 'accessory', price: 170, bonus: { happiness: 0.12, hygiene: 0.06 }, desc: 'Charme extra com menos tristeza e sujeira.' },
     { id: 'terrarium', name: 'Mini jardim', emoji: '🪴', type: 'decor', decor: 'garden', price: 200, xp: 11, desc: 'Um cantinho verde dentro de casa.' },
-    { id: 'bamboo', name: 'Broto de bambu', emoji: '🎋', type: 'food', price: 96, hunger: 34, happiness: 8, weight: 2, xp: 13, desc: 'Crocante e leve. O lanche favorito da Coalinha.' },
-    { id: 'compass', name: 'Bússola', emoji: '🧭', type: 'toy', price: 90, happiness: 26, discipline: 12, xp: 13, desc: 'Brincadeira que desperta o espírito explorador.' },
+    { id: 'bamboo', name: 'Broto de bambu', emoji: '🎋', type: 'food', price: 80, hunger: 34, happiness: 8, weight: 2, xp: 13, desc: 'Crocante e leve. O lanche favorito da Coalinha.' },
+    { id: 'compass', name: 'Bússola', emoji: '🧭', type: 'toy', price: 84, happiness: 26, discipline: 12, xp: 13, desc: 'Brincadeira que desperta o espírito explorador.' },
     { id: 'bell', name: 'Sininho', emoji: '🔔', type: 'accessory', price: 180, bonus: { happiness: 0.1, energy: 0.06 }, desc: 'Um som alegre que anima e cansa menos.' },
+    { id: 'santahat', name: 'Chapéu de Natal', emoji: '🎅', type: 'accessory', price: 0, bonus: { happiness: 0.1 }, desc: 'Chapéu de papai noel. Aparece automaticamente no Natal.' },
     { id: 'shell', name: 'Concha brilhante', emoji: '🐚', type: 'decor', decor: 'seashell', price: 210, xp: 12, desc: 'Um brilho do mar para enfeitar o quarto.' },
-    { id: 'berry', name: 'Fruta do bosque', emoji: '🫐', type: 'food', price: 42, hunger: 20, happiness: 8, weight: 1, xp: 8, desc: 'Pequena, doce e cheia de energia.' },
-    { id: 'postcard', name: 'Cartão postal', emoji: '💌', type: 'toy', price: 75, happiness: 24, discipline: 6, xp: 10, desc: 'Uma lembrança dos passeios e dos amigos.' }
+    { id: 'berry', name: 'Fruta do bosque', emoji: '🫐', type: 'food', price: 38, hunger: 20, happiness: 8, weight: 1, xp: 8, desc: 'Pequena, doce e cheia de energia.' },
+    { id: 'postcard', name: 'Cartão postal', emoji: '💌', type: 'toy', price: 68, happiness: 24, discipline: 6, xp: 10, desc: 'Uma lembrança dos passeios e dos amigos.' },
+    { id: 'panettone', name: 'Panetone', emoji: '🎂', type: 'food', price: 90, hunger: 40, happiness: 18, weight: 4, xp: 14, desc: 'Doce natalino que alegra e alimenta.' }
   ];
 
   var QUESTS = [
@@ -258,6 +272,70 @@
       lines: { feed: ['Hmm, tem mais? 😋', 'Meu prato favorito!'] }
     }
   ];
+
+  var SKILL_TIERS = [
+    { tier: 1, level: 10, name: 'Habilidade inicial', emoji: '🌱', options: 2 },
+    { tier: 2, level: 20, name: 'Habilidade avançada', emoji: '⚡', options: 2 },
+    { tier: 3, level: 30, name: 'Habilidade rara', emoji: '🌟', options: 1 }
+  ];
+
+  var SKILLS = [
+    { id: 'coruja', tier: 1, name: 'Fome de coruja', emoji: '🦉', tags: ['food'], desc: 'Comida rende +25% de fome.', effects: { food: 0.25 } },
+    { id: 'seda', tier: 1, name: 'Toque de seda', emoji: '✨', tags: ['care'], desc: 'Cuidados rendem +25% de higiene.', effects: { hygiene: 0.25 } },
+    { id: 'colo', tier: 1, name: 'Colo quente', emoji: '💜', tags: ['mood'], desc: 'Carinhos rendem +25% de felicidade.', effects: { mood: 0.25 } },
+    { id: 'ferro', tier: 1, name: 'Disciplina de ferro', emoji: '🎓', tags: ['train'], desc: 'Treinos rendem +25% de disciplina.', effects: { discipline: 0.25 } },
+    { id: 'sol', tier: 1, name: 'Energia solar', emoji: '☀️', tags: ['play'], desc: 'Brinquedos rendem +25% de energia.', effects: { energy: 0.25 } },
+    { id: 'caderno', tier: 1, name: 'Caderno de notas', emoji: '📚', tags: ['tech', 'train'], desc: 'Tudo rende +15% de XP.', effects: { xp: 0.15 } },
+    { id: 'patas', tier: 1, name: 'Patas leves', emoji: '🐾', tags: ['calm'], desc: 'Carinhos e conversas esperam 20% menos.', effects: { cooldown: 0.2 } },
+    { id: 'soneca', tier: 1, name: 'Soneca boa', emoji: '😴', tags: ['sleep'], desc: 'Recupera 8 de energia por hora acordado.', effects: { regen: 8 } },
+    { id: 'tesouro', tier: 2, name: 'Faro de tesouro', emoji: '💰', tags: ['play', 'tech'], desc: 'Passeios rendem +20% de moedas.', effects: { coins: 0.2 } },
+    { id: 'ervas', tier: 2, name: 'Ervas da floresta', emoji: '🌿', tags: ['care', 'food'], desc: 'Itens de cura rendem +20% de saúde.', effects: { heal: 0.2 } },
+    { id: 'licao', tier: 2, name: 'Lição diária', emoji: '🧠', tags: ['train', 'tech'], desc: 'Treinos rendem +35% de disciplina.', effects: { discipline: 0.35 } },
+    { id: 'brasa', tier: 2, name: 'Brasa do coração', emoji: '❤️', tags: ['mood', 'care'], desc: 'Felicidade cai 20% mais devagar.', effects: { happinessDecay: 0.2 } },
+    { id: 'folego', tier: 2, name: 'Fôlego de montanha', emoji: '🏔️', tags: ['sleep', 'calm'], desc: 'Energia cai 25% mais devagar.', effects: { energyDecay: 0.25 } },
+    { id: 'mapa', tier: 2, name: 'Mappa da trilha', emoji: '🧭', tags: ['play', 'calm'], desc: 'Passeios rendem +30% de XP.', effects: { walkXp: 0.3 } },
+    { id: 'chama', tier: 3, name: 'Chama eterna', emoji: '🔥', tags: ['mood', 'play'], desc: 'Carinhos rendem +40% de felicidade.', effects: { mood: 0.4 } },
+    { id: 'mesa', tier: 3, name: 'Mesa farta', emoji: '🍽️', tags: ['food'], desc: 'Comida rende +40% de fome e +10% de saúde.', effects: { food: 0.4, heal: 0.1 } },
+    { id: 'insight', tier: 3, name: 'Estrela-guia', emoji: '💡', tags: ['tech', 'train'], desc: 'Tudo rende +25% de XP.', effects: { xp: 0.25 } },
+    { id: 'escudo', tier: 3, name: 'Escudo do quarto', emoji: '🛡️', tags: ['care', 'calm'], desc: 'Saúde e higiene caem 25% mais devagar.', effects: { healthDecay: 0.25, hygieneDecay: 0.25 } }
+  ];
+
+  function skill(skillId) {
+    return SKILLS.find(function (entry) { return entry.id === skillId; }) || null;
+  }
+
+  function skillTier(tier) {
+    return SKILL_TIERS.find(function (entry) { return entry.tier === tier; }) || null;
+  }
+
+  function skillOptions(speciesId, tier) {
+    var species = SPECIES.find(function (entry) { return entry.id === speciesId; }) || SPECIES[0];
+    var tags = species.skillTags || [];
+    var pool = SKILLS.filter(function (entry) {
+      if (entry.tier !== tier) return false;
+      return entry.tags.some(function (tag) { return tags.indexOf(tag) !== -1; });
+    });
+    if (!pool.length) pool = SKILLS.filter(function (entry) { return entry.tier === tier; });
+    var seed = 0;
+    for (var index = 0; index < speciesId.length; index += 1) seed += speciesId.charCodeAt(index) * (tier + 1);
+    var count = SKILL_TIERS.find(function (entry) { return entry.tier === tier; });
+    var wanted = count ? count.options : 2;
+    var picked = [];
+    var attempt = 0;
+    while (picked.length < wanted && attempt < pool.length * 4) {
+      var candidate = pool[(seed + attempt) % pool.length];
+      if (picked.indexOf(candidate) === -1) picked.push(candidate);
+      attempt += 1;
+    }
+    var fallback = SKILLS.filter(function (entry) { return entry.tier === tier; });
+    attempt = 0;
+    while (picked.length < wanted && attempt < fallback.length) {
+      var extra = fallback[(seed + attempt) % fallback.length];
+      if (picked.indexOf(extra) === -1) picked.push(extra);
+      attempt += 1;
+    }
+    return picked;
+  }
 
   var PATHS = [
     {
@@ -344,6 +422,20 @@
     { id: 'neve', name: 'Dia nevado', emoji: '❄️', desc: 'A energia cai 30% mais rápido e passeios rendem 25% menos.', effect: { energy: 1.3, walk: 0.75 } }
   ];
 
+  var NATAL_EVENT = { id: 'natal', name: 'Natal', emoji: '🎄', desc: 'Chapéu de natal nos bichinhos e companheiros. Dura até 25/12.', effect: {} };
+  var ANO_NOVO_EVENT = { id: 'ano_novo', name: 'Ano Novo', emoji: '🎆', desc: 'Semana do ano novo: moedas em dobro e brilho no ar.', effect: { coins: 1.5 } };
+
+  function isChristmas(date) {
+    var d = date || new Date();
+    return d.getMonth() === 11 && d.getDate() >= 1 && d.getDate() < 25;
+  }
+
+  function isNewYearWeek(date) {
+    var d = date || new Date();
+    // 26/12 até 1º/01 (semana do ano novo)
+    return (d.getMonth() === 11 && d.getDate() >= 26) || (d.getMonth() === 0 && d.getDate() <= 1);
+  }
+
   function dayIndex(date) {
     var value = date || new Date();
     return Math.floor(Date.UTC(value.getFullYear(), value.getMonth(), value.getDate()) / 86400000);
@@ -357,9 +449,17 @@
 
   function questsForDay(date) {
     var index = dayIndex(date);
-    var weather = WEATHER_QUESTS[eventForDay(date).id];
-    var pool = QUESTS.filter(function (quest) { return quest.key !== weather.key; });
-    var templates = [weather, pool[index % pool.length], pool[(index + 3) % pool.length]];
+    var event = global.TamaData.eventForDay(date);
+    var weather = WEATHER_QUESTS[event.id];
+    var pool;
+    var templates;
+    if (weather) {
+      pool = QUESTS.filter(function (quest) { return quest.key !== weather.key; });
+      templates = [weather, pool[index % pool.length], pool[(index + 3) % pool.length]];
+    } else {
+      pool = QUESTS;
+      templates = [pool[index % pool.length], pool[(index + 3) % pool.length], pool[(index + 7) % pool.length]];
+    }
     return templates.map(function (template) {
       return {
         id: template.id + '-' + index,
@@ -368,7 +468,7 @@
         reward: template.reward,
         emoji: template.emoji,
         name: template.name,
-        weather: template === weather ? eventForDay(date).id : null,
+        weather: weather ? event.id : null,
         progress: 0,
         claimed: false
       };
@@ -401,7 +501,10 @@
   }
 
   function eventForDay(date) {
-    return EVENTS[dayIndex(date) % EVENTS.length];
+    var d = date || new Date();
+    if (isChristmas(d)) return NATAL_EVENT;
+    if (isNewYearWeek(d)) return ANO_NOVO_EVENT;
+    return EVENTS[dayIndex(d) % EVENTS.length];
   }
 
   function fishForDay(date) {
@@ -470,7 +573,8 @@
     { id: 'fish', name: 'Pesca do clima', emoji: '🎣', desc: 'Pesque peixes que aparecem conforme o tempo.', color: '#6cc6ff' },
     { id: 'quiz', name: 'Quiz do cuidado', emoji: '🧠', desc: 'Responda perguntas rápidas sobre cuidados.', color: '#a78bfa' },
     { id: 'bubble', name: 'Bolhas em ordem', emoji: '🫧', desc: 'Estoure as bolhas na sequência certa.', color: '#67e8f9' },
-    { id: 'team', name: 'Missão em equipe', emoji: '🤝', desc: 'Jogue junto com um companheiro e ganhe afinidade.', color: '#5ce0a8' }
+    { id: 'team', name: 'Missão em equipe', emoji: '🤝', desc: 'Jogue junto com um companheiro e ganhe afinidade.', color: '#5ce0a8' },
+    { id: 'santa', name: 'Pegue o presente', emoji: '🎁', desc: 'Pegue os presentes que caem do céu antes que o tempo acabe.', color: '#ff7ba9' }
   ];
 
   var SPEED_LABELS = { 1: 'Normal', 3: 'Rápida', 10: 'Turbo' };
@@ -546,14 +650,14 @@
   ];
 
   var WALKS = [
-    { id: 'park', name: 'Parque', emoji: '🌳', desc: 'Um passeio tranquilo, cheio de folhas e borboletas.', cost: 8, minLevel: 1, coins: [4, 10], xp: [4, 9], loot: ['apple', 'ball'], hint: 'Fácil • 8 ⚡' },
-    { id: 'forest', name: 'Floresta', emoji: '🌲', desc: 'Trilhas sombrias com cogumelos e surpresas.', cost: 12, minLevel: 3, coins: [8, 16], xp: [8, 14], loot: ['milk', 'carrot', 'soap'], hint: 'Médio • 12 ⚡' },
-    { id: 'beach', name: 'Praia', emoji: '🏖️', desc: 'Areia, conchas e um mergulho revigorante.', cost: 16, minLevel: 5, coins: [12, 22], xp: [12, 20], loot: ['sushi', 'cake', 'perfume'], hint: 'Médio • 16 ⚡' },
-    { id: 'city', name: 'Cidade', emoji: '🏙️', desc: 'Vitrines, praças e o cheiro de padaria.', cost: 20, minLevel: 8, coins: [18, 30], xp: [18, 28], loot: ['cake', 'piano', 'musicbox'], hint: 'Difícil • 20 ⚡' },
-    { id: 'botanic', name: 'Jardim botânico', emoji: '🌷', desc: 'Estufas, borboletas e um cheiro de terra molhada.', cost: 18, minLevel: 6, coins: [14, 24], xp: [14, 22], loot: ['melon', 'icecream', 'towel'], hint: 'Médio • 18 ⚡' },
-    { id: 'mountain', name: 'Montanha', emoji: '🏔️', desc: 'Ar puro, trilhas íngremes e vistas que valem o esforço.', cost: 24, minLevel: 10, coins: [22, 36], xp: [22, 34], loot: ['bamboo', 'compass', 'bell'], hint: 'Difícil • 24 ⚡' },
-    { id: 'river', name: 'Rio sereno', emoji: '🏞️', desc: 'Água corrente, pedras lisas e frutas do bosque.', cost: 14, minLevel: 4, coins: [12, 20], xp: [10, 16], loot: ['berry', 'fish'], hint: 'Médio • 14 ⚡' },
-    { id: 'lighthouse', name: 'Farol da praia', emoji: '🗼', desc: 'Uma subida até a luz que brilha sobre o mar.', cost: 26, minLevel: 9, coins: [28, 44], xp: [24, 36], loot: ['postcard', 'shell', 'sushi'], hint: 'Difícil • 26 ⚡' }
+    { id: 'park', name: 'Parque', emoji: '🌳', desc: 'Um passeio tranquilo, cheio de folhas e borboletas.', cost: 8, minLevel: 1, coins: [4, 10], xp: [4, 9], loot: ['apple', 'ball'], hint: 'Fácil • 8 ⚡', perkText: '🌈 +6 de felicidade', perk: { effects: [{ stat: 'happiness', value: 6 }] } },
+    { id: 'forest', name: 'Floresta', emoji: '🌲', desc: 'Trilhas sombrias com cogumelos e surpresas.', cost: 12, minLevel: 3, coins: [8, 16], xp: [8, 14], loot: ['milk', 'carrot', 'soap'], hint: 'Médio • 12 ⚡', perkText: '🥾 +7 de disciplina', perk: { effects: [{ stat: 'discipline', value: 7 }] } },
+    { id: 'beach', name: 'Praia', emoji: '🏖️', desc: 'Areia, conchas e um mergulho revigorante.', cost: 16, minLevel: 5, coins: [12, 22], xp: [12, 20], loot: ['sushi', 'cake', 'perfume'], hint: 'Médio • 16 ⚡', perkText: '🌊 banho de mar: +12 higiene', perk: { effects: [{ stat: 'hygiene', value: 12 }], clean: true } },
+    { id: 'city', name: 'Cidade', emoji: '🏙️', desc: 'Vitrines, praças e o cheiro de padaria.', cost: 20, minLevel: 8, coins: [18, 30], xp: [18, 28], loot: ['cake', 'piano', 'musicbox'], hint: 'Difícil • 20 ⚡', perkText: '💰 +30% de moedas', perk: { coins: 0.3 } },
+    { id: 'botanic', name: 'Jardim botânico', emoji: '🌷', desc: 'Estufas, borboletas e um cheiro de terra molhada.', cost: 18, minLevel: 6, coins: [14, 24], xp: [14, 22], loot: ['melon', 'icecream', 'towel'], hint: 'Médio • 18 ⚡', perkText: '🌿 +10 de saúde', perk: { effects: [{ stat: 'health', value: 10 }] } },
+    { id: 'mountain', name: 'Montanha', emoji: '🏔️', desc: 'Ar puro, trilhas íngremes e vistas que valem o esforço.', cost: 24, minLevel: 10, coins: [22, 36], xp: [22, 34], loot: ['bamboo', 'compass', 'bell'], hint: 'Difícil • 24 ⚡', perkText: '🏔️ +10 disciplina, +6 ⚡ de gasto', perk: { effects: [{ stat: 'discipline', value: 10 }], energy: 6 } },
+    { id: 'river', name: 'Rio sereno', emoji: '🏞️', desc: 'Água corrente, pedras lisas e frutas do bosque.', cost: 14, minLevel: 4, coins: [12, 20], xp: [10, 16], loot: ['berry', 'fish'], hint: 'Médio • 14 ⚡', perkText: '💧 +8 de energia (descanso)', perk: { effects: [{ stat: 'energy', value: 8 }] } },
+    { id: 'lighthouse', name: 'Farol da praia', emoji: '🗼', desc: 'Uma subida até a luz que brilha sobre o mar.', cost: 26, minLevel: 9, coins: [28, 44], xp: [24, 36], loot: ['postcard', 'shell', 'sushi'], hint: 'Difícil • 26 ⚡', perkText: '🌙 +35% de moedas à noite', perk: { nightCoins: 0.35 } }
   ];
 
   var ENEMIES = [
@@ -588,6 +692,14 @@
   });
 
   function dealsForDay(date) {
+    var d = date || new Date();
+    if (isChristmas(d)) {
+      return [
+        { itemId: 'panettone', discount: 50, price: Math.max(1, Math.ceil(90 * 0.5)), stock: 5 },
+        { itemId: 'cake', discount: 40, price: Math.max(1, Math.ceil(72 * 0.6)), stock: 3 },
+        { itemId: 'milk', discount: 30, price: Math.max(1, Math.ceil(38 * 0.7)), stock: 8 }
+      ];
+    }
     var index = dayIndex(date);
     return [0, 1, 2].map(function (offset) {
       var item = ITEMS[(index * 3 + offset * 7 + Math.floor(index / 5)) % ITEMS.length];
@@ -602,6 +714,39 @@
   }
 
   var CHANGES = [
+    {
+      version: 'v48',
+      title: 'Natal, Ano Novo e CI com deploy no GitHub Pages',
+      items: [
+        'Evento de Natal de 1 a 24 de dezembro: chapéu de natal automático nos bichinhos e companheiros, com animação de balanço.',
+        'Ofertas especiais de Natal na loja: Panetone -50%, Bolo -40% e Leite -30%.',
+        'Novo minigame de Natal: Pegue o presente, pegue os presentes que caem do céu antes que o tempo acabe.',
+        'Semana do Ano Novo (26/12 a 1/1): moedas em dobro em todas as ações.',
+        'Item Panetone adicionado ao catálogo e traduzido para inglês.',
+        'CI com GitHub Actions: roda testes e faz deploy automático para o GitHub Pages a cada push na main.'
+      ]
+    },
+    {
+      version: 'v47',
+      title: 'Dicionário completo, saves versionados e árvore de habilidades',
+      items: [
+        'Todo o catálogo do jogo tem tradução para inglês, com teste de CI que falha se alguma string nova ficar sem tradução.',
+        'Saves carregam schemaVersion e migram automaticamente do formato antigo; saves de versões futuras são preservados em vez de sobrescritos.',
+        'Árvore de habilidades por espécie: três níveis desbloqueados conforme o bichinho evolui, com bônus de fome, higiene, humor, disciplina, energia, XP, moedas e desaceleramento de decaimento.',
+        'Nova aba Habilidades com aviso no painel quando há uma escolha disponível.'
+      ]
+    },
+    {
+      version: 'v46',
+      title: 'Correções de progressão e leitura mais clara',
+      items: [
+        'O relógio do jogo não zera mais quando a aba fica em segundo plano: o desgaste de fome e higiene volta a ser aplicado.',
+        'Recomeçar do zero apaga também o backup automático e os slots, e saves corrompidos são preservados para restauração.',
+        'Elixir da vida agora reanimou qualquer bichinho crítico, e a sincronização leva diário e histórico junto.',
+        'Passeios ganhou efeitos próprios, ranking pesos por ação, horta mostra o valor de cada semente e a loja mostra o efeito por moeda.',
+        'Contraste do tema dia no padrão WCAG AA, foco do teclado preservado ao redesenhar a tela e modais aninhados que não fecham o anterior.'
+      ]
+    },
     {
       version: 'v45',
       title: 'Idiomas, temas e sincronização',
@@ -681,12 +826,17 @@
   ];
 
   global.TamaData = {
-    VERSION: 'v45',
+    VERSION: 'v48',
     CHANGES: CHANGES,
     STAGES: STAGES,
     SPECIES: SPECIES,
     PERSONALITIES: PERSONALITIES,
     PATHS: PATHS,
+    SKILLS: SKILLS,
+    SKILL_TIERS: SKILL_TIERS,
+    skill: skill,
+    skillTier: skillTier,
+    skillOptions: skillOptions,
     VISITORS: VISITORS,
     COMPANIONS: COMPANIONS,
     ITEMS: ITEMS,
@@ -728,6 +878,8 @@
     weekKey: weekKey,
     questsForWeek: questsForWeek,
     eventForDay: eventForDay,
+    isChristmas: isChristmas,
+    isNewYearWeek: isNewYearWeek,
     fishForDay: fishForDay,
     gameForDay: gameForDay,
     item: function (id) {

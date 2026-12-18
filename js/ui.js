@@ -7,6 +7,7 @@
   var shopSearchTerm = '';
   var selectedSpecies = DATA.SPECIES[0].id;
   var modalRoot, toastRoot, gameRoot, soundCueRoot;
+  var modalStack = [];
   var lastCueAt = 0;
   var lastCueName = '';
 
@@ -18,6 +19,12 @@
     { key: 'health', icon: '❤️', label: 'Saúde', color: '#ff7286' },
     { key: 'discipline', icon: '🎓', label: 'Disciplina', color: '#8b6bff' }
   ];
+
+  var COOLDOWN_LABELS = { train: '+ disciplina', pet: '+ felicidade', talk: '+ humor' };
+
+  function christmasHat() {
+    return DATA.isChristmas && DATA.isChristmas() ? '🎄' : '';
+  }
 
   var TIPS = [
     ['Fome em queda', 'Alimente com frequência. Comidas muito doces aumentam o peso rapidamente.'],
@@ -52,7 +59,11 @@
     });
   }
   function scrollBehavior(state) {
-    return state && state.settings && state.settings.reduceMotion ? 'auto' : 'smooth';
+    if (state && state.settings && state.settings.reduceMotion) return 'auto';
+    try {
+      if (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches) return 'auto';
+    } catch (error) {}
+    return 'smooth';
   }
   function tipForLowestStat(pet) {
     if (!pet) return null;
@@ -179,6 +190,7 @@
         '<div class="pet-emoji">' + species.emoji + '</div>' +
         (DATA.path(pet.path) ? '<div class="path-badge">' + DATA.path(pet.path).emoji + '</div>' : '') +
         (item ? '<div class="sprite-accessory">' + item.emoji + '</div>' : '') +
+        (christmasHat() ? '<div class="sprite-accessory christmas-hat">' + christmasHat() + '</div>' : '') +
         '</div>';
     }
     return '' +
@@ -205,6 +217,7 @@
           '</div>' +
           '<div class="foot left"></div><div class="foot right"></div>' +
           (item ? '<div class="sprite-accessory">' + item.emoji + '</div><div class="accessory-glow">✦ ✧ ✦</div>' : '') +
+          (christmasHat() ? '<div class="sprite-accessory christmas-hat">' + christmasHat() + '</div>' : '') +
         '</div>' +
       '</div>';
   }
@@ -217,7 +230,7 @@
       var active = pet.id === state.activePetId;
       return '<button class="pet-chip' + (active ? ' active' : '') + '" data-action="switch-pet" data-id="' + pet.id + '" type="button">' +
         '<span class="avatar">' + species.emoji + '</span>' +
-        '<span class="pet-chip-info"><b>' + esc(pet.name) + '</b><small>Nv. ' + pet.level + ' • ' + E.stageOf(pet).name + '</small></span>' +
+        '<span class="pet-chip-info"><b data-i18n-skip>' + esc(pet.name) + '</b><small>Nv. ' + pet.level + ' • ' + E.stageOf(pet).name + '</small></span>' +
         '<span class="status-dot' + (pet.status !== 'alive' || pet.health < 40 ? ' bad' : '') + '"></span>' +
       '</button>';
     }).join('');
@@ -291,27 +304,64 @@
     }
   }
 
+  function cooldownLeft(pet, kind) {
+    var entry = E.COOLDOWNS && E.COOLDOWNS[kind];
+    if (!entry || !pet) return 0;
+    var field = kind === 'pet' ? 'lastPetAt' : kind === 'train' ? 'lastTrainAt' : 'lastTalkAt';
+    return Math.max(0, entry - (Date.now() - (pet[field] || 0)));
+  }
+
+  function applyCooldownState(button, pet) {
+    var kind = button.dataset.cooldown;
+    var left = cooldownLeft(pet, kind);
+    var label = button.querySelector('[data-cooldown-label]');
+    if (label) label.textContent = left ? '⏳ ' + Math.ceil(left / 1000) + 's' : COOLDOWN_LABELS[kind];
+    var asleep = !!pet.sleeping;
+    var dead = pet.status !== 'alive' && button.dataset.action !== 'care-menu';
+    if (left > 0) button.setAttribute('aria-disabled', 'true');
+    else button.removeAttribute('aria-disabled');
+    button.disabled = asleep || dead;
+  }
+
+  function updateCooldowns(pet) {
+    if (!pet) return;
+    Object.keys(E.COOLDOWNS || {}).forEach(function (kind) {
+      var button = $('[data-cooldown="' + kind + '"]');
+      if (!button) return;
+      applyCooldownState(button, pet);
+    });
+  }
+
   function renderActions(state) {
     var pet = E.activePet(state);
     if (!pet) return;
     var count = function (id) { return state.inventory[id] || 0; };
     var actions = [
-      { icon: '🍗', label: 'Alimentar', action: 'open-inventory', filter: 'food', extra: '<small>' + (count('apple') + count('cookie') + count('sushi') + count('cake') + count('energy')) + ' na bolsa</small>', cls: 'primary' },
+      { icon: '🍗', label: 'Alimentar', action: 'open-inventory', filter: 'food', extra: '<small>' + DATA.ITEMS.filter(function (item) { return item.type === 'food'; }).reduce(function (total, item) { return total + count(item.id); }, 0) + ' na bolsa</small>', cls: 'primary' },
       { icon: '🎮', label: 'Brincar', action: 'go-games', extra: '<small>+ moedas e XP</small>', cls: 'primary' },
-      { icon: '🛁', label: 'Banho', action: 'open-inventory', filter: 'care', extra: '<small>' + (count('soap') + count('shampoo')) + ' itens</small>' },
+      { icon: '🛁', label: 'Banho', action: 'open-inventory', filter: 'care', extra: '<small>' + DATA.ITEMS.filter(function (item) { return item.type === 'care'; }).reduce(function (total, item) { return total + count(item.id); }, 0) + ' itens</small>' },
       { icon: '🛋️', label: 'Decorar', action: 'open-inventory', filter: 'decor', extra: '<small>' + DATA.ITEMS.filter(function (item) { return item.type === 'decor'; }).reduce(function (total, item) { return total + count(item.id); }, 0) + ' itens</small>' },
       { icon: pet.sleeping ? '☀️' : '😴', label: pet.sleeping ? 'Acordar' : 'Dormir', action: 'free', kind: 'sleep', extra: '<small>recarrega energia</small>' },
-      { icon: '💪', label: 'Treinar', action: 'free', kind: 'train', extra: '<small>+ disciplina</small>', disabled: pet.sleeping },
-      { icon: '🤗', label: 'Carinho', action: 'free', kind: 'pet', extra: '<small>+ felicidade</small>', disabled: pet.sleeping },
-      { icon: '💬', label: 'Conversar', action: 'free', kind: 'talk', extra: '<small>+ humor</small>', disabled: pet.sleeping },
+      { icon: '💪', label: 'Treinar', action: 'free', kind: 'train', extra: '<small>' + COOLDOWN_LABELS.train + '</small>', disabled: pet.sleeping },
+      { icon: '🤗', label: 'Carinho', action: 'free', kind: 'pet', extra: '<small>' + COOLDOWN_LABELS.pet + '</small>', disabled: pet.sleeping },
+      { icon: '💬', label: 'Conversar', action: 'free', kind: 'talk', extra: '<small>' + COOLDOWN_LABELS.talk + '</small>', disabled: pet.sleeping },
       { icon: '💊', label: 'Cuidar', action: 'care-menu', extra: '<small>saúde e reviver</small>' }
     ];
     $('#actionsGrid').innerHTML = actions.map(function (item) {
-      return '<button class="action-btn ' + (item.cls || '') + '" type="button" data-action="' + item.action + '"' +
+      var cooldown = item.kind && E.COOLDOWNS && E.COOLDOWNS[item.kind] ? cooldownLeft(pet, item.kind) : 0;
+      var blocked = item.disabled || (pet.status !== 'alive' && item.action !== 'care-menu');
+      var extra = item.extra;
+      if (item.kind && E.COOLDOWNS && E.COOLDOWNS[item.kind]) {
+        extra = '<small data-cooldown-label="' + item.kind + '">' + (cooldown ? '⏳ ' + Math.ceil(cooldown / 1000) + 's' : COOLDOWN_LABELS[item.kind]) + '</small>';
+      }
+      var buttonId = 'action-' + (item.kind || item.filter || item.action);
+      return '<button class="action-btn ' + (item.cls || '') + '" id="' + buttonId + '" type="button" data-action="' + item.action + '"' +
         (item.filter ? ' data-filter="' + item.filter + '"' : '') +
         (item.kind ? ' data-kind="' + item.kind + '"' : '') +
-        (item.disabled || (pet.status !== 'alive' && item.action !== 'care-menu') ? ' disabled' : '') + '>' +
-        '<span class="action-emoji">' + item.icon + '</span><span>' + item.label + '</span>' + (item.extra || '') +
+        (item.kind && E.COOLDOWNS && E.COOLDOWNS[item.kind] ? ' data-cooldown="' + item.kind + '"' : '') +
+        (cooldown > 0 ? ' aria-disabled="true"' : '') +
+        (blocked ? ' disabled' : '') + '>' +
+        '<span class="action-emoji">' + item.icon + '</span><span>' + item.label + '</span>' + (extra || '') +
       '</button>';
     }).join('');
   }
@@ -321,10 +371,17 @@
     var mount = $('#careAlerts');
     if (!mount || !pet) return;
     var alerts = E.getAlerts(pet);
+    var otherCritical = pet.status === 'critical' ? null : E.criticalPet(state);
     if (pet.status === 'critical') {
       alerts = [{ text: 'Estado crítico! Reanime com um elixir.', action: 'revive', label: (state.inventory.elixir ? 'Reanimar' : 'Ver elixir') }];
+    } else if (otherCritical) {
+      alerts = [{ text: otherCritical.name + ' está em estado crítico! Reanime com um elixir.', action: 'revive', label: (state.inventory.elixir ? 'Reanimar' : 'Ver elixir') }].concat(alerts);
     } else if (pet.status === 'gone') {
       alerts = [{ text: pet.name + ' não está mais aqui. Adote um novo amigo!', action: 'open-adopt', label: 'Adotar' }];
+    }
+    var skillStatus = E.skillStatus ? E.skillStatus(state, pet) : null;
+    if (skillStatus && skillStatus.pending && pet.status === 'alive') {
+      alerts.unshift({ text: 'Nova habilidade disponível no nível ' + skillStatus.pending.level + '!', action: 'open-skills', label: 'Escolher' });
     }
     if (!alerts.length) {
       var next = pet.stageIndex < DATA.STAGES.length - 1 ? DATA.stage(pet.stageIndex + 1) : null;
@@ -352,7 +409,8 @@
       (next ? '<div class="alert-row routine">🗓️ <span>Próxima rotina: ' + next.emoji + ' ' + next.label + ' às ' + next.time + '</span></div>' : '');
   }
 
-  function itemCard(item, state, pet, mode) {
+  function itemCard(item, state, pet, mode, prefix) {
+    prefix = prefix || (mode === 'shop' ? 'shop' : 'inv');
     var owned = state.inventory[item.id] || 0;
     var tag = { food: 'comida', care: 'cuidado', toy: 'brinquedo', accessory: 'acessório', decor: 'decoração' }[item.type];
     var statLabels = { hunger: 'fome', happiness: 'humor', energy: 'energia', hygiene: 'higiene', health: 'saúde', discipline: 'disciplina' };
@@ -370,23 +428,29 @@
     var equipped = pet && ((pet.accessory === item.id) || (item.type === 'decor' && state.activeDecor === item.decor));
 
     if (mode === 'shop') {
+      var points = ['hunger', 'happiness', 'energy', 'hygiene', 'health', 'discipline'].reduce(function (sum, key) {
+        return sum + Math.abs(item[key] || 0);
+      }, 0);
+      var efficiency = points && item.price ? (points / item.price) : 0;
+      var valueLabel = efficiency ? '<br><small class="item-value">≈ ' + efficiency.toFixed(2) + ' de efeito por 🪙' +
+        (item.buff && DATA.BUFFS[item.buff] ? ' + bônus' : '') + '</small>' : '';
       return '<div class="item-card">' +
         '<span class="item-emoji">' + item.emoji + '</span>' +
         '<span class="item-tag">' + tag + '</span>' +
         '<span class="item-name">' + esc(item.name) + '</span>' +
-        '<span class="item-desc">' + esc(item.desc) + (effects.length ? '<br><b>' + effects.join(' · ') + '</b>' : '') + '</span>' +
-        '<button class="item-buy" type="button" data-action="buy" data-item="' + item.id + '"' + (buyDisabled ? ' disabled' : '') + '>🪙 ' + item.price + ' • Comprar</button>' +
+        '<span class="item-desc">' + esc(item.desc) + (effects.length ? '<br><b>' + effects.join(' · ') + '</b>' : '') + valueLabel + '</span>' +
+        '<button class="item-buy" id="buy-' + prefix + '-' + item.id + '" type="button" data-action="buy" data-item="' + item.id + '"' + (buyDisabled ? ' disabled' : '') + '>🪙 ' + item.price + ' • Comprar</button>' +
       '</div>';
     }
 
     var useLabel = item.id === 'elixir' ? 'Reanimar' : item.type === 'food' ? 'Comer' : item.type === 'toy' ? 'Brincar' : item.type === 'accessory' ? 'Equipar' : item.type === 'decor' ? 'Decorar' : 'Usar';
-    var useDisabled = !pet || (item.id === 'elixir' ? pet.status !== 'critical' : pet.status !== 'alive');
-    var buttons = '<button type="button" data-action="use-item" data-item="' + item.id + '"' + (useDisabled ? ' disabled' : '') + '>' + useLabel + '</button>' +
-      '<button type="button" data-action="sell" data-item="' + item.id + '">Vender</button>';
+    var useDisabled = !pet || (item.id === 'elixir' ? !E.criticalPet(state) : pet.status !== 'alive');
+    var buttons = '<button id="use-' + prefix + '-' + item.id + '" type="button" data-action="use-item" data-item="' + item.id + '"' + (useDisabled ? ' disabled' : '') + '>' + useLabel + '</button>' +
+      '<button id="sell-' + prefix + '-' + item.id + '" type="button" data-action="sell" data-item="' + item.id + '">Vender</button>';
     if (equipped) {
       buttons = item.type === 'decor'
-        ? '<button type="button" data-action="remove-decor">Remover</button>'
-        : '<button type="button" data-action="unequip">Desequipar</button>';
+        ? '<button id="remove-decor-' + prefix + '" type="button" data-action="remove-decor">Remover</button>'
+        : '<button id="unequip-' + prefix + '" type="button" data-action="unequip">Desequipar</button>';
     }
     return '<div class="item-card' + (equipped ? ' equipped' : '') + '">' +
       '<span class="item-qty">' + owned + '</span>' +
@@ -517,12 +581,33 @@
       '</div>';
   }
 
+  function withPreservedFocus(update) {
+    var active = document.activeElement;
+    var id = active && active.id ? active.id : null;
+    var selectionStart = null;
+    var selectionEnd = null;
+    if (id && typeof active.selectionStart === 'number') {
+      selectionStart = active.selectionStart;
+      selectionEnd = active.selectionEnd;
+    }
+    update();
+    if (!id) return;
+    var next = document.getElementById(id);
+    if (!next || next === document.activeElement) return;
+    if (next.focus) next.focus();
+    if (selectionStart !== null && typeof next.setSelectionRange === 'function') {
+      try { next.setSelectionRange(selectionStart, selectionEnd); } catch (error) {}
+    }
+  }
+
   function renderFocus(state) {
     var mount = $('#focusCard');
     if (!mount) return;
     var existing = $('#focusTask');
     if (existing && state.focus && !state.focus.running) state.focus.task = existing.value.slice(0, 60);
-    mount.innerHTML = focusMarkup(state);
+    withPreservedFocus(function () {
+      mount.innerHTML = focusMarkup(state);
+    });
   }
 
   function updateFocus(state) {
@@ -625,7 +710,7 @@
     }
     return button + '<div class="moment-grid">' + state.moments.map(function (moment, index) {
       return '<div class="moment-card"><canvas width="160" height="110" data-moment="' + index + '"></canvas>' +
-        '<b>' + esc(moment.title) + '</b><small>' + esc(moment.name) + ' • ' + fmtTime(moment.t) + '</small>' +
+        '<b data-i18n-skip>' + esc(moment.title) + '</b><small data-i18n-skip>' + esc(moment.name) + ' • ' + fmtTime(moment.t) + '</small>' +
         '<p>' + esc(moment.note) + '</p></div>';
     }).join('') + '</div>';
   }
@@ -659,7 +744,8 @@
               '📖 ' + esc(story.title) + (unlocked.readAt ? ' <small>lida</small>' : ' <small>nova!</small>') + '</button>'
           : '<div class="companion-story locked">🔒 ' + esc(story.title) + ' <small>amizade ' + story.minAffinity + '</small></div>';
       }).join('');
-      return '<div class="companion-card"><div class="companion-top"><span class="companion-emoji">' + companion.emoji + '</span>' +
+      var hat = christmasHat() ? ' <span class="companion-hat">' + christmasHat() + '</span>' : '';
+      return '<div class="companion-card"><div class="companion-top"><span class="companion-emoji">' + companion.emoji + '</span>' + hat + '<div><b>' + esc(companion.name) + '</b><small>' + esc(companion.trait) + '</small></div>' +
         '<div><b>' + esc(companion.name) + '</b><small>' + esc(companion.trait) + '</small></div>' +
         '<span class="companion-level">' + (friend.affinity || 0) + '💚</span></div>' +
         '<div class="mini-progress"><i style="width:' + affinity + '%"></i></div>' +
@@ -685,7 +771,7 @@
       return header +
         '<div class="battle-arena">' +
           '<div class="battle-row"><span class="battle-emoji">' + esc(DATA.species(pet.speciesId).emoji) + '</span>' +
-            '<div class="battle-fighter"><b>' + esc(pet.name) + '</b>' +
+            '<div class="battle-fighter"><b data-i18n-skip>' + esc(pet.name) + '</b>' +
               '<div class="hp-bar"><i style="width:' + myPct + '%"></i></div>' +
               '<small>' + battle.hp + '/' + battle.maxHp + ' HP • nível ' + pet.level + '</small></div></div>' +
           '<div class="battle-vs">⚔️ VS</div>' +
@@ -714,6 +800,7 @@
       return '<div class="adventure-card"><div class="adventure-head"><span class="adventure-emoji">' + esc(place.emoji) + '</span>' +
         '<div><b>' + esc(place.name) + '</b><small>' + esc(place.desc) + '</small></div></div>' +
         '<span class="adventure-hint">' + esc(hint) + '</span>' +
+        (place.perkText ? '<span class="adventure-perk">' + esc(place.perkText) + '</span>' : '') +
         '<button class="mini-btn" type="button" data-action="go-walk" data-place="' + place.id + '"' +
           (locked || tired || pet.status !== 'alive' ? ' disabled' : '') + '>🚶 Passear</button></div>';
     }).join('');
@@ -769,13 +856,22 @@
   function gardenMarkup(state) {
     var garden = E.ensureGarden(state);
     var time = Date.now();
+    function cropValue(crop) {
+      var item = DATA.item(crop.itemId);
+      var sale = Math.max(1, Math.floor((item ? item.price : 0) * 0.5)) * crop.amount;
+      return { sale: sale, net: sale - crop.cost };
+    }
     var plots = garden.plots.map(function (plot, index) {
       var status = E.cropStatus(plot, time);
       if (!status) {
         return '<div class="garden-plot empty"><div class="plot-head"><b>Vaga ' + (index + 1) + '</b><small>Livre</small></div>' +
           '<div class="seed-list">' + DATA.CROPS.map(function (crop) {
-            return '<button class="mini-btn seed-btn" type="button" data-action="plant-crop" data-crop="' + crop.id + '" data-plot="' + index + '">' +
-              crop.emoji + ' ' + crop.name + '<small>' + crop.cost + ' 🪙 · ' + crop.minutes + 'min</small></button>';
+            var value = cropValue(crop);
+            var netLabel = value.net >= 0 ? '+' + value.net + ' 🪙 de lucro' : 'vende por ' + value.sale + ' 🪙 (use no jogo)';
+            return '<button class="mini-btn seed-btn" type="button" data-action="plant-crop" data-crop="' + crop.id + '" data-plot="' + index + '"' +
+              (state.coins < crop.cost ? ' disabled' : '') + '>' +
+              crop.emoji + ' ' + crop.name + '<small>' + crop.cost + ' 🪙 · ' + crop.minutes + 'min</small>' +
+              '<small class="seed-net">' + netLabel + '</small></button>';
           }).join('') + '</div></div>';
       }
       var crop = status.crop;
@@ -797,6 +893,35 @@
       '<div class="garden-grid">' + plots + '</div>';
   }
 
+  function skillsMarkup(state) {
+    var status = E.skillStatus(state);
+    if (!status) return '<div class="empty-state"><span class="empty-emoji">🌟</span>Adote um bichinho para desbloquear habilidades.</div>';
+    var pet = status.pet;
+    var tiers = status.tiers.map(function (entry) {
+      var cards = entry.options.map(function (option) {
+        var chosen = entry.chosen && entry.chosen.id === option.id;
+        return '<div class="skill-card' + (chosen ? ' chosen' : '') + '">' +
+          '<span class="skill-emoji">' + option.emoji + '</span>' +
+          '<b>' + esc(option.name) + '</b>' +
+          '<small>' + esc(option.desc) + '</small>' +
+          (chosen
+            ? '<span class="skill-state">✓ Escolhida</span>'
+            : '<button class="mini-btn primary" type="button" data-action="choose-skill" data-skill="' + option.id + '">Escolher</button>') +
+          '</div>';
+      }).join('');
+      return '<div class="skill-tier' + (entry.unlocked ? ' unlocked' : '') + '">' +
+        '<div class="skill-tier-head"><b>' + entry.emoji + ' ' + esc(entry.name) + '</b><small>Nível ' + entry.level + '</small></div>' +
+        (entry.unlocked ? '<div class="skill-grid">' + cards + '</div>' : '<p class="muted">Bloqueada • alcance o nível ' + entry.level + '.</p>') +
+        '</div>';
+    }).join('');
+    var pending = status.pending
+      ? '<div class="alert-row quick">🌟 Nova habilidade disponível para ' + esc(pet.name) + '!</div>'
+      : '<div class="alert-row ok">🌟 Todas as habilidades desbloqueadas foram escolhidas.</div>';
+    return '<div class="panel-head"><div><h3>🌟 Árvore de habilidades</h3><p class="muted">' +
+      esc(status.species.name) + ' • nível ' + pet.level + '. Cada espécie oferece habilidades diferentes.</p></div>' +
+      '<span class="pill">Nv. ' + pet.level + '</span></div>' + pending + '<div class="skill-tree">' + tiers + '</div>';
+  }
+
   function rankingMarkup(state) {
     var ranking = E.ensureRanking(state);
     var meta = {
@@ -804,20 +929,20 @@
       bath: { label: 'Banhos', emoji: '🛁' }, sleep: { label: 'Sonhos', emoji: '😴' },
       train: { label: 'Treinos', emoji: '💪' }, pet: { label: 'Carinhos', emoji: '🤗' },
       walk: { label: 'Passeios', emoji: '🌳' }, battle: { label: 'Batalhas', emoji: '⚔️' },
-      focus: { label: 'Foco (min)', emoji: '🧠' }, checkin: { label: 'Check-ins', emoji: '🎁' }
+      focus: { label: 'Foco (pts)', emoji: '🧠' }, checkin: { label: 'Check-ins', emoji: '🎁' }
     };
     var rows = DATA.RANKING_KEYS.map(function (key) {
       return { key: key, label: meta[key].label, emoji: meta[key].emoji, score: ranking.scores[key] || 0, best: ranking.best[key] || 0 };
     }).sort(function (a, b) { return b.score - a.score; });
     var max = Math.max(1, rows[0].score);
     var total = rows.reduce(function (sum, row) { return sum + row.score; }, 0);
-    var tier = total >= 500 ? 'Lenda 🏆' : total >= 250 ? 'Ouro 🥇' : total >= 100 ? 'Prata 🥈' : 'Bronze 🥉';
+    var tier = total >= 400 ? 'Lenda 🏆' : total >= 200 ? 'Ouro 🥇' : total >= 80 ? 'Prata 🥈' : 'Bronze 🥉';
     var medals = ['🥇', '🥈', '🥉'];
     var podium = rows.slice(0, 3).map(function (row, index) {
       return '<div class="podium-card place-' + (index + 1) + '"><span class="podium-medal">' + medals[index] + '</span>' +
         '<b>' + row.emoji + ' ' + row.label + '</b><small>' + row.score + ' pts</small></div>';
     }).join('');
-    return '<div class="panel-head"><div><h3>🏅 Ranking semanal</h3><p class="muted">Pontos ganhos nesta semana. Os recordes permanecem mesmo quando a semana reinicia.</p></div>' +
+    return '<div class="panel-head"><div><h3>🏅 Ranking semanal</h3><p class="muted">Pontos ganhos nesta semana. Cada minuto focado vale 0,1 ponto e cada carinho 0,2. Os recordes permanecem mesmo quando a semana reinicia.</p></div>' +
       '<span class="pill">' + tier + ' · ' + total + ' pts</span></div>' +
       '<div class="rank-podium">' + podium + '</div>' +
       '<ol class="rank-list">' + rows.map(function (row, index) {
@@ -828,8 +953,6 @@
   }
 
   function renderTab(state, tab, filter) {
-    var pet = E.activePet(state);
-    if (!pet) return;
     if (tab) activeTab = tab;
     $$('.tab').forEach(function (button) {
       var active = button.dataset.tab === activeTab;
@@ -837,41 +960,46 @@
       button.setAttribute('aria-selected', active ? 'true' : 'false');
       button.tabIndex = active ? 0 : -1;
     });
+    var pet = E.activePet(state);
+    if (!pet) return;
     var panel = $('#tabPanel');
     if (!panel) return;
     panel.setAttribute('aria-labelledby', 'tab-' + activeTab);
-    if (activeTab === 'inventory') panel.innerHTML = inventoryMarkup(state, pet, filter || 'all');
-    else if (activeTab === 'shop') {
-      panel.innerHTML = shopMarkup(state, pet);
-      var shopSearch = $('#shopSearch', panel);
-      if (shopSearch) {
-        applyShopFilter(panel, shopSearchTerm);
-        shopSearch.addEventListener('input', function () {
-          shopSearchTerm = shopSearch.value;
+    withPreservedFocus(function () {
+      if (activeTab === 'inventory') panel.innerHTML = inventoryMarkup(state, pet, filter || 'all');
+      else if (activeTab === 'shop') {
+        panel.innerHTML = shopMarkup(state, pet);
+        var shopSearch = $('#shopSearch', panel);
+        if (shopSearch) {
           applyShopFilter(panel, shopSearchTerm);
+          shopSearch.addEventListener('input', function () {
+            shopSearchTerm = shopSearch.value;
+            applyShopFilter(panel, shopSearchTerm);
+          });
+        }
+      }
+      else if (activeTab === 'craft') panel.innerHTML = craftMarkup(state);
+      else if (activeTab === 'kitchen') panel.innerHTML = kitchenMarkup(state);
+      else if (activeTab === 'trades') panel.innerHTML = tradeMarkup(state);
+      else if (activeTab === 'stickers') panel.innerHTML = stickerMarkup(state);
+      else if (activeTab === 'adventure') panel.innerHTML = adventureMarkup(state);
+      else if (activeTab === 'companions') panel.innerHTML = companionsMarkup(state);
+      else if (activeTab === 'garden') panel.innerHTML = gardenMarkup(state);
+      else if (activeTab === 'ranking') panel.innerHTML = rankingMarkup(state);
+      else if (activeTab === 'skills') panel.innerHTML = skillsMarkup(state);
+      else if (activeTab === 'moments') {
+        panel.innerHTML = momentsMarkup(state);
+        $$('canvas[data-moment]', panel).forEach(function (canvas) {
+          drawMomentCanvas(canvas, state.moments[Number(canvas.dataset.moment)]);
         });
       }
-    }
-    else if (activeTab === 'craft') panel.innerHTML = craftMarkup(state);
-    else if (activeTab === 'kitchen') panel.innerHTML = kitchenMarkup(state);
-    else if (activeTab === 'trades') panel.innerHTML = tradeMarkup(state);
-    else if (activeTab === 'stickers') panel.innerHTML = stickerMarkup(state);
-    else if (activeTab === 'adventure') panel.innerHTML = adventureMarkup(state);
-    else if (activeTab === 'companions') panel.innerHTML = companionsMarkup(state);
-    else if (activeTab === 'garden') panel.innerHTML = gardenMarkup(state);
-    else if (activeTab === 'ranking') panel.innerHTML = rankingMarkup(state);
-    else if (activeTab === 'moments') {
-      panel.innerHTML = momentsMarkup(state);
-      $$('canvas[data-moment]', panel).forEach(function (canvas) {
-        drawMomentCanvas(canvas, state.moments[Number(canvas.dataset.moment)]);
-      });
-    }
-    else if (activeTab === 'achievements') panel.innerHTML = achievementsMarkup(state);
-    else if (activeTab === 'diary') panel.innerHTML = diaryMarkup(state);
-    else if (activeTab === 'chart') {
-      panel.innerHTML = chartMarkup(state, pet);
-      drawChart((state.history[pet.id] || []).slice(-40));
-    }
+      else if (activeTab === 'achievements') panel.innerHTML = achievementsMarkup(state);
+      else if (activeTab === 'diary') panel.innerHTML = diaryMarkup(state);
+      else if (activeTab === 'chart') {
+        panel.innerHTML = chartMarkup(state, pet);
+        drawChart((state.history[pet.id] || []).slice(-40));
+      }
+    });
   }
 
   function drawChart(history) {
@@ -1067,7 +1195,9 @@
     renderPicker(state);
     renderPet(state);
     renderStats(state);
-    renderActions(state);
+    withPreservedFocus(function () {
+      renderActions(state);
+    });
     renderAlerts(state);
     renderTab(state, options.tab, options.filter);
     renderRight(state);
@@ -1119,6 +1249,7 @@
     renderTopbar(state);
     renderBackupHint(state);
     updateFocus(state);
+    updateCooldowns(pet);
   }
 
   function playFx(emoji, count) {
@@ -1165,12 +1296,14 @@
 
   function toast(message, type) {
     if (!toastRoot) return;
+    var i18n = global.TamaI18n;
+    var text = i18n && i18n.t ? i18n.t(message) : message;
     var node = document.createElement('div');
     node.className = 'toast ' + (type || '');
     node.setAttribute('role', type === 'bad' || type === 'critical' ? 'alert' : 'status');
-    node.textContent = message;
+    node.textContent = text;
     toastRoot.appendChild(node);
-    narrate(message);
+    narrate(text);
     setTimeout(function () {
       node.classList.add('out');
       setTimeout(function () { node.remove(); }, 320);
@@ -1203,14 +1336,24 @@
 
   function openModal(config) {
     if (!modalRoot) return;
+    config = config || {};
+    if (!modalRoot.firstChild || !modalRoot.contains(document.activeElement)) modalRoot._restoreFocus = document.activeElement;
+    modalStack = [config];
+    renderModal(config);
+  }
+
+  function replaceModal(config) {
+    openModal(config);
+  }
+
+  function renderModal(config) {
+    if (!modalRoot) return;
     if (modalRoot._trap) document.removeEventListener('keydown', modalRoot._trap);
     if (modalRoot._focusGuard) document.removeEventListener('focusin', modalRoot._focusGuard);
-    if (!modalRoot.firstChild || !modalRoot.contains(document.activeElement)) modalRoot._restoreFocus = document.activeElement;
-    config = config || {};
     modalRoot._locked = !!config.locked;
-    modalRoot.innerHTML = '<div class="overlay"><div class="modal" role="dialog" aria-modal="true" tabindex="-1">' +
-      '<h2>' + (config.title || '') + '</h2>' +
-      (config.sub ? '<p class="modal-sub">' + config.sub + '</p>' : '') +
+    modalRoot.innerHTML = '<div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">' +
+      '<h2 id="modalTitle">' + (config.title || '') + '</h2>' +
+      (config.sub ? '<p class="modal-sub" id="modalSub">' + config.sub + '</p>' : '') +
       '<div class="modal-body">' + (config.body || '') + '</div>' +
       '<div class="modal-actions">' + (config.actions || []).map(function (action, index) {
         return '<button class="btn ' + (action.cls || '') + '" data-modal-action="' + index + '" type="' + (action.type || 'button') + '">' + action.label + '</button>';
@@ -1218,16 +1361,17 @@
       '</div></div>';
     var overlay = $('.overlay', modalRoot);
     var modal = $('.modal', modalRoot);
+    if (config.sub) modal.setAttribute('aria-describedby', 'modalSub');
     $$('[data-modal-action]', modalRoot).forEach(function (button) {
       button.addEventListener('click', function () {
         var action = config.actions[Number(button.dataset.modalAction)];
         if (!action) return;
         var keep = action.onClick && action.onClick(modal);
-        if (!keep && action.close !== false) closeModal();
+        if (!keep && action.close !== false) closeModal(config);
       });
     });
     if (!config.locked) {
-      overlay.addEventListener('click', function (event) { if (event.target === overlay) closeModal(); });
+      overlay.addEventListener('click', function (event) { if (event.target === overlay) closeModal(config); });
     }
     if (config.onMount) config.onMount(modal);
     modalRoot._trap = function (event) {
@@ -1246,11 +1390,12 @@
     document.addEventListener('focusin', modalRoot._focusGuard);
     var firstInput = $('input, textarea, select', modal);
     var initialFocus = (!config.noAutofocus && firstInput) ? firstInput : $('.btn.primary', modal) || $('.btn', modal);
-    if (initialFocus) setTimeout(function () { initialFocus.focus(); }, 60);
+    if (initialFocus) setTimeout(function () { if (document.contains(initialFocus)) initialFocus.focus(); }, 60);
   }
 
   function closeModal() {
     if (!modalRoot) return;
+    modalStack = [];
     if (modalRoot._trap) {
       document.removeEventListener('keydown', modalRoot._trap);
       modalRoot._trap = null;
@@ -1266,8 +1411,13 @@
     modalRoot._restoreFocus = null;
   }
 
+  function closeAllModals() {
+    closeModal();
+  }
+
   function isModalLocked() {
-    return !!(modalRoot && modalRoot._locked);
+    if (!modalRoot || !modalStack.length) return false;
+    return !!modalRoot._locked;
   }
 
   function showAdoption(state, onAdopt) {
@@ -1324,7 +1474,7 @@
     var pet = E.activePet(state);
     openModal({
       title: '🌟 Escolha o caminho',
-      sub: pet ? pet.name + ' cresceu! Escolha como ele vai se destacar a partir de agora.' : '',
+      sub: pet ? esc(pet.name) + ' cresceu! Escolha como ele vai se destacar a partir de agora.' : '',
       body: '<div class="path-options">' + DATA.PATHS.map(function (path) {
         return '<button class="path-option" type="button" data-path="' + path.id + '">' +
           '<span class="path-emoji">' + path.emoji + '</span>' +
@@ -1363,7 +1513,7 @@
         '</div>' +
         '<p class="muted" style="margin-top:12px">Dica: use 📲 para instalar o app e jogar offline. Quando houver nova versão, use a faixa ⬆️ no topo para atualizar. Versão atual: <b>' + DATA.VERSION + '</b>.</p>',
       actions: [
-        { label: '📜 Novidades', cls: 'ghost', onClick: function () { showChangelog(); return true; } },
+        { label: '📜 Novidades', cls: 'ghost', onClick: function () { closeModal(); showChangelog(); return true; } },
         { label: 'Fechar', cls: 'primary' }
       ]
     });
@@ -1413,7 +1563,7 @@
       sub: 'Personalize sua experiência. As mudanças são salvas automaticamente.',
       body: rows.map(function (row) {
         return '<div class="settings-row"><div><b>' + row.icon + ' ' + row.title + '</b><small>' + row.sub + '</small></div>' +
-          '<button class="switch' + (state.settings[row.key] ? ' on' : '') + '" type="button" data-toggle="' + row.key + '" aria-label="' + row.title + '"><i></i></button></div>';
+          '<button class="switch' + (state.settings[row.key] ? ' on' : '') + '" type="button" role="switch" aria-checked="' + (state.settings[row.key] ? 'true' : 'false') + '" data-toggle="' + row.key + '" aria-label="' + row.title + '"><i></i></button></div>';
       }).join('') +
       '<div class="settings-section"><b>🗓️ Rotina de cuidados</b><small>Avisos contextuais nos horários escolhidos</small>' +
       DATA.ROUTINE_OPTIONS.map(function (option) {
@@ -1421,38 +1571,38 @@
           '<input type="time" data-routine="' + option.key + '" value="' + esc(state.routine[option.key]) + '" aria-label="Horário de ' + option.label + '"></div>';
       }).join('') + '</div>' +
       '<div class="settings-row"><div><b>⏩ Velocidade do tempo</b><small>Acelera o envelhecimento e as necessidades</small></div>' +
-      '<select id="speedSelect" style="border:1px solid var(--border-strong);border-radius:9px;background:var(--surface-2);color:var(--text);padding:6px">' +
+      '<select id="speedSelect" aria-label="Velocidade do tempo" style="border:1px solid var(--border-strong);border-radius:9px;background:var(--surface-2);color:var(--text);padding:6px">' +
         [1, 3, 10].map(function (value) { return '<option value="' + value + '"' + (value === speed ? ' selected' : '') + '>' + value + 'x — ' + DATA.SPEED_LABELS[value] + '</option>'; }).join('') +
       '</select></div>' +
       '<div class="settings-row"><div><b>🎨 Tema</b><small>Escolha o visual da interface</small></div>' +
-      '<select id="themeSelect" style="border:1px solid var(--border-strong);border-radius:9px;background:var(--surface-2);color:var(--text);padding:6px">' +
+      '<select id="themeSelect" aria-label="Tema da interface" style="border:1px solid var(--border-strong);border-radius:9px;background:var(--surface-2);color:var(--text);padding:6px">' +
         [['auto', 'Automático'], ['day', 'Dia'], ['night', 'Noite']].map(function (pair) { return '<option value="' + pair[0] + '"' + (pair[0] === theme ? ' selected' : '') + '>' + pair[1] + '</option>'; }).join('') +
       '</select></div>' +
       '<div class="settings-row"><div><b>🌈 Paleta de cores</b><small>Muda as cores do app</small></div>' +
-      '<select id="paletteSelect" style="border:1px solid var(--border-strong);border-radius:9px;background:var(--surface-2);color:var(--text);padding:6px">' +
+      '<select id="paletteSelect" aria-label="Paleta de cores" style="border:1px solid var(--border-strong);border-radius:9px;background:var(--surface-2);color:var(--text);padding:6px">' +
         Object.keys(DATA.PALETTE_LABELS).map(function (key) { return '<option value="' + key + '"' + (key === state.settings.palette ? ' selected' : '') + '>' + DATA.PALETTE_LABELS[key] + '</option>'; }).join('') +
       '</select></div>' +
       '<div class="settings-row"><div><b>🌐 Idioma</b><small>Muda o idioma da interface</small></div>' +
-      '<select id="languageSelect" style="border:1px solid var(--border-strong);border-radius:9px;background:var(--surface-2);color:var(--text);padding:6px">' +
+      '<select id="languageSelect" aria-label="Idioma da interface" style="border:1px solid var(--border-strong);border-radius:9px;background:var(--surface-2);color:var(--text);padding:6px">' +
         Object.keys(DATA.LANGUAGE_LABELS).map(function (key) { return '<option value="' + key + '"' + (key === state.settings.language ? ' selected' : '') + '>' + DATA.LANGUAGE_LABELS[key] + '</option>'; }).join('') +
       '</select></div>' +
       '<div class="settings-row"><div><b>🌗 Contraste</b><small>Deixa textos e botões mais nítidos</small></div>' +
-      '<select id="contrastSelect" style="border:1px solid var(--border-strong);border-radius:9px;background:var(--surface-2);color:var(--text);padding:6px">' +
+      '<select id="contrastSelect" aria-label="Nível de contraste" style="border:1px solid var(--border-strong);border-radius:9px;background:var(--surface-2);color:var(--text);padding:6px">' +
         Object.keys(DATA.CONTRAST_LABELS).map(function (key) { return '<option value="' + key + '"' + (key === state.settings.contrast ? ' selected' : '') + '>' + DATA.CONTRAST_LABELS[key] + '</option>'; }).join('') +
       '</select></div>' +
       '<div class="settings-row"><div><b>🔠 Tamanho do texto</b><small>Aumenta a leitura nos painéis</small></div>' +
-      '<select id="fontSelect" style="border:1px solid var(--border-strong);border-radius:9px;background:var(--surface-2);color:var(--text);padding:6px">' +
+      '<select id="fontSelect" aria-label="Tamanho do texto" style="border:1px solid var(--border-strong);border-radius:9px;background:var(--surface-2);color:var(--text);padding:6px">' +
         Object.keys(DATA.FONT_LABELS).map(function (key) { return '<option value="' + key + '"' + (key === state.settings.fontSize ? ' selected' : '') + '>' + DATA.FONT_LABELS[key] + '</option>'; }).join('') +
       '</select></div>' +
       '<div class="settings-row"><div><b>🗣️ Voz da narração</b><small>Vozes em português do dispositivo</small></div>' +
-      '<select id="narrationVoiceSelect" style="border:1px solid var(--border-strong);border-radius:9px;background:var(--surface-2);color:var(--text);padding:6px">' +
+      '<select id="narrationVoiceSelect" aria-label="Voz da narração" style="border:1px solid var(--border-strong);border-radius:9px;background:var(--surface-2);color:var(--text);padding:6px">' +
         voices.map(function (voice) {
           var value = voice.voiceURI || voice.name;
           return '<option value="' + esc(value) + '"' + (value === narrationVoice ? ' selected' : '') + '>' + esc(voice.name) + '</option>';
         }).join('') +
       '</select></div>' +
       '<div class="settings-row"><div><b>⏱️ Velocidade da narração</b><small>Como a voz fala os avisos</small></div>' +
-      '<select id="narrationRateSelect" style="border:1px solid var(--border-strong);border-radius:9px;background:var(--surface-2);color:var(--text);padding:6px">' +
+      '<select id="narrationRateSelect" aria-label="Velocidade da narração" style="border:1px solid var(--border-strong);border-radius:9px;background:var(--surface-2);color:var(--text);padding:6px">' +
         Object.keys(DATA.NARRATION_RATE_LABELS).map(function (value) {
           return '<option value="' + value + '"' + (Number(value) === narrationRate ? ' selected' : '') + '>' + DATA.NARRATION_RATE_LABELS[value] + '</option>';
         }).join('') +
@@ -1461,14 +1611,14 @@
       DATA.SHORTCUT_OPTIONS.map(function (option) {
         var current = state.settings.shortcuts && state.settings.shortcuts[option.key] || option.default;
         return '<div class="settings-row"><div><b>' + esc(option.label) + '</b><small>Tecla atual: ' + esc(DATA.SHORTCUT_LABELS[current] || current) + '</small></div>' +
-          '<select data-shortcut="' + option.key + '" style="border:1px solid var(--border-strong);border-radius:9px;background:var(--surface-2);color:var(--text);padding:6px">' +
+          '<select data-shortcut="' + option.key + '" aria-label="Atalho para ' + esc(option.label) + '" style="border:1px solid var(--border-strong);border-radius:9px;background:var(--surface-2);color:var(--text);padding:6px">' +
           Object.keys(DATA.SHORTCUT_LABELS).map(function (code) {
             return '<option value="' + code + '"' + (code === current ? ' selected' : '') + '>' + esc(DATA.SHORTCUT_LABELS[code]) + '</option>';
           }).join('') + '</select></div>';
       }).join('') + '</div>' +
       '<div class="slots-section"><b>💾 Slots de salvamento</b><small>Armazene até 3 progressos separados neste dispositivo.</small>' +
         '<div class="slot-list">' + E.listSlots().map(function (slot) {
-          return '<div class="slot-row"><span><b>Slot ' + slot.index + '</b><small>' + esc(slot.name) + ' • 🪙 ' + slot.coins + (slot.savedAt ? ' • ' + fmtTime(slot.savedAt) : '') + '</small></span>' +
+          return '<div class="slot-row"><span><b>Slot ' + slot.index + '</b><small><span data-i18n-skip>' + esc(slot.name) + '</span> • 🪙 ' + slot.coins + (slot.savedAt ? ' • ' + fmtTime(slot.savedAt) : '') + '</small></span>' +
             '<button class="mini-btn" type="button" data-slot-save="' + slot.index + '">Salvar</button>' +
             '<button class="mini-btn" type="button" data-slot-load="' + slot.index + '"' + (slot.savedAt ? '' : ' disabled') + '>Carregar</button></div>';
         }).join('') + '</div></div>' +
@@ -1482,6 +1632,7 @@
             var key = button.dataset.toggle;
             state.settings[key] = !state.settings[key];
             button.classList.toggle('on', state.settings[key]);
+            button.setAttribute('aria-checked', state.settings[key] ? 'true' : 'false');
             if (handlers && handlers.onChange) handlers.onChange(key, state.settings[key]);
           });
         });
@@ -1558,16 +1709,20 @@
 
   function showCareMenu(state) {
     var pet = E.activePet(state);
+    var critical = E.criticalPet(state);
     var medicines = state.inventory.medicine || 0;
     var bandages = state.inventory.bandage || 0;
     var elixirs = state.inventory.elixir || 0;
+    var target = pet.status === 'critical' ? pet : critical;
     openModal({
       title: '💊 Saúde e cuidados',
-      sub: pet.name + ' • saúde ' + Math.round(pet.health) + '/100',
+      sub: esc(pet.name) + ' • saúde ' + Math.round(pet.health) + '/100',
       body: pet.status === 'critical'
         ? '<p class="muted">Seu bichinho está em estado crítico. Um Elixir da vida traz ele de volta.</p>'
-        : '<p class="muted">Use itens de cuidado para manter a saúde em alta. Um banho ajuda muito!</p>' +
-          '<div class="item-grid" style="margin-top:12px">' + DATA.ITEMS.filter(function (item) { return item.type === 'care'; }).map(function (item) { return itemCard(item, state, pet, 'inventory'); }).join('') + '</div>',
+        : target && target.id !== pet.id
+          ? '<p class="muted"><b>' + esc(target.name) + '</b> está em estado crítico. Use um Elixir da vida para reanimar.</p>'
+          : '<p class="muted">Use itens de cuidado para manter a saúde em alta. Um banho ajuda muito!</p>' +
+            '<div class="item-grid" style="margin-top:12px">' + DATA.ITEMS.filter(function (item) { return item.type === 'care'; }).map(function (item) { return itemCard(item, state, pet, 'inventory', 'care'); }).join('') + '</div>',
       actions: [
         { label: 'Fechar', cls: 'ghost' },
         { label: '🧪 Reanimar (' + elixirs + ')', cls: 'primary', onClick: function () { global.TamaApp.perform('revive'); return false; } }
@@ -1741,7 +1896,7 @@
         '<div class="summary-row"><span>Conquistas</span><b>' + Object.keys(imported.achievements || {}).length + '</b></div>' +
         '</div>' + warning + '<p class="muted" style="margin-top:10px">O progresso atual será substituído. Os slots não são apagados.</p>',
       actions: [
-        { label: 'Cancelar', cls: 'ghost' },
+        { label: 'Voltar', cls: 'ghost', onClick: function () { showRestore(onRestore); return true; } },
         { label: 'Restaurar', cls: 'primary', onClick: function () {
           if (onRestore) onRestore(imported);
           return false;
@@ -1758,6 +1913,15 @@
         id: 'auto',
         label: 'Backup automático',
         detail: (auto.name || 'Bichinho') + ' • 🪙 ' + auto.coins + ' • ' + fmtTime(auto.savedAt)
+      });
+    }
+    var corrupted = E.loadCorruptedSave();
+    if (corrupted) {
+      var corruptedPet = E.activePet(corrupted);
+      sources.push({
+        id: 'corrupted',
+        label: 'Cópia do save corrompido',
+        detail: (corruptedPet ? corruptedPet.name : 'Bichinho') + ' • 🪙 ' + corrupted.coins + ' • recuperada automaticamente'
       });
     }
     E.listSlots().forEach(function (slot) {
@@ -1782,7 +1946,7 @@
         $$('[data-restore]', modal).forEach(function (button) {
           button.addEventListener('click', function () {
             var id = button.dataset.restore;
-            var imported = id === 'auto' ? E.loadAutoBackup() : E.loadSlot(Number(id.split(':')[1]));
+            var imported = id === 'auto' ? E.loadAutoBackup() : id === 'corrupted' ? E.loadCorruptedSave() : E.loadSlot(Number(id.split(':')[1]));
             var source = sources.find(function (item) { return item.id === id; });
             if (!imported || !source) { toast('Não foi possível ler esse backup.', 'bad'); return false; }
             showRestoreConfirm(imported, source.label, onRestore);
@@ -1797,6 +1961,7 @@
     openModal({
       title: '🗑️ Recomeçar do zero?',
       sub: 'Todos os bichinhos, conquistas, moedas e itens serão apagados permanentemente.',
+      body: '<p class="muted">O backup automático, os 3 slots de salvamento e a cópia de segurança do save corrompido também serão apagados.</p>',
       actions: [
         { label: 'Cancelar', cls: 'primary' },
         { label: 'Sim, apagar tudo', cls: 'danger', onClick: onConfirm }
@@ -1833,7 +1998,7 @@
         return '<i class="' + (index === step ? 'active' : index < step ? 'done' : '') + '"></i>';
       }).join('');
       if (onProgress) onProgress(step);
-      openModal({
+      replaceModal({
         title: item.emoji + ' ' + item.title,
         sub: 'Passo ' + (step + 1) + ' de ' + total,
         body: '<p class="tutorial-text">' + esc(item.text) + '</p><div class="tutorial-dots">' + dots + '</div>',
@@ -1860,10 +2025,12 @@
             return true;
           } }
         ],
-        onMount: function (modal) {
-          var button = $('.btn.primary', modal);
-          if (button) button.focus();
-        }
+      onMount: function (modal) {
+        var button = $('.btn.primary', modal);
+        if (button) button.focus();
+      },
+      restoreFocus: false
+
       });
     }
     renderStep();
@@ -1889,7 +2056,9 @@
     narrate: narrate,
     showSoundCue: showSoundCue,
     openModal: openModal,
+    replaceModal: replaceModal,
     closeModal: closeModal,
+    closeAllModals: closeAllModals,
     isModalLocked: isModalLocked,
     showAdoption: showAdoption,
     showSettings: showSettings,

@@ -4,8 +4,11 @@
   var DATA = global.TamaData;
   var STORAGE_KEY = 'tamavida.save.v1';
   var AUTO_BACKUP_KEY = 'tamavida.autoBackup.v1';
+  var CORRUPTED_KEY = 'tamavida.save.corrupted';
+  var SCHEMA_VERSION = 2;
   var MAX_AGE_MINUTES_PER_TICK = 720;
   var MAX_PETS = 4;
+  var lastLoadError = null;
 
   function now() { return Date.now(); }
   function clamp(value, min, max) {
@@ -130,6 +133,7 @@
     var ranking = ensureRanking(state, timestamp);
     if (DATA.RANKING_KEYS.indexOf(key) === -1) return;
     var value = Math.floor(num(amount, 0, 0, 1000000));
+    if (RANKING_WEIGHTS[key]) value = Math.round(value * RANKING_WEIGHTS[key]);
     if (!value) return;
     ranking.scores[key] += value;
     ranking.best[key] = Math.max(ranking.best[key], ranking.scores[key]);
@@ -543,6 +547,7 @@
   function defaultState() {
     return {
       version: 1,
+      schemaVersion: SCHEMA_VERSION,
       createdAt: now(),
       updatedAt: now(),
       settings: {
@@ -614,6 +619,52 @@
     return /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : '';
   }
 
+  function safeName(value, fallback) {
+    var text = String(value == null ? '' : value).replace(/[<>]/g, '').replace(/[\u0000-\u001f]/g, '').trim();
+    return text.slice(0, 18) || fallback;
+  }
+
+  var STAT_KEYS = ['hunger', 'happiness', 'energy', 'hygiene', 'health', 'discipline'];
+  var STAT_LABELS = { hunger: 'fome', happiness: 'humor', energy: 'energia', hygiene: 'higiene', health: 'saúde', discipline: 'disciplina' };
+  var COOLDOWNS = { train: 30000, talk: 15000, pet: 4000 };
+  var RANKING_WEIGHTS = { pet: 0.2, focus: 0.1 };
+
+  function rt(text) {
+    var i18n = global.TamaI18n;
+    return i18n && i18n.rt ? i18n.rt(text) : text;
+  }
+
+  function statSnapshot(pet) {
+    var snapshot = {};
+    if (!pet) return snapshot;
+    STAT_KEYS.forEach(function (key) { snapshot[key] = Number(pet[key]) || 0; });
+    return snapshot;
+  }
+
+  function statDeltas(before, pet) {
+    if (!before || !pet) return [];
+    var deltas = [];
+    STAT_KEYS.forEach(function (key) {
+      var from = Math.round(before[key] || 0);
+      var to = Math.round(pet[key] || 0);
+      var diff = to - from;
+      if (!diff) return;
+      deltas.push((diff > 0 ? '+' : '') + diff + ' ' + STAT_LABELS[key] + ' (' + from + ' → ' + to + ')');
+    });
+    return deltas;
+  }
+
+  function sanitizeSkills(raw) {
+    var skills = { tier1: null, tier2: null, tier3: null };
+    if (!raw || typeof raw !== 'object') return skills;
+    [1, 2, 3].forEach(function (tier) {
+      var id = raw['tier' + tier] || raw[tier];
+      var entry = id ? DATA.skill(String(id)) : null;
+      if (entry && entry.tier === tier) skills['tier' + tier] = entry.id;
+    });
+    return skills;
+  }
+
   function sanitizePet(raw) {
     if (!raw || typeof raw !== 'object') return null;
     var species = DATA.species(raw.speciesId);
@@ -628,7 +679,7 @@
       : null;
     var pet = {
       id: typeof raw.id === 'string' && raw.id ? raw.id.slice(0, 40) : uid(),
-      name: String(raw.name || species.name).slice(0, 18),
+      name: safeName(raw.name, species.name),
       speciesId: species.id,
       personalityId: DATA.PERSONALITIES.some(function (item) { return item.id === raw.personalityId; }) ? raw.personalityId : pick(DATA.PERSONALITIES).id,
       path: DATA.path(raw.path) && petStageAllowsPath(raw.stageIndex) ? raw.path : null,
@@ -660,10 +711,55 @@
       lastTalkAt: num(raw.lastTalkAt, 0, 0, Date.now() + 86400000),
       lastPetAt: num(raw.lastPetAt, 0, 0, Date.now() + 86400000),
       lastMessageAt: num(raw.lastMessageAt, 0, 0, Date.now() + 86400000),
-      message: String(raw.message || '').slice(0, 140)
+      message: String(raw.message || '').slice(0, 140),
+      skills: sanitizeSkills(raw.skills)
     };
     pet.level = levelFromXp(pet.xp);
     return pet;
+  }
+
+  function migrateV1toV2(raw) {
+    var state = {};
+    Object.keys(raw).forEach(function (key) { state[key] = raw[key]; });
+    if (state.coins === undefined && typeof state.coin === 'number') state.coins = state.coin;
+    if (state.inventory === undefined && state.bag && typeof state.bag === 'object') state.inventory = state.bag;
+    if (!Array.isArray(state.pets)) state.pets = [];
+    if (!state.history || typeof state.history !== 'object') state.history = {};
+    if (!Array.isArray(state.log)) state.log = [];
+    if (!state.inventory || typeof state.inventory !== 'object') state.inventory = {};
+    if (!state.totals || typeof state.totals !== 'object') state.totals = {};
+    if (!state.settings || typeof state.settings !== 'object') state.settings = {};
+    if (!state.tutorial || typeof state.tutorial !== 'object') state.tutorial = { done: false, step: 0 };
+    if (!state.daily || typeof state.daily !== 'object') state.daily = { date: '', quests: [], checkin: null };
+    if (!state.weekly || typeof state.weekly !== 'object') state.weekly = { week: '', quests: [] };
+    if (!state.streak || typeof state.streak !== 'object') state.streak = { count: 0, best: 0, lastDay: 0, claimed: [] };
+    if (!state.garden || !Array.isArray(state.garden.plots)) state.garden = { plots: [null, null, null, null], harvested: 0, rainedOn: '' };
+    if (!state.ranking || typeof state.ranking !== 'object') state.ranking = { week: '', scores: {}, best: {} };
+    if (!state.ranking.scores || typeof state.ranking.scores !== 'object') state.ranking.scores = {};
+    if (!state.ranking.best || typeof state.ranking.best !== 'object') state.ranking.best = {};
+    state.pets = state.pets.map(function (pet) {
+      if (!pet || typeof pet !== 'object') return pet;
+      var copy = {};
+      Object.keys(pet).forEach(function (key) { copy[key] = pet[key]; });
+      if (!copy.skills || typeof copy.skills !== 'object') copy.skills = {};
+      if (copy.path === undefined) copy.path = null;
+      return copy;
+    });
+    return state;
+  }
+
+  function migrateState(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var version = Math.floor(num(raw.schemaVersion, 1, 1, 999));
+    if (version > SCHEMA_VERSION) {
+      var error = new Error('save de uma versão mais nova');
+      error.tooNew = true;
+      throw error;
+    }
+    var state = raw;
+    if (version < 2) state = migrateV1toV2(state);
+    state.schemaVersion = SCHEMA_VERSION;
+    return state;
   }
 
   function sanitizeSave(raw) {
@@ -952,18 +1048,64 @@
   }
 
   function load() {
+    var raw = null;
+    lastLoadError = null;
     try {
-      var raw = global.localStorage && global.localStorage.getItem(STORAGE_KEY);
+      raw = global.localStorage && global.localStorage.getItem(STORAGE_KEY);
       if (!raw) return null;
-      return sanitizeSave(JSON.parse(raw));
+      var loaded = sanitizeSave(migrateState(JSON.parse(raw)));
+      if (!loaded) {
+        lastLoadError = 'corrupt';
+        preserveCorruptedSave(raw);
+      }
+      return loaded;
+    } catch (error) {
+      lastLoadError = error && error.tooNew ? 'too-new' : 'corrupt';
+      preserveCorruptedSave(raw);
+      return null;
+    }
+  }
+
+  function preserveCorruptedSave(raw) {
+    try {
+      if (!global.localStorage || !raw) return false;
+      global.localStorage.setItem(CORRUPTED_KEY, raw);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function corruptedSave() {
+    try {
+      return (global.localStorage && global.localStorage.getItem(CORRUPTED_KEY)) || null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function clearCorruptedSave() {
+    try {
+      if (global.localStorage) global.localStorage.removeItem(CORRUPTED_KEY);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function loadCorruptedSave() {
+    var raw = corruptedSave();
+    if (!raw) return null;
+    try {
+      return sanitizeSave(migrateState(JSON.parse(raw)));
     } catch (error) {
       return null;
     }
   }
 
   function save(state) {
-    state.updatedAt = now();
     try {
+      if (state && typeof state === 'object') state.schemaVersion = SCHEMA_VERSION;
       if (global.localStorage) global.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       return true;
     } catch (error) {
@@ -976,7 +1118,6 @@
   }
 
   function saveSlot(state, index) {
-    state.updatedAt = now();
     try {
       if (!global.localStorage) return false;
       global.localStorage.setItem(slotKey(index), JSON.stringify(state));
@@ -989,7 +1130,7 @@
   function loadSlot(index) {
     try {
       var raw = global.localStorage && global.localStorage.getItem(slotKey(index));
-      return raw ? sanitizeSave(JSON.parse(raw)) : null;
+      return raw ? sanitizeSave(migrateState(JSON.parse(raw))) : null;
     } catch (error) {
       return null;
     }
@@ -1132,13 +1273,14 @@
   function createPet(state, speciesId, name) {
     if (!state || state.pets.length >= MAX_PETS) return { ok: false, msg: 'Limite de 4 bichinhos atingido.' };
     var species = DATA.species(speciesId);
-    var cleanName = String(name || '').trim().slice(0, 18) || species.name;
+    var cleanName = safeName(name, species.name);
     var pet = {
       id: uid(),
       name: cleanName,
       speciesId: species.id,
       personalityId: pick(DATA.PERSONALITIES).id,
       path: null,
+      skills: sanitizeSkills(null),
       color: Math.floor(Math.random() * species.colors.length),
       bornAt: now(),
       updatedAt: now(),
@@ -1447,8 +1589,9 @@
       var warmth = (item && item.warmth) || 0;
       var personality = DATA.personality(pet.personalityId);
       var path = DATA.path(pet.path);
+      var skills = skillEffects(pet);
       function decay(key, base, factor) {
-        var reduction = (1 - (bonus[key] || 0)) * buffFactor(state, key, time);
+        var reduction = (1 - (bonus[key] || 0)) * buffFactor(state, key, time) * (1 - (skills[key + 'Decay'] || 0));
         var eventFactor = (event.effect && event.effect[key]) || 1;
         if (event.id === 'neve' && key === 'energy') eventFactor = Math.max(1, eventFactor - warmth);
         var traitFactor = (personality.rates[key] || 1) * (path && path.bonus ? (path.bonus[key] || 1) : 1);
@@ -1467,6 +1610,9 @@
         decay('energy', 1.1, 1);
         decay('hygiene', 0.9, 1);
         decay('discipline', 0.2, 1);
+      }
+      if (!pet.sleeping && skills.regen) {
+        pet.energy = clamp(pet.energy + (skills.regen / 60) * minutes, 0, 100);
       }
       pet.weight = clamp(pet.weight - 0.01 * minutes, 10, 200);
       pet.age += minutes;
@@ -1589,6 +1735,8 @@
     if (!canAct(pet, result)) return result;
     var item = DATA.item(itemId);
     if (!item) return result;
+    var before = statSnapshot(pet);
+    var skills = skillEffects(pet);
     if (item.type === 'accessory' && pet.accessory === itemId) {
       result.msg = pet.name + ' já está com ' + item.name + ' ' + item.emoji + '.';
       return result;
@@ -1618,7 +1766,7 @@
       if (previousId && previousId !== itemId) {
         state.inventory[previousId] = (state.inventory[previousId] || 0) + 1;
         var previous = DATA.item(previousId);
-        result.msg = pet.name + ' trocou ' + previous.name + ' por ' + item.name + '. ' + previous.name + ' voltou para a bolsa.';
+        result.msg = pet.name + rt(' trocou ') + previous.name + rt(' por ') + item.name + '. ' + previous.name + rt(' voltou para a bolsa.');
       } else {
         result.msg = pet.name + ' equipou ' + item.name + ' ' + item.emoji;
       }
@@ -1634,7 +1782,14 @@
       var event = DATA.eventForDay(new Date());
       var foodBonus = item.type === 'food' ? ((event.effect && event.effect.food) || 1) : 1;
       ['hunger', 'happiness', 'energy', 'hygiene', 'health', 'discipline'].forEach(function (key) {
-        if (item[key]) pet[key] = clamp(pet[key] + item[key] * (key === 'hunger' ? foodBonus : 1), 0, 100);
+        if (!item[key]) return;
+        var gain = item[key];
+        if (key === 'hunger') gain *= foodBonus * (1 + (skills.food || 0));
+        if (key === 'hygiene') gain *= 1 + (skills.hygiene || 0);
+        if (key === 'health') gain *= 1 + (skills.heal || 0);
+        if (key === 'energy') gain *= 1 + (skills.energy || 0);
+        if (key === 'happiness') gain *= 1 + (skills.mood || 0);
+        pet[key] = clamp(pet[key] + gain, 0, 100);
       });
       if (item.cures && pet.illness) {
         addLog(state, pet.name + ' foi curado de ' + pet.illness.type + '!', 'good');
@@ -1671,9 +1826,10 @@
     }
 
     pet.care += careQuality(pet);
-    addXp(state, pet, item.xp || 4);
+    addXp(state, pet, Math.round((item.xp || 4) * (1 + (skills.xp || 0))));
     if (result.msg === 'Item inválido.') result.msg = item.name + ' usado!';
     result.ok = true;
+    result.deltas = statDeltas(before, pet);
     checkAchievements(state, pet);
     pet.updatedAt = now();
     return result;
@@ -1684,7 +1840,12 @@
     var pet = activePet(state);
     if (!canAct(pet, result)) return result;
     var time = now();
-    var cooldowns = { train: 30000, talk: 15000, pet: 4000 };
+    var skills = skillEffects(pet);
+    var cooldowns = {};
+    Object.keys(COOLDOWNS).forEach(function (kind) {
+      cooldowns[kind] = Math.round(COOLDOWNS[kind] * (1 - (skills.cooldown || 0)));
+    });
+    var before = statSnapshot(pet);
 
     if (kind === 'sleep') {
       if (pet.status !== 'alive') return result;
@@ -1709,33 +1870,35 @@
     }
 
     if (cooldowns[kind] && time - (pet[kind === 'pet' ? 'lastPetAt' : kind === 'train' ? 'lastTrainAt' : 'lastTalkAt'] || 0) < cooldowns[kind]) {
-      result.msg = 'Espere um instantinho... ⏳';
+      var lastAt = pet[kind === 'pet' ? 'lastPetAt' : kind === 'train' ? 'lastTrainAt' : 'lastTalkAt'] || 0;
+      var wait = Math.max(1, Math.ceil((cooldowns[kind] - (time - lastAt)) / 1000));
+      result.msg = 'Espere ' + wait + 's ⏳';
       return result;
     }
 
     if (kind === 'train') {
-      pet.discipline = clamp(pet.discipline + 8, 0, 100);
+      pet.discipline = clamp(pet.discipline + 8 * (1 + (skills.discipline || 0)), 0, 100);
       pet.happiness = clamp(pet.happiness - 7, 0, 100);
       pet.energy = clamp(pet.energy - 6, 0, 100);
       state.totals.trains += 1;
       bumpQuest(state, 'train', 1);
       pet.lastTrainAt = time;
       pet.message = 'Treino concluído! 💪';
-      addXp(state, pet, 12);
+      addXp(state, pet, Math.round(12 * (1 + (skills.xp || 0))));
       result.msg = pet.name + ' treinou! Disciplina +8.';
     } else if (kind === 'pet') {
-      pet.happiness = clamp(pet.happiness + 6, 0, 100);
+      pet.happiness = clamp(pet.happiness + 6 * (1 + (skills.mood || 0)), 0, 100);
       pet.affection += 1;
       bumpQuest(state, 'pet', 1);
       pet.lastPetAt = time;
         pet.message = pick(traitLines(pet, 'pet').concat(['Hehe, é bom ser mimado! 💜', 'Você é o melhor!', 'Carinho é tudo!']));
-      addXp(state, pet, 3);
+      addXp(state, pet, Math.round(3 * (1 + (skills.xp || 0))));
       result.msg = pet.name + ' adorou o carinho!';
     } else if (kind === 'talk') {
-      pet.happiness = clamp(pet.happiness + 5, 0, 100);
+      pet.happiness = clamp(pet.happiness + 5 * (1 + (skills.mood || 0)), 0, 100);
       pet.lastTalkAt = time;
       pet.message = pick(traitLines(pet, 'talk').concat(['Oi! Como vai?', 'Conta-me uma história!', 'Amo conversar com você!', 'Que legal você estar aqui!']));
-      addXp(state, pet, 3);
+      addXp(state, pet, Math.round(3 * (1 + (skills.xp || 0))));
       result.msg = pet.message;
     } else {
       return result;
@@ -1743,15 +1906,101 @@
 
     pet.care += careQuality(pet);
     result.ok = true;
+    result.deltas = statDeltas(before, pet);
     checkAchievements(state, pet);
     pet.updatedAt = now();
     return result;
   }
 
+  function skillEffects(pet) {
+    var effects = {};
+    if (!pet || !pet.skills) return effects;
+    Object.keys(pet.skills).forEach(function (slot) {
+      var entry = DATA.skill(pet.skills[slot]);
+      if (!entry || !entry.effects) return;
+      Object.keys(entry.effects).forEach(function (key) {
+        effects[key] = (effects[key] || 0) + entry.effects[key];
+      });
+    });
+    return effects;
+  }
+
+  function skillStatus(state, pet) {
+    var target = pet || activePet(state);
+    if (!target) return null;
+    var species = DATA.species(target.speciesId);
+    var tiers = DATA.SKILL_TIERS.map(function (info) {
+      var chosenId = target.skills ? target.skills['tier' + info.tier] : null;
+      var chosen = chosenId ? DATA.skill(chosenId) : null;
+      var unlocked = target.level >= info.level;
+      var options = chosen ? [chosen] : (unlocked ? DATA.skillOptions(species.id, info.tier) : []);
+      return {
+        tier: info.tier,
+        level: info.level,
+        name: info.name,
+        emoji: info.emoji,
+        unlocked: unlocked,
+        chosen: chosen,
+        options: options
+      };
+    });
+    var pending = tiers.find(function (entry) { return entry.unlocked && !entry.chosen; }) || null;
+    return { pet: target, species: species, tiers: tiers, pending: pending };
+  }
+
+  function chooseSkill(state, petId, skillId) {
+    var result = { ok: false, msg: 'Habilidade indisponível.' };
+    var pet = petId ? state.pets.find(function (item) { return item.id === petId; }) : activePet(state);
+    if (!pet) {
+      result.msg = 'Escolha um bichinho primeiro.';
+      return result;
+    }
+    var entry = DATA.skill(skillId);
+    if (!entry) {
+      result.msg = 'Essa habilidade não existe.';
+      return result;
+    }
+    var info = DATA.skillTier(entry.tier);
+    if (!info) {
+      result.msg = 'Essa habilidade não existe.';
+      return result;
+    }
+    if (pet.level < info.level) {
+      result.msg = 'Chegue ao nível ' + info.level + ' para escolher ' + entry.name + '.';
+      return result;
+    }
+    var slot = 'tier' + entry.tier;
+    if (pet.skills && pet.skills[slot]) {
+      result.msg = pet.name + ' já escolheu uma habilidade deste nível.';
+      return result;
+    }
+    var allowed = DATA.skillOptions(DATA.species(pet.speciesId).id, entry.tier).some(function (option) { return option.id === entry.id; });
+    if (!allowed) {
+      result.msg = entry.name + ' não é uma opção para ' + DATA.species(pet.speciesId).name + '.';
+      return result;
+    }
+    if (!pet.skills || typeof pet.skills !== 'object') pet.skills = sanitizeSkills(null);
+    pet.skills[slot] = entry.id;
+    pet.updatedAt = now();
+    addLog(state, pet.name + ' aprendeu ' + entry.name + ' ' + entry.emoji + '!', 'good');
+    pet.message = pick(['Aprendi uma coisa nova! ' + entry.emoji, 'Muito orgulho! ' + entry.emoji, 'Já me sinto mais forte!']);
+    result.ok = true;
+    result.msg = pet.name + ' aprendeu ' + entry.name + ' ' + entry.emoji + '!';
+    result.skill = entry;
+    return result;
+  }
+
+  function criticalPet(state) {
+    if (!state || !state.pets || !state.pets.length) return null;
+    var active = activePet(state);
+    if (active && active.status === 'critical') return active;
+    return state.pets.find(function (pet) { return pet.status === 'critical'; }) || null;
+  }
+
   function revive(state) {
     var result = { ok: false, msg: '' };
-    var pet = activePet(state);
-    if (!pet || pet.status !== 'critical') {
+    var pet = criticalPet(state);
+    if (!pet) {
       result.msg = 'Nenhum bichinho está em estado crítico.';
       return result;
     }
@@ -1883,18 +2132,28 @@
     if (pet.energy < place.cost) return { ok: false, msg: 'Muita cansado para passear. Deixe ele dormir! 😴' };
     var adventure = ensureAdventure(state);
     var event = DATA.eventForDay(new Date());
+    var perk = place.perk || {};
+    var before = statSnapshot(pet);
     var walkFactor = (event.effect && event.effect.walk) || 1;
+    var skills = skillEffects(pet);
+    var coinFactor = walkFactor * (1 + (perk.coins || 0)) * (1 + (skills.coins || 0));
+    var hour = new Date().getHours();
+    var nightBonus = perk.nightCoins && (hour >= 18 || hour < 6) ? perk.nightCoins : 0;
+    coinFactor *= 1 + nightBonus;
     var roll = ((adventure.walks * 37 + pet.level * 11) % 100) / 100;
-    var coins = Math.max(1, Math.round((place.coins[0] + Math.floor(roll * (place.coins[1] - place.coins[0] + 1))) * walkFactor));
+    var coins = Math.max(1, Math.round((place.coins[0] + Math.floor(roll * (place.coins[1] - place.coins[0] + 1))) * coinFactor));
     var xpRoll = ((roll * 7 + 0.13) % 1);
-    var xp = Math.max(1, Math.round((place.xp[0] + Math.floor(xpRoll * (place.xp[1] - place.xp[0] + 1))) * walkFactor));
+    var xp = Math.max(1, Math.round((place.xp[0] + Math.floor(xpRoll * (place.xp[1] - place.xp[0] + 1))) * walkFactor * (1 + (skills.walkXp || 0)) * (1 + (skills.xp || 0))));
     var loot = (adventure.walks + place.minLevel) % 3 === 0
       ? place.loot[(adventure.walks + pet.level) % place.loot.length]
       : null;
-    pet.energy = clamp(pet.energy - place.cost, 0, 100);
+    pet.energy = clamp(pet.energy - place.cost - (perk.energy || 0), 0, 100);
     pet.happiness = clamp(pet.happiness + 10, 0, 100);
     pet.hunger = clamp(pet.hunger - 5, 0, 100);
-    pet.hygiene = clamp(pet.hygiene - (placeId === 'beach' ? 3 : 6), 0, 100);
+    pet.hygiene = clamp(pet.hygiene - (perk.clean ? 0 : 6), 0, 100);
+    (perk.effects || []).forEach(function (effect) {
+      pet[effect.stat] = clamp(pet[effect.stat] + effect.value, 0, 100);
+    });
     pet.care += careQuality(pet);
     state.coins += coins;
     state.totals.earned += coins;
@@ -1907,10 +2166,11 @@
     addXp(state, pet, xp);
     var parts = ['+' + coins + ' 🪙', '+' + xp + ' XP'];
     if (loot) parts.push(DATA.item(loot).emoji + ' ' + DATA.item(loot).name);
+    if (place.perkText) parts.push(place.perkText);
     var message = place.emoji + ' Passeio no ' + place.name + ': ' + parts.join(' • ');
     addLog(state, message, 'good');
     checkAchievements(state, pet);
-    return { ok: true, msg: message, coins: coins, xp: xp, loot: loot };
+    return { ok: true, msg: message, coins: coins, xp: xp, loot: loot, deltas: statDeltas(before, pet) };
   }
 
   function startBattle(state, enemyId) {
@@ -2096,7 +2356,7 @@
 
   function importSave(code) {
     try {
-      return sanitizeSave(JSON.parse(decodeURIComponent(escape(atob(String(code).trim())))));
+      return sanitizeSave(migrateState(JSON.parse(decodeURIComponent(escape(atob(String(code).trim()))))));
     } catch (error) {
       return null;
     }
@@ -2188,10 +2448,20 @@
 
   global.TamaEngine = {
     STORAGE_KEY: STORAGE_KEY,
+    SCHEMA_VERSION: SCHEMA_VERSION,
     MAX_PETS: MAX_PETS,
+    migrateState: migrateState,
+    skillEffects: skillEffects,
+    skillStatus: skillStatus,
+    chooseSkill: chooseSkill,
+    lastLoadError: function () { return lastLoadError; },
+    COOLDOWNS: COOLDOWNS,
     defaultState: defaultState,
     load: load,
     save: save,
+    corruptedSave: corruptedSave,
+    clearCorruptedSave: clearCorruptedSave,
+    loadCorruptedSave: loadCorruptedSave,
     saveSlot: saveSlot,
     loadSlot: loadSlot,
     deleteSlot: deleteSlot,
@@ -2236,6 +2506,7 @@
     tick: tick,
     createPet: createPet,
     activePet: activePet,
+    criticalPet: criticalPet,
     useItem: useItem,
     freeAction: freeAction,
     revive: revive,

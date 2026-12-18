@@ -13,6 +13,7 @@
   var keyHandler = null;
 
   var FOODS = ['🍎', '🍪', '🍣', '🍰', '🍇', '🍓', '🥕', '🧋', '🥮', '🍈', '🍦', '🍧'];
+  var PRESENTS = ['🎁', '🎄', '🔔', '🧦', '🍬', '🍫', '🦌', '❄️'];
 
   function el(tag, className, html) {
     var node = document.createElement(tag);
@@ -149,6 +150,87 @@
     }
 
     var spawnTimer = setInterval(spawn, 780);
+    addCleanup(function () { clearInterval(spawnTimer); });
+
+    var lastFrame = performance.now();
+    function frame(time) {
+      if (!alive(token)) return;
+      var dt = Math.min(0.05, (time - lastFrame) / 1000);
+      lastFrame = time;
+      var floor = parts.arena.clientHeight;
+      falling.forEach(function (item) {
+        if (item.dead) return;
+        item.y += item.speed * dt;
+        item.node.style.top = item.y + 'px';
+        if (item.y > floor - 12) {
+          item.dead = true;
+          item.node.remove();
+        }
+      });
+      falling = falling.filter(function (item) { return !item.dead; });
+      if (keyIndex >= falling.length) keyIndex = 0;
+      updateSelection();
+      rafId = requestAnimationFrame(frame);
+    }
+    spawn();
+    rafId = requestAnimationFrame(frame);
+    startTimer(parts, 20, 16, function () { return Math.min(score, 16); });
+  }
+
+  function playSanta(token, parts) {
+    var falling = [];
+    var spawned = 0;
+    var maxSpawn = 20;
+    var score = 0;
+    var keyIndex = 0;
+    parts.arena.style.cursor = 'crosshair';
+
+    function updateSelection() {
+      falling.forEach(function (item, index) {
+        item.node.classList.toggle('selected', index === keyIndex);
+      });
+    }
+
+    function grab(item) {
+      if (!alive(token) || item.dead) return;
+      item.dead = true;
+      score += 1;
+      setScore(parts, score);
+      item.node.remove();
+      if (global.TamaAudio) global.TamaAudio.play('coin');
+    }
+
+    keyHandler = function (event) {
+      if (!alive(token)) return;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        event.preventDefault();
+        if (!falling.length) return;
+        keyIndex = (keyIndex + (event.key === 'ArrowRight' ? 1 : -1) + falling.length) % falling.length;
+        updateSelection();
+      } else if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        if (falling[keyIndex]) grab(falling[keyIndex]);
+      }
+    };
+
+    function spawn() {
+      if (!alive(token) || spawned >= maxSpawn) return;
+      spawned += 1;
+      var node = el('button', 'catch-target', PRESENTS[Math.floor(Math.random() * PRESENTS.length)]);
+      node.type = 'button';
+      node.setAttribute('aria-label', 'Pegar presente');
+      var width = parts.arena.clientWidth || 320;
+      var x = Math.max(4, Math.random() * Math.max(4, width - 68));
+      var speed = 100 + Math.random() * 100 + spawned * 3;
+      node.style.left = x + 'px';
+      node.style.top = '-64px';
+      var item = { node: node, y: -64, speed: speed, dead: false };
+      node.addEventListener('click', function () { grab(item); });
+      parts.arena.appendChild(node);
+      falling.push(item);
+    }
+
+    var spawnTimer = setInterval(spawn, 700);
     addCleanup(function () { clearInterval(spawnTimer); });
 
     var lastFrame = performance.now();
@@ -620,9 +702,10 @@
       fish: ' Mouse/toque: clique nos peixes. Teclado: teclas 1 a 5.',
       quiz: ' Mouse/toque: escolha uma resposta. Teclado: teclas 1 a 3.',
       bubble: ' Mouse/toque: clique na bolha certa. Teclado: teclas 1 a 9.',
-      team: ' Mouse/toque: escolha a tarefa pedida. Teclado: teclas 1 a 3.'
+      team: ' Mouse/toque: escolha a tarefa pedida. Teclado: teclas 1 a 3.',
+      santa: ' Mouse/toque: clique nos presentes. Teclado: ← → para escolher, Enter para pegar.'
     };
-    var seconds = id === 'memory' ? 45 : id === 'quiz' ? 30 : id === 'bubble' || id === 'team' ? 30 : 20;
+    var seconds = id === 'memory' ? 45 : id === 'quiz' ? 30 : id === 'bubble' || id === 'team' || id === 'santa' ? 20 : 20;
     var parts = shell(definition.emoji + ' ' + definition.name, definition.desc + (hints[id] || ''), seconds);
     if (id === 'catch') playCatch(token, parts);
     else if (id === 'tap') playTap(token, parts);
@@ -631,6 +714,7 @@
     else if (id === 'quiz') playQuiz(token, parts);
     else if (id === 'bubble') playBubble(token, parts);
     else if (id === 'team') playTeam(token, parts, options);
+    else if (id === 'santa') playSanta(token, parts);
     else { close(); return false; }
     if (parts.arena.focus) parts.arena.focus();
     return true;

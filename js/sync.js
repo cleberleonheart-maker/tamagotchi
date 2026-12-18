@@ -123,12 +123,13 @@
       'version', 'createdAt', 'updatedAt', 'settings', 'lastExportAt', 'coins', 'inventory', 'totals',
       'achievements', 'daily', 'weekly', 'garden', 'routine', 'ranking', 'buffs', 'careCalendar', 'streak',
       'tutorial', 'stickers', 'stickerDust', 'deals', 'focus', 'focusLog', 'moments', 'companions',
-      'adventure', 'activeDecor', 'pets', 'activePetId'
+      'adventure', 'activeDecor', 'pets', 'activePetId', 'history', 'log'
     ];
     var payload = {};
     keys.forEach(function (key) {
       if (state && state[key] !== undefined) payload[key] = state[key];
     });
+    if (Array.isArray(payload.log)) payload.log = payload.log.slice(0, 80);
     return payload;
   }
 
@@ -179,7 +180,11 @@
       if (!Array.isArray(parts) || parts.length !== 2 || !Array.isArray(parts[0])) return null;
       var data = expandKeys(parts[1], parts[0]);
       var engine = global.TamaEngine;
-      return engine && engine.sanitizeSave ? engine.sanitizeSave(data) : data;
+      if (!engine) return data;
+      if (engine.migrateState) {
+        try { data = engine.migrateState(data); } catch (error) { return null; }
+      }
+      return engine.sanitizeSave ? engine.sanitizeSave(data) : data;
     } catch (error) {
       return null;
     }
