@@ -513,7 +513,7 @@
     if (injected && injected !== eventForDay) {
       return injected(d);
     }
-    if (isChristmas(d)) return NATAL_EVENT;
+    if (isChristmas(d) || isChristmasDay(d)) return NATAL_EVENT;
     if (isNewYearWeek(d)) return ANO_NOVO_EVENT;
     return EVENTS[dayIndex(d) % EVENTS.length];
   }
@@ -735,7 +735,9 @@
         'Semana do Ano Novo (26/12 a 1/1): moedas em dobro em todas as ações.',
         'Item Panetone adicionado ao catálogo e traduzido para inglês.',
         'CI com GitHub Actions: roda testes e faz deploy automático para o GitHub Pages a cada push na main.',
-        'Visita do Papai Noel no dia 25/12: ele chega ao trono deixando presentes (moedas e panetone) com animação de flocos de neve.'
+        'Visita do Papai Noel no dia 25/12: ele chega ao trono deixando presentes (moedas e panetone) com animação de flocos de neve.',
+        'Contador de visitas do Papai Noel: registre quantas vezes ele entregou presentes (estatísticas).',
+        'Neve permanente no dia de Natal (25/12): flocos caem o dia todo na tela do pet.'
       ]
     },
     {

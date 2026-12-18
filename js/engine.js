@@ -562,7 +562,7 @@
       inventory: { apple: 3, soap: 1, medicine: 3, elixir: 3 },
       totals: {
         feeds: 0, plays: 0, games: 0, baths: 0, trains: 0, crafted: 0, cooked: 0, trades: 0, fished: 0,
-        gifts: 0, focus: 0, deals: 0, moments: 0, walks: 0, battles: 0, wins: 0, bosses: 0, visits: 0, earned: 0, checkins: 0,
+        gifts: 0, focus: 0, deals: 0, moments: 0, walks: 0, battles: 0, wins: 0, bosses: 0, visits: 0, santaVisits: 0, earned: 0, checkins: 0,
         companionRequests: 0, companionStories: 0, adopted: []
       },
       achievements: {},
@@ -807,7 +807,7 @@
       if (item && quantity > 0) state.inventory[id] = quantity;
     });
     var totals = raw.totals || {};
-    ['feeds', 'plays', 'games', 'baths', 'trains', 'crafted', 'cooked', 'trades', 'fished', 'gifts', 'focus', 'deals', 'moments', 'walks', 'battles', 'wins', 'bosses', 'visits', 'earned', 'checkins', 'companionRequests', 'companionStories'].forEach(function (key) {
+    ['feeds', 'plays', 'games', 'baths', 'trains', 'crafted', 'cooked', 'trades', 'fished', 'gifts', 'focus', 'deals', 'moments', 'walks', 'battles', 'wins', 'bosses', 'visits', 'santaVisits', 'earned', 'checkins', 'companionRequests', 'companionStories'].forEach(function (key) {
       state.totals[key] = Math.floor(num(totals[key], 0, 0, 1000000000));
     });
     state.totals.adopted = (Array.isArray(totals.adopted) ? totals.adopted : []).filter(function (id) {
@@ -1510,6 +1510,7 @@
     // No dia de Natal, o Papai Noel é o visitante garantido
     if (isXmasDay) {
       var visitor = DATA.visitor('papai_noel') || pick(DATA.VISITORS);
+      if (visitor.id === 'papai_noel') state.totals.santaVisits = Math.floor(num(state.totals.santaVisits, 0, 0, 1000000) + 1);
     } else {
       var chance = typeof roll === 'number' ? roll : Math.random();
       if (chance > 0.35) return null;

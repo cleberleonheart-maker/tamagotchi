@@ -315,7 +315,9 @@ body[data-theme='day'] .room::before { background: linear-gradient(180deg, rgba(
 
 .weather-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; opacity: 0; transition: opacity .6s; overflow: hidden; }
 #screen[data-weather='chuva'] .weather-layer,
-#screen[data-weather='neve'] .weather-layer { opacity: 1; }
+#screen[data-weather='neve'] .weather-layer,
+#screen[data-event='natal'] .weather-layer,
+#screen[data-weather='natal'] .weather-layer { opacity: 1; }
 #screen[data-weather='chuva'] .sky { filter: saturate(.55) brightness(.78); }
 #screen[data-weather='chuva'] .celestial { opacity: .35; }
 #screen[data-weather='chuva'] .cloud { background: rgba(104, 118, 150, .85); }
@@ -472,6 +474,9 @@ body[data-motion='reduce'] .weather-layer b { animation: none; opacity: .25 !imp
 @keyframes santaGiftFall { to { transform: translateY(340px); } }
 @keyframes santaFly { 0% { transform: translateX(-100px) scaleX(1); } 100% { transform: translateX(110vw) scaleX(1); } }
 @keyframes santaBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+.christmas-snow { position: absolute; pointer-events: none; animation: christmasSnowFall linear infinite; z-index: 8; border-radius: 50%; background: #fff; box-shadow: 0 0 4px rgba(255,255,255,.6); }
+@keyframes christmasSnowFall { to { transform: translateY(360px); } }
 
 .sprite[data-species='mimi'] .ear { height: 42px; }
 .sprite[data-species='robo'] .body { border-radius: 24px 24px 20px 20px; box-shadow: inset -8px -10px 0 rgba(0, 0, 0, .14), inset 7px 7px 0 rgba(255, 255, 255, .25), 0 6px 12px rgba(0, 0, 0, .25); }

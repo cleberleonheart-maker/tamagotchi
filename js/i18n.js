@@ -925,7 +925,9 @@
     'Semana do Ano Novo (26/12 a 1/1): moedas em dobro em todas as ações.': "New Year's week (Dec 26 - Jan 1): double coins on all actions.",
     'Item Panetone adicionado ao catálogo e traduzido para inglês.': 'Panettone item added to the catalog and translated to English.',
     'CI com GitHub Actions: roda testes e faz deploy automático para o GitHub Pages a cada push na main.': 'CI with GitHub Actions: runs tests and automatically deploys to GitHub Pages on every push to main.',
-    'Visita do Papai Noel no dia 25/12: ele chega ao trono deixando presentes (moedas e panetone) com animação de flocos de neve.': "Santa Claus visit on Dec 25: he arrives at the throne leaving presents (coins and panettone) with snowflake animation."
+    'Visita do Papai Noel no dia 25/12: ele chega ao trono deixando presentes (moedas e panetone) com animação de flocos de neve.': "Santa Claus visit on Dec 25: he arrives at the throne leaving presents (coins and panettone) with snowflake animation.",
+    'Contador de visitas do Papai Noel: registre quantas vezes ele entregou presentes (estatísticas).': "Santa Claus visit counter: track how many times he delivered presents (statistics).",
+    'Neve permanente no dia de Natal (25/12): flocos caem o dia todo na tela do pet.': "Permanent snow on Christmas Day (Dec 25): snowflakes fall all day on the pet screen."
   });
 
   var STATIC_EN = {

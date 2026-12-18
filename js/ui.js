@@ -129,6 +129,25 @@
     layer.innerHTML = html;
   }
 
+  function renderChristmasSnow() {
+    var layer = document.getElementById('weatherLayer');
+    if (!layer || layer.dataset.christmasSnow) return;
+    layer.dataset.christmasSnow = '1';
+    var html = '';
+    for (var i = 0; i < 40; i += 1) {
+      var snowTop = Math.round(-30 + Math.random() * 330);
+      var snowLeft = Math.round(Math.random() * 100);
+      var snowSize = (2 + Math.random() * 3).toFixed(1);
+      var snowOpacity = (0.6 + Math.random() * 0.4).toFixed(2);
+      var snowDuration = (3 + Math.random() * 3).toFixed(2);
+      var snowDelay = (Math.random() * 5).toFixed(2);
+      html += '<b class="christmas-snow" style="top:' + snowTop + 'px;left:' + snowLeft + '%;width:' + snowSize +
+        'px;height:' + snowSize + 'px;opacity:' + snowOpacity +
+        ';animation-duration:' + snowDuration + 's;animation-delay:-' + snowDelay + 's"></b>';
+    }
+    layer.innerHTML = html;
+  }
+
   function init() {
     modalRoot = document.getElementById('modalRoot');
     toastRoot = document.getElementById('toastRoot');
@@ -170,6 +189,10 @@
       var eventId = DATA.eventForDay(new Date()).id;
       screen.dataset.weather = eventId;
       screen.dataset.event = eventId;
+    }
+    // Neve permanente no dia de Natal (25/12)
+    if (DATA.isChristmasDay && DATA.isChristmasDay(new Date())) {
+      renderChristmasSnow();
     }
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', settings.contrast === 'max' ? '#000000' : night ? '#120d1f' : '#7c5cff');
@@ -545,6 +568,7 @@
       '<div class="record-card"><span>🔥 Melhor sequência</span><b>' + summary.bestStreak + ' dia(s)</b><small>recorde</small></div>' +
       '<div class="record-card"><span>🎮 Records</span><b>' + summary.totals.games + ' jogos</b><small>' + summary.totals.feeds + ' refeições</small></div>' +
       '<div class="record-card"><span>🧭 Aventuras</span><b>' + summary.totals.walks + ' passeios</b><small>' + summary.totals.wins + '/' + summary.totals.battles + ' vitórias</small></div>' +
+      '<div class="record-card"><span>🎅 Visitas do Papai Noel</span><b>' + (state.totals.santaVisits || 0) + ' vez(es)</b><small>presentes entregues</small></div>' +
       '</div>' +
       '<div class="data-actions"><button class="ghost-btn" type="button" data-action="export-csv">📊 Exportar CSV</button></div>' +
       '<div class="chart-wrap"><canvas id="historyChart"></canvas></div>' +
