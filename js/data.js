@@ -449,7 +449,7 @@
 
   function questsForDay(date) {
     var index = dayIndex(date);
-    var event = global.TamaData.eventForDay(date);
+    var event = eventForDay(date);
     var weather = WEATHER_QUESTS[event.id];
     var pool;
     var templates;
@@ -502,6 +502,11 @@
 
   function eventForDay(date) {
     var d = date || new Date();
+    // Respeita mock injetado via TamaData.eventForDay (útil em testes)
+    var injected = global.TamaData && global.TamaData.eventForDay;
+    if (injected && injected !== eventForDay) {
+      return injected(d);
+    }
     if (isChristmas(d)) return NATAL_EVENT;
     if (isNewYearWeek(d)) return ANO_NOVO_EVENT;
     return EVENTS[dayIndex(d) % EVENTS.length];
