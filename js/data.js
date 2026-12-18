@@ -352,7 +352,8 @@
     { id: 'vovo', name: 'Vovó Biju', emoji: '👵', msg: 'trouxe biscoitos e moedas', gift: { coins: 35, item: 'cookie', qty: 2 } },
     { id: 'fada', name: 'Fada madrinha', emoji: '✨', msg: 'deixou pó de figurinha', gift: { dust: 3 } },
     { id: 'amigo', name: 'Amigo da escola', emoji: '🧑‍🤝‍🧑', msg: 'veio brincar e trouxe uma figurinha', gift: { coins: 10, sticker: true } },
-    { id: 'capitao', name: 'Capitão Bússola', emoji: '🧭', msg: 'contou histórias de viagem e trouxe um cartão', gift: { coins: 20, item: 'postcard', qty: 1 } }
+    { id: 'capitao', name: 'Capitão Bússola', emoji: '🧭', msg: 'contou histórias de viagem e trouxe um cartão', gift: { coins: 20, item: 'postcard', qty: 1 } },
+    { id: 'papai_noel', name: 'Papai Noel', emoji: '🎅', msg: 'deixou presentes sob o trono!', gift: { coins: 80, item: 'panettone', qty: 1 }, onlyChristmasDay: true }
   ];
 
   var COMPANIONS = [
@@ -428,6 +429,11 @@
   function isChristmas(date) {
     var d = date || new Date();
     return d.getMonth() === 11 && d.getDate() >= 1 && d.getDate() < 25;
+  }
+
+  function isChristmasDay(date) {
+    var d = date || new Date();
+    return d.getMonth() === 11 && d.getDate() === 25;
   }
 
   function isNewYearWeek(date) {
@@ -728,7 +734,8 @@
         'Novo minigame de Natal: Pegue o presente, pegue os presentes que caem do céu antes que o tempo acabe.',
         'Semana do Ano Novo (26/12 a 1/1): moedas em dobro em todas as ações.',
         'Item Panetone adicionado ao catálogo e traduzido para inglês.',
-        'CI com GitHub Actions: roda testes e faz deploy automático para o GitHub Pages a cada push na main.'
+        'CI com GitHub Actions: roda testes e faz deploy automático para o GitHub Pages a cada push na main.',
+        'Visita do Papai Noel no dia 25/12: ele chega ao trono deixando presentes (moedas e panetone) com animação de flocos de neve.'
       ]
     },
     {
@@ -884,6 +891,7 @@
     questsForWeek: questsForWeek,
     eventForDay: eventForDay,
     isChristmas: isChristmas,
+    isChristmasDay: isChristmasDay,
     isNewYearWeek: isNewYearWeek,
     fishForDay: fishForDay,
     gameForDay: gameForDay,

@@ -1274,6 +1274,48 @@
     }
   }
 
+  function playSantaVisitAnimation() {
+    var layer = document.getElementById('fxLayer');
+    if (!layer) return;
+    // Flocos de neve ao redor
+    for (var i = 0; i < 12; i += 1) {
+      var flake = document.createElement('span');
+      flake.className = 'santa-flake';
+      flake.textContent = '❄️';
+      flake.style.left = Math.random() * 100 + '%';
+      flake.style.top = '-10px';
+      flake.style.fontSize = (10 + Math.random() * 15) + 'px';
+      flake.style.animationDuration = (1.5 + Math.random() * 1.5) + 's';
+      flake.style.animationDelay = (i * 100) + 'ms';
+      layer.appendChild(flake);
+      (function (element) { setTimeout(function () { element.remove(); }, 2000 + i * 100); })(flake);
+    }
+    // Presentes caindo no trono
+    for (var j = 0; j < 5; j += 1) {
+      var gift = document.createElement('span');
+      gift.className = 'santa-gift';
+      gift.textContent = '🎁';
+      gift.style.left = (30 + Math.random() * 40) + '%';
+      gift.style.top = '-20px';
+      gift.style.fontSize = '24px';
+      gift.style.animationDuration = (1.2 + Math.random() * 0.8) + 's';
+      gift.style.animationDelay = (j * 150) + 'ms';
+      layer.appendChild(gift);
+      (function (element) { setTimeout(function () { element.remove(); }, 1500 + j * 150); })(gift);
+    }
+    // Papai Noel aparece no trono
+    var santa = document.createElement('span');
+    santa.className = 'santa-visit';
+    santa.textContent = '🎅';
+    santa.style.left = '45%';
+    santa.style.top = '30%';
+    santa.style.fontSize = '48px';
+    santa.style.zIndex = 10;
+    santa.style.animation = 'santaBounce 2s ease-in-out infinite';
+    layer.appendChild(santa);
+    setTimeout(function () { santa.remove(); }, 2000);
+  }
+
   function setActionFx(kind) {
     var sprite = document.getElementById('petSprite');
     if (!sprite) return;
@@ -2085,6 +2127,7 @@
     showStory: showStory,
     showReset: showReset,
     playFx: playFx,
+    playSantaVisitAnimation: playSantaVisitAnimation,
     setActionFx: setActionFx,
     drawChart: drawChart,
     fmtAge: fmtAge

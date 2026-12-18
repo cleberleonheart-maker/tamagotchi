@@ -452,6 +452,9 @@
         UI.playFx(events.visitor.visitor.emoji, 5);
         UI.toast(events.visitor.visitor.emoji + ' ' + events.visitor.visitor.name + ' ' + events.visitor.visitor.msg + '! ' + events.visitor.notes.join(' • '), 'good');
         A.play('happy');
+        if (events.visitor.visitor.id === 'papai_noel') {
+          UI.playSantaVisitAnimation();
+        }
       }, 1000);
       refresh();
     }

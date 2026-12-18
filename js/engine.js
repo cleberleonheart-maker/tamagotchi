@@ -1503,9 +1503,21 @@
     if (!state || !activePet(state)) return null;
     if (time - (state.createdAt || time) < 30 * 60 * 1000) return null;
     if (time - (state.lastVisitAt || 0) < 6 * 60 * 60 * 1000) return null;
-    var chance = typeof roll === 'number' ? roll : Math.random();
-    if (chance > 0.35) return null;
-    var visitor = pick(DATA.VISITORS);
+
+    var date = new Date(time);
+    var isXmasDay = DATA.isChristmasDay && DATA.isChristmasDay(date);
+
+    // No dia de Natal, o Papai Noel é o visitante garantido
+    if (isXmasDay) {
+      var visitor = DATA.visitor('papai_noel') || pick(DATA.VISITORS);
+    } else {
+      var chance = typeof roll === 'number' ? roll : Math.random();
+      if (chance > 0.35) return null;
+      // Nunca escolhe o Papai Noel fora do dia 25/12
+      var pool = DATA.VISITORS.filter(function (v) { return !v.onlyChristmasDay; });
+      var visitor = pick(pool);
+    }
+
     var companion = DATA.companion(visitor.id);
     var gift = visitor.gift || {};
     var notes = [];

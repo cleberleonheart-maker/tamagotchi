@@ -464,6 +464,13 @@ body[data-motion='reduce'] .weather-layer b { animation: none; opacity: .25 !imp
 .companion-hat { margin-left: 4px; font-size: 1.2rem; opacity: .9; }
 @keyframes hatBounce { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-6px); } }
 
+.santa-flake { position: absolute; pointer-events: none; animation: santaFall linear infinite; z-index: 8; }
+.santa-gift { position: absolute; pointer-events: none; animation: santaGiftFall linear infinite; z-index: 9; }
+.santa-visit { position: absolute; pointer-events: none; z-index: 10; filter: drop-shadow(0 4px 4px rgba(0,0,0,.3)); }
+@keyframes santaFall { to { transform: translateY(340px); } }
+@keyframes santaGiftFall { to { transform: translateY(340px); } }
+@keyframes santaBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
 .sprite[data-species='mimi'] .ear { height: 42px; }
 .sprite[data-species='robo'] .body { border-radius: 24px 24px 20px 20px; box-shadow: inset -8px -10px 0 rgba(0, 0, 0, .14), inset 7px 7px 0 rgba(255, 255, 255, .25), 0 6px 12px rgba(0, 0, 0, .25); }
 .sprite[data-species='robo'] .ear { top: -20px; width: 6px; height: 22px; clip-path: none; border-radius: 4px; left: 50%; right: auto; transform: translateX(-50%); background: #d8e5ff; z-index: 0; }
