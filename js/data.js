@@ -449,7 +449,7 @@
 
   function questsForDay(date) {
     var index = dayIndex(date);
-    var event = eventForDay(date);
+    var event = global.TamaData.eventForDay(date);
     var weather = WEATHER_QUESTS[event.id];
     var pool;
     var templates;
