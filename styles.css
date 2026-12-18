@@ -467,8 +467,10 @@ body[data-motion='reduce'] .weather-layer b { animation: none; opacity: .25 !imp
 .santa-flake { position: absolute; pointer-events: none; animation: santaFall linear infinite; z-index: 8; }
 .santa-gift { position: absolute; pointer-events: none; animation: santaGiftFall linear infinite; z-index: 9; }
 .santa-visit { position: absolute; pointer-events: none; z-index: 10; filter: drop-shadow(0 4px 4px rgba(0,0,0,.3)); }
+.santa-sleigh { position: absolute; pointer-events: none; z-index: 12; filter: drop-shadow(0 4px 4px rgba(0,0,0,.3)); }
 @keyframes santaFall { to { transform: translateY(340px); } }
 @keyframes santaGiftFall { to { transform: translateY(340px); } }
+@keyframes santaFly { 0% { transform: translateX(-100px) scaleX(1); } 100% { transform: translateX(110vw) scaleX(1); } }
 @keyframes santaBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
 
 .sprite[data-species='mimi'] .ear { height: 42px; }

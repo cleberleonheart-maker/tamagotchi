@@ -1277,8 +1277,9 @@
   function playSantaVisitAnimation() {
     var layer = document.getElementById('fxLayer');
     if (!layer) return;
+
     // Flocos de neve ao redor
-    for (var i = 0; i < 12; i += 1) {
+    for (var i = 0; i < 16; i += 1) {
       var flake = document.createElement('span');
       flake.className = 'santa-flake';
       flake.textContent = '❄️';
@@ -1286,34 +1287,50 @@
       flake.style.top = '-10px';
       flake.style.fontSize = (10 + Math.random() * 15) + 'px';
       flake.style.animationDuration = (1.5 + Math.random() * 1.5) + 's';
-      flake.style.animationDelay = (i * 100) + 'ms';
+      flake.style.animationDelay = (i * 80) + 'ms';
       layer.appendChild(flake);
-      (function (element) { setTimeout(function () { element.remove(); }, 2000 + i * 100); })(flake);
+      (function (element) { setTimeout(function () { element.remove(); }, 2200 + i * 80); })(flake);
     }
-    // Presentes caindo no trono
-    for (var j = 0; j < 5; j += 1) {
+
+    // Papai Noel chega em um trenó voando da esquerda para a direita
+    var sleigh = document.createElement('span');
+    sleigh.className = 'santa-sleigh';
+    sleigh.textContent = '🛷🎅';
+    sleigh.style.left = '-80px';
+    sleigh.style.top = '14%';
+    sleigh.style.fontSize = '40px';
+    sleigh.style.zIndex = 12;
+    sleigh.style.animation = 'santaFly 3.5s cubic-bezier(.4, 0, .2, 1) forwards';
+    layer.appendChild(sleigh);
+
+    // Papai Noel pousa no trono
+    setTimeout(function () {
+      sleigh.remove();
+      var santa = document.createElement('span');
+      santa.className = 'santa-visit';
+      santa.textContent = '🎅';
+      santa.style.left = '45%';
+      santa.style.top = '30%';
+      santa.style.fontSize = '56px';
+      santa.style.zIndex = 12;
+      santa.style.animation = 'santaBounce 2s ease-in-out infinite';
+      layer.appendChild(santa);
+      setTimeout(function () { santa.remove(); }, 2000);
+    }, 3500);
+
+    // Presentes caindo do trenó e do trono
+    for (var j = 0; j < 6; j += 1) {
       var gift = document.createElement('span');
       gift.className = 'santa-gift';
       gift.textContent = '🎁';
-      gift.style.left = (30 + Math.random() * 40) + '%';
+      gift.style.left = (25 + Math.random() * 50) + '%';
       gift.style.top = '-20px';
-      gift.style.fontSize = '24px';
-      gift.style.animationDuration = (1.2 + Math.random() * 0.8) + 's';
-      gift.style.animationDelay = (j * 150) + 'ms';
+      gift.style.fontSize = '26px';
+      gift.style.animationDuration = (1.4 + Math.random() * 0.8) + 's';
+      gift.style.animationDelay = (j * 120) + 'ms';
       layer.appendChild(gift);
-      (function (element) { setTimeout(function () { element.remove(); }, 1500 + j * 150); })(gift);
+      (function (element) { setTimeout(function () { element.remove(); }, 1800 + j * 120); })(gift);
     }
-    // Papai Noel aparece no trono
-    var santa = document.createElement('span');
-    santa.className = 'santa-visit';
-    santa.textContent = '🎅';
-    santa.style.left = '45%';
-    santa.style.top = '30%';
-    santa.style.fontSize = '48px';
-    santa.style.zIndex = 10;
-    santa.style.animation = 'santaBounce 2s ease-in-out infinite';
-    layer.appendChild(santa);
-    setTimeout(function () { santa.remove(); }, 2000);
   }
 
   function setActionFx(kind) {
