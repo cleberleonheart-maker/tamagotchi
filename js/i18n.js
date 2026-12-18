@@ -909,7 +909,14 @@
     'Todo o catálogo do jogo tem tradução para inglês, com teste de CI que falha se alguma string nova ficar sem tradução.': 'The whole game catalog is translated to English, with a CI test that fails if any new string is left untranslated.',
     'Saves carregam schemaVersion e migram automaticamente do formato antigo; saves de versões futuras são preservados em vez de sobrescritos.': 'Saves carry schemaVersion and migrate automatically from the old format; saves from future versions are preserved instead of overwritten.',
     'Árvore de habilidades por espécie: três níveis desbloqueados conforme o bichinho evolui, com bônus de fome, higiene, humor, disciplina, energia, XP, moedas e desaceleramento de decaimento.': 'Skill tree per species: three tiers unlock as the pet grows, with bonuses for hunger, hygiene, mood, discipline, energy, XP, coins and slower decay.',
-    'Nova aba Habilidades com aviso no painel quando há uma escolha disponível.': 'New Skills tab with a panel alert when a choice is available.'
+    'Nova aba Habilidades com aviso no painel quando há uma escolha disponível.': 'New Skills tab with a panel alert when a choice is available.',
+    'Natal, Ano Novo e CI com deploy no GitHub Pages': "Christmas, New Year and CI with deploy to GitHub Pages",
+    'Evento de Natal de 1 a 24 de dezembro: chapéu de natal automático nos bichinhos e companheiros, com animação de balanço.': "Christmas event from December 1-24: automatic Santa hat on pets and companions, with bounce animation.",
+    'Ofertas especiais de Natal na loja: Panetone -50%, Bolo -40% e Leite -30%.': "Special Christmas offers in the shop: Panettone -50%, Cake -40% and Milk -30%.",
+    'Novo minigame de Natal: Pegue o presente, pegue os presentes que caem do céu antes que o tempo acabe.': "New Christmas minigame: Catch the gift, catch the presents falling from the sky before time runs out.",
+    'Semana do Ano Novo (26/12 a 1/1): moedas em dobro em todas as ações.': "New Year's week (Dec 26 - Jan 1): double coins on all actions.",
+    'Item Panetone adicionado ao catálogo e traduzido para inglês.': 'Panettone item added to the catalog and translated to English.',
+    'CI com GitHub Actions: roda testes e faz deploy automático para o GitHub Pages a cada push na main.': 'CI with GitHub Actions: runs tests and automatically deploys to GitHub Pages on every push to main.'
   });
 
   var STATIC_EN = {

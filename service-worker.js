@@ -1,19 +1,19 @@
-const CACHE_NAME = 'tamavida-v47';
+const CACHE_NAME = 'tamavida-v48';
 const CACHE_PREFIX = 'tamavida-';
 const CACHE_VERSION = CACHE_NAME.slice(CACHE_PREFIX.length).replace('v', '');
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=47',
-  './js/data.js?v=47',
-  './js/audio.js?v=47',
-  './js/engine.js?v=47',
-  './js/i18n.js?v=47',
-  './js/sync.js?v=47',
-  './js/games.js?v=47',
-  './js/ui.js?v=47',
-  './js/app.js?v=47',
-  './manifest.json?v=47',
+  './styles.css?v=48',
+  './js/data.js?v=48',
+  './js/audio.js?v=48',
+  './js/engine.js?v=48',
+  './js/i18n.js?v=48',
+  './js/sync.js?v=48',
+  './js/games.js?v=48',
+  './js/ui.js?v=48',
+  './js/app.js?v=48',
+  './manifest.json?v=48',
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
