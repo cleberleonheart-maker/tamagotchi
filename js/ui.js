@@ -52,6 +52,12 @@
   function normalizeText(value) {
     return String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   }
+  function t(value) {
+    var i18n = global.TamaI18n;
+    var text = String(value === undefined || value === null ? '' : value);
+    if (i18n && i18n.t) return i18n.t(text);
+    return text;
+  }
   function applyShopFilter(panel, term) {
     var needle = normalizeText(term).trim();
     $$('.item-card', panel).forEach(function (card) {
@@ -283,7 +289,7 @@
     if (!pet) return;
     $('#statsName').textContent = pet.name;
     var personality = DATA.personality(pet.personalityId);
-    $('#moodLine').textContent = 'Humor: ' + E.moodOf(pet).label + ' • ' + E.displayName(pet) + ' • ' + personality.emoji + ' ' + personality.name + buffText(state);
+    $('#moodLine').textContent = t('Humor: ') + E.moodOf(pet).label + ' • ' + E.displayName(pet) + ' • ' + personality.emoji + ' ' + personality.name + buffText(state);
     $('#levelBadge').textContent = 'Nv. ' + pet.level;
     $('#statsGrid').innerHTML = statMarkup(pet);
     $('#ageValue').textContent = fmtAge(pet.age);
@@ -385,7 +391,7 @@
     }
     if (!alerts.length) {
       var next = pet.stageIndex < DATA.STAGES.length - 1 ? DATA.stage(pet.stageIndex + 1) : null;
-      alerts = [{ text: next ? 'Tudo em dia! Faltam ' + Math.max(0, next.care - pet.care) + ' cuidados e ' + Math.max(0, Math.ceil(next.min - pet.age)) + ' min para evoluir.' : 'Tudo em dia! Seu bichinho chegou à última fase.', action: '', label: '' }];
+      alerts = [{ text: next ? t('Tudo em dia! Faltam ') + Math.max(0, next.care - pet.care) + ' ' + t('cuidados e ') + Math.max(0, Math.ceil(next.min - pet.age)) + ' ' + t('min para evoluir.') : t('Tudo em dia! Seu bichinho chegou à última fase.'), action: '', label: '' }];
     }
     var next = E.nextRoutine(state);
     var quick = null;
@@ -406,7 +412,7 @@
         '<button class="alert-action" type="button" data-action="' + quick.action + '"' +
         (quick.filter ? ' data-filter="' + quick.filter + '"' : '') +
         (quick.kind ? ' data-kind="' + quick.kind + '"' : '') + '>' + esc(quick.label) + '</button></div>' : '') +
-      (next ? '<div class="alert-row routine">🗓️ <span>Próxima rotina: ' + next.emoji + ' ' + next.label + ' às ' + next.time + '</span></div>' : '');
+      (next ? '<div class="alert-row routine">🗓️ <span>' + t('Próxima rotina: ') + next.emoji + ' ' + next.label + ' ' + t('às ') + next.time + '</span></div>' : '');
   }
 
   function itemCard(item, state, pet, mode, prefix) {
@@ -1074,7 +1080,7 @@
     var checkin = checkinItem
       ? '<div class="checkin-done"><span>🎁 Check-in de hoje</span><b>' + checkinItem.emoji + ' ' + esc(checkinItem.name) + '</b><small>Voltou amanhã para outro item.</small></div>'
       : '<button class="checkin-btn" type="button" data-action="daily-checkin"><span>🎁 Check-in diário</span><small>Ganhe 1 item surpresa</small></button>';
-    mount.innerHTML = '<div class="card-header"><div><h2>📅 Desafios de hoje</h2><p class="muted">' + done + '/' + quests.length + ' concluídos • 🔥 ' + streak + ' dia(s) seguido(s)</p></div><span class="streak-badge" title="Sequência de dias">🔥 ' + streak + '</span></div>' +
+    mount.innerHTML = '<div class="card-header"><div><h2>📅 Desafios de hoje</h2><p class="muted">' + done + '/' + quests.length + ' ' + t('concluídos • 🔥 ') + streak + ' ' + t('dia(s) seguido(s)') + '</p></div><span class="streak-badge" title="' + t('Sequência de dias') + '">🔥 ' + streak + '</span></div>' +
       checkin +
       '<div class="daily-event"><span>' + event.emoji + '</span><div><b>' + esc(event.name) + '</b><small>' + esc(event.desc) + '</small></div></div>' +
       '<div class="forecast"><span class="forecast-title">🔭 Próximos dias</span><div class="forecast-days">' + forecast + '</div></div>' +
@@ -1217,7 +1223,7 @@
     });
     var mood = E.moodOf(pet);
     var personality = DATA.personality(pet.personalityId);
-    $('#moodLine').textContent = 'Humor: ' + mood.label + ' • ' + E.displayName(pet) + ' • ' + personality.emoji + ' ' + personality.name + buffText(state);
+    $('#moodLine').textContent = t('Humor: ') + mood.label + ' • ' + E.displayName(pet) + ' • ' + personality.emoji + ' ' + personality.name + buffText(state);
     $('#levelBadge').textContent = 'Nv. ' + pet.level;
     $('#ageValue').textContent = fmtAge(pet.age);
     $('#weightValue').textContent = Math.round(pet.weight) + ' g';
