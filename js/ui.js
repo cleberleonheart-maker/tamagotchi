@@ -289,7 +289,7 @@
     if (!pet) return;
     $('#statsName').textContent = pet.name;
     var personality = DATA.personality(pet.personalityId);
-    $('#moodLine').textContent = t('Humor: ') + t(E.moodOf(pet).label) + ' • ' + E.displayName(pet) + ' • ' + personality.emoji + ' ' + personality.name + buffText(state);
+    $('#moodLine').textContent = t('Humor: ') + t(E.moodOf(pet).label) + ' • ' + E.displayName(pet) + ' • ' + personality.emoji + ' ' + t(personality.name) + buffText(state);
     $('#levelBadge').textContent = 'Nv. ' + pet.level;
     $('#statsGrid').innerHTML = statMarkup(pet);
     $('#ageValue').textContent = fmtAge(pet.age);
