@@ -431,7 +431,9 @@
     'Amigo da escola': 'School friend',
     'veio brincar e trouxe uma figurinha': 'came to play and brought a sticker',
     'Capitão Bússola': 'Captain Compass',
-    'contou histórias de viagem e trouxe um cartão': 'shared travel stories and brought a postcard'
+    'contou histórias de viagem e trouxe um cartão': 'shared travel stories and brought a postcard',
+    'Papai Noel': 'Santa Claus',
+    'deixou presentes sob o trono!': 'left presents under the throne!'
   });
 
   extend(EN, {
