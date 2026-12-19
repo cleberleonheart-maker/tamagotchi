@@ -193,6 +193,7 @@
     { id: 'bell', name: 'Sininho', emoji: '🔔', type: 'accessory', price: 180, bonus: { happiness: 0.1, energy: 0.06 }, desc: 'Um som alegre que anima e cansa menos.' },
     { id: 'santahat', name: 'Chapéu de Natal', emoji: '🎅', type: 'accessory', price: 0, bonus: { happiness: 0.1 }, desc: 'Chapéu de papai noel. Aparece automaticamente no Natal.' },
     { id: 'shell', name: 'Concha brilhante', emoji: '🐚', type: 'decor', decor: 'seashell', price: 210, xp: 12, desc: 'Um brilho do mar para enfeitar o quarto.' },
+    { id: 'beach_dec', name: 'Quarto da praia', emoji: '🏖️', type: 'decor', decor: 'beach', price: 240, xp: 14, desc: 'Areia, sol e maresia no seu quarto.' },
     { id: 'berry', name: 'Fruta do bosque', emoji: '🫐', type: 'food', price: 38, hunger: 20, happiness: 8, weight: 1, xp: 8, desc: 'Pequena, doce e cheia de energia.' },
     { id: 'postcard', name: 'Cartão postal', emoji: '💌', type: 'toy', price: 68, happiness: 24, discipline: 6, xp: 10, desc: 'Uma lembrança dos passeios e dos amigos.' },
     { id: 'panettone', name: 'Panetone', emoji: '🎂', type: 'food', price: 90, hunger: 40, happiness: 18, weight: 4, xp: 14, desc: 'Doce natalino que alegra e alimenta.' },
@@ -221,7 +222,13 @@
     chuva: { id: 'q-chuva', key: 'bath', target: 2, reward: 80, emoji: '🛁', name: 'Banhos na chuva' },
     festival: { id: 'q-festival', key: 'game', target: 2, reward: 90, emoji: '🎮', name: 'Diversão do festival' },
     lua: { id: 'q-lua', key: 'sleep', target: 1, reward: 85, emoji: '🌕', name: 'Sonho sob a lua' },
-    neve: { id: 'q-neve', key: 'walk', target: 1, reward: 95, emoji: '🥾', name: 'Passeio na neve' }
+    neve: { id: 'q-neve', key: 'walk', target: 1, reward: 95, emoji: '🥾', name: 'Passeio na neve' },
+    ensolarado: { id: 'q-ensolarado', key: 'game', target: 2, reward: 85, emoji: '☀️', name: 'Brincar no sol' },
+    ventoso: { id: 'q-ventoso', key: 'walk', target: 1, reward: 80, emoji: '💨', name: 'Passeio ventoso' },
+    nevoa: { id: 'q-nevoa', key: 'sleep', target: 1, reward: 85, emoji: '🌫️', name: 'Sono na nevoa' },
+    tempestade: { id: 'q-tempestade', key: 'bath', target: 1, reward: 90, emoji: '⛈️', name: 'Banho na tempestade' },
+    nublado: { id: 'q-nublado', key: 'sleep', target: 1, reward: 75, emoji: '☁️', name: 'Soneca nublada' },
+    arcoiris: { id: 'q-arcoiris', key: 'game', target: 3, reward: 100, emoji: '🌈', name: 'Brincar no arco-íris' }
   };
 
   var CROPS = [
@@ -421,11 +428,17 @@
   ];
 
   var EVENTS = [
-    { id: 'feira', name: 'Feira de comidas', emoji: '🍎', desc: 'Comidas recuperam +25% de fome.', effect: { food: 1.25 } },
-    { id: 'chuva', name: 'Dia chuvoso', emoji: '🌧️', desc: 'A higiene cai 30% mais rápido e batalhas causam 15% menos dano.', effect: { hygiene: 1.3, battle: 0.85 } },
-    { id: 'festival', name: 'Festival de jogos', emoji: '🎪', desc: 'Minigames pagam +25% de moedas.', effect: { coins: 1.25 } },
-    { id: 'lua', name: 'Lua cheia', emoji: '🌕', desc: 'Dormir recupera 30% mais energia.', effect: { sleep: 1.3 } },
-    { id: 'neve', name: 'Dia nevado', emoji: '❄️', desc: 'A energia cai 30% mais rápido e passeios rendem 25% menos.', effect: { energy: 1.3, walk: 0.75 } }
+    { id: 'feira', name: 'Feira de comidas', emoji: '🍎', desc: 'Comidas recuperam +25% de fome.', effect: { food: 1.25 }, weight: 10 },
+    { id: 'chuva', name: 'Dia chuvoso', emoji: '🌧️', desc: 'A higiene cai 30% mais rápido e batalhas causam 15% menos dano.', effect: { hygiene: 1.3, battle: 0.85 }, weight: 15 },
+    { id: 'festival', name: 'Festival de jogos', emoji: '🎪', desc: 'Minigames pagam +25% de moedas.', effect: { coins: 1.25 }, weight: 10 },
+    { id: 'lua', name: 'Lua cheia', emoji: '🌕', desc: 'Dormir recupera 30% mais energia.', effect: { sleep: 1.3 }, weight: 10 },
+    { id: 'neve', name: 'Dia nevado', emoji: '❄️', desc: 'A energia cai 30% mais rápido e passeios rendem 25% menos.', effect: { energy: 1.3, walk: 0.75 }, weight: 10 },
+    { id: 'ensolarado', name: 'Dia ensolarado', emoji: '☀️', desc: 'Felicidade e energia duram mais.', effect: { happiness: 0.92, energy: 0.92 }, weight: 15 },
+    { id: 'ventoso', name: 'Dia ventoso', emoji: '💨', desc: 'Higiene cai mais devagar e minigames pagam +10%.', effect: { hygiene: 0.85, coins: 1.1 }, weight: 10 },
+    { id: 'nevoa', name: 'Dia de nevoa', emoji: '🌫️', desc: 'Passeios rendem 25% menos e batalhas são mais difíceis.', effect: { walk: 0.75, battle: 1.2 }, weight: 5 },
+    { id: 'tempestade', name: 'Tempestade', emoji: '⛈️', desc: 'Energia cai mais rápido e batalhas causam +25% mais dano.', effect: { energy: 1.3, battle: 0.85 }, weight: 5 },
+    { id: 'nublado', name: 'Dia nublado', emoji: '☁️', desc: 'Sono mais tranquilo e fome cai mais devagar.', effect: { sleep: 1.2, hunger: 0.9 }, weight: 5 },
+    { id: 'arcoiris', name: 'Arco-íris', emoji: '🌈', desc: 'Sorte dupla: moedas +20% e felicidade +20%.', effect: { coins: 1.2, happiness: 1.2 }, weight: 5 }
   ];
 
   var NATAL_EVENT = { id: 'natal', name: 'Natal', emoji: '🎄', desc: 'Chapéu de natal nos bichinhos e companheiros. Dura até 25/12.', effect: {} };
@@ -485,6 +498,25 @@
   function isHalloween(date) {
     var d = date || new Date();
     return d.getMonth() === 9 && d.getDate() === 31; // outubro
+  }
+
+  // Gerador de número aleatório determinístico por seed (mantém o mesmo clima no mesmo dia)
+  function seededRandom(seed) {
+    var x = Math.sin(seed) * 10000;
+    return x - Math.floor(x);
+  }
+
+  // Seleciona um evento baseado em pesos, usando o dia como seed para ser consistente
+  function weightedRandomEvent(items, seed) {
+    var totalWeight = 0;
+    items.forEach(function (item) { totalWeight += item.weight || 1; });
+    var random = seededRandom(seed) * totalWeight;
+    var current = 0;
+    for (var i = 0; i < items.length; i++) {
+      current += items[i].weight || 1;
+      if (random < current) return items[i];
+    }
+    return items[items.length - 1];
   }
 
   function dayIndex(date) {
@@ -563,7 +595,8 @@
     if (isCarnival(d)) return CARNAVAL_EVENT;
     if (isEaster(d)) return PASCOA_EVENT;
     if (isHalloween(d)) return HALLOWEEN_EVENT;
-    return EVENTS[dayIndex(d) % EVENTS.length];
+    // Seleção aleatória ponderada, consistente por dia
+    return weightedRandomEvent(EVENTS, dayIndex(d));
   }
 
   function fishForDay(date) {
@@ -821,7 +854,11 @@
         'Conquista Brinde de Ano Novo: desbloqueie bebendo Espumante na semana do Ano Novo.',
         'Contador de presentes recebidos: veja quantos itens você ganhou de visitantes nas estatísticas.',
         'Música de natal automática: toca "Jingle Bells" durante dezembro (pode ser desligada em Configurações).',
-        'Opção de Música de Natal em Configurações → Sons, com ativação/desativação independente.'
+        'Opção de Música de Natal em Configurações → Sons, com ativação/desativação independente.',
+        'Climas aleatórios com pesos: Dia ensolarado, Dia ventoso, Dia de nevoa, Tempestade, Dia nublado e Arco-íris.',
+        'Novos cenários de quarto: Quarto da praia (decoração com areia, sol e maresia).',
+        'Efeitos visuais animados para cada clima: raios de sol, folhas voando, neblina, relâmpagos, nuvens e arco-íris.',
+        'Missões diárias específicas para cada clima.'
       ]
     },
     {
@@ -982,6 +1019,8 @@
     isCarnival: isCarnival,
     isEaster: isEaster,
     isHalloween: isHalloween,
+    seededRandom: seededRandom,
+    weightedRandomEvent: weightedRandomEvent,
     fishForDay: fishForDay,
     gameForDay: gameForDay,
     item: function (id) {

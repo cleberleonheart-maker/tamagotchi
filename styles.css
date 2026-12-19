@@ -490,6 +490,24 @@ body[data-motion='reduce'] .weather-layer b { animation: none; opacity: .25 !imp
 .halloween-pumpkin { position: absolute; pointer-events: none; animation: halloweenFloat linear infinite; z-index: 9; filter: drop-shadow(0 0 4px rgba(255,140,0,.6)); }
 @keyframes halloweenFloat { 0%, 100% { transform: translateY(0) scale(1); opacity: 0; } 20% { opacity: 1; } 50% { transform: translateY(-15px) scale(1.1); opacity: 1; } 100% { transform: translateY(-30px); opacity: 0; } }
 
+.sunny-ray { position: absolute; pointer-events: none; animation: sunnyShine linear infinite; z-index: 8; filter: drop-shadow(0 0 8px rgba(255,215,0,.8)); border-radius: 50%; background: radial-gradient(circle, rgba(255,255,100,.6), transparent 70%); }
+@keyframes sunnyShine { 0%, 100% { transform: translateY(0) scale(1); opacity: 0.5; } 50% { transform: translateY(-20px) scale(1.3); opacity: 0.9; } }
+
+.windy-leaf { position: absolute; pointer-events: none; animation: windyFly linear infinite; z-index: 9; filter: drop-shadow(0 2px 4px rgba(0,0,0,.3)); }
+@keyframes windyFly { 0%, 100% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; } 20% { opacity: 1; } 50% { transform: translateY(-40px) translateX(30px) rotate(180deg); opacity: 0.8; } 100% { transform: translateY(-80px) translateX(-30px) rotate(360deg); opacity: 0; } }
+
+.fog { position: absolute; pointer-events: none; animation: fogDrift linear infinite; z-index: 7; border-radius: 50%; background: rgba(220,220,220,.3); filter: blur(8px); }
+@keyframes fogDrift { 0%, 100% { transform: translateX(0) scale(1); opacity: 0.2; } 50% { transform: translateX(100px) scale(1.4); opacity: 0.4; } }
+
+.storm-lightning { position: absolute; pointer-events: none; animation: stormFlash linear infinite; z-index: 10; background: linear-gradient(to bottom, rgba(255,255,255,.4), transparent); }
+@keyframes stormFlash { 0%, 100% { opacity: 0; } 40% { opacity: 0; } 45% { opacity: 1; } 50% { opacity: 0; } }
+
+.cloudy-sky { position: absolute; pointer-events: none; animation: cloudyDrift linear infinite; z-index: 8; border-radius: 50%; background: rgba(180,180,200,.25); filter: blur(6px); }
+@keyframes cloudyDrift { 0%, 100% { transform: translateX(-50px) scale(1); opacity: 0.3; } 50% { transform: translateX(50px) scale(1.3); opacity: 0.5; } }
+
+.rainbow-arc { position: absolute; pointer-events: none; z-index: 9; width: 200px; height: 100px; border: 6px solid transparent; border-top-color: #ff0000; border-right-color: #ff7f00; border-bottom-color: #ffff00; border-left-color: #0000ff; border-radius: 50%; filter: drop-shadow(0 2px 4px rgba(0,0,0,.3)); animation: rainbowSpin linear infinite; opacity: 0.7; }
+@keyframes rainbowSpin { 0%, 100% { transform: rotate(0deg) scale(1); opacity: 0.7; } 50% { transform: rotate(180deg) scale(1.1); opacity: 0.9; } }
+
 .low-stat-icons { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); font-size: 1.6rem; z-index: 12; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); animation: lowStatPulse 1.5s ease-in-out infinite; pointer-events: none; }
 @keyframes lowStatPulse { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.2); } }
 
@@ -1066,6 +1084,13 @@ body[data-theme='day'] .field input, body[data-theme='day'] .field textarea, bod
 #screen[data-decor='seashell'] .room::before { background: linear-gradient(180deg, rgba(110, 210, 240, .18), rgba(35, 95, 140, .68)); }
 #screen[data-decor='seashell'] .toy-corner::after { content: '🐚'; position: absolute; right: 22px; bottom: 0; font-size: 1.3rem; }
 #screen[data-decor='seashell'] .toy-corner { position: relative; }
+#screen[data-decor='beach'] .room::before { background: linear-gradient(180deg, rgba(255,220,150,.25), rgba(210,160,80,.45)); }
+#screen[data-decor='beach'] .window { border-color: rgba(100,200,255,.7); box-shadow: 0 0 20px rgba(50,150,255,.4); }
+#screen[data-decor='beach'] .plant::after { content: '🌴'; position: absolute; left: -26px; top: 6px; font-size: 1.4rem; animation: floaty 4s ease-in-out infinite; }
+#screen[data-decor='beach'] .toy-corner::after { content: '🏖️'; position: absolute; right: 22px; bottom: 0; font-size: 1.3rem; }
+#screen[data-decor='beach'] .toy-corner { position: relative; }
+#screen[data-decor='beach'] .rug { background: rgba(255,240,200,.3); border-color: rgba(255,200,120,.5); }
+#screen[data-decor='beach'] .celestial { opacity: 0.8; filter: drop-shadow(0 0 10px rgba(255,200,50,.8)); }
 
 .daily-event { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px; border-radius: 12px; border: 1px solid var(--border-strong); background: linear-gradient(135deg, rgba(139, 107, 255, .18), rgba(255, 123, 184, .12)); }
 .daily-event > span { font-size: 1.7rem; line-height: 1; }
