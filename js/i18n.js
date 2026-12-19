@@ -677,6 +677,8 @@
     'Receba 3 visitas de amigos.': 'Receive 3 friend visits.',
     'Visita do Papai Noel': "Santa Claus visit",
     'Receba a visita do Papai Noel no dia de Natal.': 'Receive Santa Claus visit on Christmas Day.',
+    'Brinde de Ano Novo': 'New Year Toast',
+    'Beba um Espumante na semana do Ano Novo.': "Drink Champagne during New Year's week.",
     'Explorador': 'Explorer',
     'Vá passear 10 vezes.': 'Go for a walk 10 times.',
     'Círculo de amigos': 'Circle of friends',
@@ -948,7 +950,9 @@
     'Contador de visitas do Papai Noel: registre quantas vezes ele entregou presentes (estatísticas).': "Santa Claus visit counter: track how many times he delivered presents (statistics).",
     'Neve permanente no dia de Natal (25/12): flocos caem o dia todo na tela do pet.': "Permanent snow on Christmas Day (Dec 25): snowflakes fall all day on the pet screen.",
     'Eventos sazonais rotativos: Carnaval, Páscoa e Halloween com itens, ofertas e efeitos visuais especiais.': "Rotating seasonal events: Carnival, Easter and Halloween with items, offers and special visual effects.",
-    'Itens Confete, Ovo de Chocolate, Abóbora e Doce adicionados ao catálogo.': "Items Confetti, Chocolate Egg, Pumpkin and Candy added to the catalog."
+    'Itens Confete, Ovo de Chocolate, Abóbora e Doce adicionados ao catálogo.': "Items Confetti, Chocolate Egg, Pumpkin and Candy added to the catalog.",
+    'Conquista Brinde de Ano Novo: desbloqueie bebendo Espumante na semana do Ano Novo.': "New Year Toast achievement: unlock by drinking Champagne during New Year's week.",
+    'Contador de presentes recebidos: veja quantos itens você ganhou de visitantes nas estatísticas.': "Gifts received counter: see how many items you got from visitors in statistics."
   });
 
   var STATIC_EN = {

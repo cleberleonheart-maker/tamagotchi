@@ -615,7 +615,8 @@
     { id: 'walks_10', name: 'Explorador', emoji: '🧭', desc: 'Vá passear 10 vezes.' },
     { id: 'friend_3', name: 'Círculo de amigos', emoji: '🤝', desc: 'Receba 3 companheiros diferentes.' },
     { id: 'request_5', name: 'Amigo confiável', emoji: '✅', desc: 'Conclua 5 pedidos de companheiros.' },
-    { id: 'story_3', name: 'Histórias compartilhadas', emoji: '📖', desc: 'Desbloqueie 3 histórias de amizade.' }
+    { id: 'story_3', name: 'Histórias compartilhadas', emoji: '📖', desc: 'Desbloqueie 3 histórias de amizade.' },
+    { id: 'espumante', name: 'Brinde de Ano Novo', emoji: '🍾', desc: 'Beba um Espumante na semana do Ano Novo.' }
   ];
 
   var MOODS = [
@@ -816,7 +817,9 @@
         'Contador de visitas do Papai Noel: registre quantas vezes ele entregou presentes (estatísticas).',
         'Neve permanente no dia de Natal (25/12): flocos caem o dia todo na tela do pet.',
         'Eventos sazonais rotativos: Carnaval, Páscoa e Halloween com itens, ofertas e efeitos visuais especiais.',
-        'Itens Confete, Ovo de Chocolate, Abóbora e Doce adicionados ao catálogo.'
+        'Itens Confete, Ovo de Chocolate, Abóbora e Doce adicionados ao catálogo.',
+        'Conquista Brinde de Ano Novo: desbloqueie bebendo Espumante na semana do Ano Novo.',
+        'Contador de presentes recebidos: veja quantos itens você ganhou de visitantes nas estatísticas.'
       ]
     },
     {
