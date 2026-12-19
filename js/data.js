@@ -196,7 +196,11 @@
     { id: 'berry', name: 'Fruta do bosque', emoji: '🫐', type: 'food', price: 38, hunger: 20, happiness: 8, weight: 1, xp: 8, desc: 'Pequena, doce e cheia de energia.' },
     { id: 'postcard', name: 'Cartão postal', emoji: '💌', type: 'toy', price: 68, happiness: 24, discipline: 6, xp: 10, desc: 'Uma lembrança dos passeios e dos amigos.' },
     { id: 'panettone', name: 'Panetone', emoji: '🎂', type: 'food', price: 90, hunger: 40, happiness: 18, weight: 4, xp: 14, desc: 'Doce natalino que alegra e alimenta.' },
-    { id: 'champagne', name: 'Espumante', emoji: '🍾', type: 'food', price: 120, hunger: 20, happiness: 30, energy: 10, weight: 3, xp: 16, desc: 'Brilho e celebração para o Ano Novo.' }
+    { id: 'champagne', name: 'Espumante', emoji: '🍾', type: 'food', price: 120, hunger: 20, happiness: 30, energy: 10, weight: 3, xp: 16, desc: 'Brilho e celebração para o Ano Novo.' },
+    { id: 'confete', name: 'Confete', emoji: '🎊', type: 'accessory', price: 100, bonus: { happiness: 0.1 }, desc: 'Confetes coloridos para o Carnaval.' },
+    { id: 'ovo_chocolate', name: 'Ovo de Chocolate', emoji: '🍫', type: 'food', price: 70, hunger: 30, happiness: 20, weight: 3, xp: 12, desc: 'Ovo de chocolate da Páscoa.' },
+    { id: 'abobora', name: 'Abóbora', emoji: '🎃', type: 'food', price: 60, hunger: 25, happiness: 15, weight: 2, xp: 10, desc: 'Abóbora de Halloween.' },
+    { id: 'candy', name: 'Doce', emoji: '🍬', type: 'food', price: 22, hunger: 10, happiness: 20, weight: 1, xp: 6, desc: 'Doce de Halloween.' }
   ];
 
   var QUESTS = [
@@ -426,6 +430,9 @@
 
   var NATAL_EVENT = { id: 'natal', name: 'Natal', emoji: '🎄', desc: 'Chapéu de natal nos bichinhos e companheiros. Dura até 25/12.', effect: {} };
   var ANO_NOVO_EVENT = { id: 'ano_novo', name: 'Ano Novo', emoji: '🎆', desc: 'Semana do ano novo: moedas em dobro e brilho no ar.', effect: { coins: 1.5 } };
+  var CARNAVAL_EVENT = { id: 'carnaval', name: 'Carnaval', emoji: '🎭', desc: 'Confetes no ar e minigames pagam +50% de moedas.', effect: { coins: 1.5 } };
+  var PASCOA_EVENT = { id: 'pascoa', name: 'Páscoa', emoji: '🐰', desc: 'Ovos de chocolate dão +50% de fome e felicidade.', effect: { food: 1.5, happiness: 1.5 } };
+  var HALLOWEEN_EVENT = { id: 'halloween', name: 'Halloween', emoji: '🎃', desc: 'Doces dão +50% de felicidade e batalhas causam 25% mais dano.', effect: { happiness: 1.5, battle: 1.25 } };
 
   function isChristmas(date) {
     var d = date || new Date();
@@ -441,6 +448,43 @@
     var d = date || new Date();
     // 26/12 até 1º/01 (semana do ano novo)
     return (d.getMonth() === 11 && d.getDate() >= 26) || (d.getMonth() === 0 && d.getDate() <= 1);
+  }
+
+  // Calcula a data da Páscoa (algoritmo de Meeus/Jones/Butcher)
+  function easterDate(year) {
+    var a = year % 19;
+    var b = Math.floor(year / 100);
+    var c = year % 100;
+    var d = Math.floor(b / 4);
+    var e = b % 4;
+    var f = Math.floor((b + 8) / 25);
+    var g = Math.floor((b - f + 1) / 3);
+    var h = (19 * a + b - d - g + 15) % 30;
+    var i = Math.floor(c / 4);
+    var k = c % 4;
+    var l = (32 + 2 * e + 2 * i - h - k) % 7;
+    var m = Math.floor((a + 11 * h + 22 * l) / 451);
+    var month = Math.floor((h + l - 7 * m + 114) / 31);
+    var day = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(year, month - 1, day);
+  }
+
+  function isEaster(date) {
+    var d = date || new Date();
+    var easter = easterDate(d.getFullYear());
+    return d.getDate() === easter.getDate() && d.getMonth() === easter.getMonth() && d.getFullYear() === easter.getFullYear();
+  }
+
+  function isCarnival(date) {
+    var d = date || new Date();
+    var easter = easterDate(d.getFullYear());
+    var carnival = new Date(easter.getTime() - 47 * 24 * 60 * 60 * 1000); // terça-feira de Carnaval
+    return d.getDate() === carnival.getDate() && d.getMonth() === carnival.getMonth() && d.getFullYear() === carnival.getFullYear();
+  }
+
+  function isHalloween(date) {
+    var d = date || new Date();
+    return d.getMonth() === 9 && d.getDate() === 31; // outubro
   }
 
   function dayIndex(date) {
@@ -516,6 +560,9 @@
     }
     if (isChristmas(d) || isChristmasDay(d)) return NATAL_EVENT;
     if (isNewYearWeek(d)) return ANO_NOVO_EVENT;
+    if (isCarnival(d)) return CARNAVAL_EVENT;
+    if (isEaster(d)) return PASCOA_EVENT;
+    if (isHalloween(d)) return HALLOWEEN_EVENT;
     return EVENTS[dayIndex(d) % EVENTS.length];
   }
 
@@ -721,6 +768,27 @@
         { itemId: 'cake', discount: 35, price: Math.max(1, Math.ceil(72 * 0.65)), stock: 4 }
       ];
     }
+    if (isCarnival(d)) {
+      return [
+        { itemId: 'confete', discount: 50, price: Math.max(1, Math.ceil(100 * 0.5)), stock: 5 },
+        { itemId: 'champagne', discount: 30, price: Math.max(1, Math.ceil(120 * 0.7)), stock: 4 },
+        { itemId: 'cookie', discount: 40, price: Math.max(1, Math.ceil(28 * 0.6)), stock: 8 }
+      ];
+    }
+    if (isEaster(d)) {
+      return [
+        { itemId: 'ovo_chocolate', discount: 40, price: Math.max(1, Math.ceil(70 * 0.6)), stock: 5 },
+        { itemId: 'carrot', discount: 30, price: Math.max(1, Math.ceil(18 * 0.7)), stock: 8 },
+        { itemId: 'milk', discount: 35, price: Math.max(1, Math.ceil(38 * 0.65)), stock: 6 }
+      ];
+    }
+    if (isHalloween(d)) {
+      return [
+        { itemId: 'abobora', discount: 40, price: Math.max(1, Math.ceil(60 * 0.6)), stock: 5 },
+        { itemId: 'cookie', discount: 35, price: Math.max(1, Math.ceil(28 * 0.65)), stock: 6 },
+        { itemId: 'candy', discount: 30, price: Math.max(1, Math.ceil(22 * 0.7)), stock: 8 }
+      ];
+    }
     return [0, 1, 2].map(function (offset) {
       var item = ITEMS[(index * 3 + offset * 7 + Math.floor(index / 5)) % ITEMS.length];
       var discount = [20, 30, 40][(index + offset) % 3];
@@ -746,7 +814,9 @@
         'CI com GitHub Actions: roda testes e faz deploy automático para o GitHub Pages a cada push na main.',
         'Visita do Papai Noel no dia 25/12: ele chega ao trono deixando presentes (moedas e panetone) com animação de flocos de neve.',
         'Contador de visitas do Papai Noel: registre quantas vezes ele entregou presentes (estatísticas).',
-        'Neve permanente no dia de Natal (25/12): flocos caem o dia todo na tela do pet.'
+        'Neve permanente no dia de Natal (25/12): flocos caem o dia todo na tela do pet.',
+        'Eventos sazonais rotativos: Carnaval, Páscoa e Halloween com itens, ofertas e efeitos visuais especiais.',
+        'Itens Confete, Ovo de Chocolate, Abóbora e Doce adicionados ao catálogo.'
       ]
     },
     {
@@ -904,6 +974,9 @@
     isChristmas: isChristmas,
     isChristmasDay: isChristmasDay,
     isNewYearWeek: isNewYearWeek,
+    isCarnival: isCarnival,
+    isEaster: isEaster,
+    isHalloween: isHalloween,
     fishForDay: fishForDay,
     gameForDay: gameForDay,
     item: function (id) {
