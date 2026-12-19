@@ -762,6 +762,9 @@ body[data-theme='day'] .alert-row { color: #a33d50; }
 .empty-state { text-align: center; padding: 30px 12px; color: var(--muted); font-size: .82rem; }
 .empty-state .empty-emoji { font-size: 2.2rem; display: block; margin-bottom: 8px; }
 
+.inventory-full-warning { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; border: 1px solid var(--border-strong); background: rgba(255, 150, 0, .12); color: var(--bad-text, #ff7286); margin-bottom: 12px; font-size: .82rem; }
+.inventory-full-warning span { font-size: 1.4rem; }
+
 .achievement-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .achievement {
   display: flex; gap: 8px; align-items: center; padding: 9px; border-radius: 12px;

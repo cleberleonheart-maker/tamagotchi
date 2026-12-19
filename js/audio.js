@@ -38,7 +38,8 @@
     sleep: [{ f: 523, d: 0.3, t: 'sine', v: 0.05 }, { f: 440, d: 0.35, t: 'sine', v: 0.05, delay: 0.25 }, { f: 349, d: 0.5, t: 'sine', v: 0.05, delay: 0.5 }],
     game: [{ f: 660, d: 0.07, t: 'square', v: 0.05 }, { f: 990, d: 0.12, t: 'square', v: 0.05, delay: 0.08 }],
     error: [{ f: 220, d: 0.18, t: 'sawtooth', v: 0.05 }, { f: 165, d: 0.22, t: 'sawtooth', v: 0.05, delay: 0.12 }],
-    alert: [{ f: 740, d: 0.12, t: 'sine', v: 0.06 }, { f: 740, d: 0.12, t: 'sine', v: 0.06, delay: 0.2 }]
+    alert: [{ f: 740, d: 0.12, t: 'sine', v: 0.06 }, { f: 740, d: 0.12, t: 'sine', v: 0.06, delay: 0.2 }],
+    save: [{ f: 660, d: 0.06, t: 'triangle', v: 0.03 }, { f: 880, d: 0.08, t: 'triangle', v: 0.03, delay: 0.05 }]
   };
 
   function getContext() {

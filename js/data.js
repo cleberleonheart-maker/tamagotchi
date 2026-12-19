@@ -865,7 +865,9 @@
         'Missões diárias específicas para cada clima.',
         'Visitantes temáticos de Ano Novo: durante a semana do Ano Novo (26/12 a 1/1), visitantes especiais trazem espumante, fogos e presentes de celebração.',
         'Minigame Estourar fogos: estoure foguetes antes que explodam para ganhar moedas e XP temáticos.',
-        'Contador de presentes por tipo: veja quantas moedas, itens, pó e figurinhas você recebeu de visitantes nas estatísticas.'
+        'Contador de presentes por tipo: veja quantas moedas, itens, pó e figurinhas você recebeu de visitantes nas estatísticas.',
+        'Som ao salvar backup: o app toca um som discreto quando o backup automático grava a cada 10 minutos.',
+        'Alerta de inventário cheio: aviso visual quando você acumula muitos itens na bolsa.'
       ]
     },
     {
