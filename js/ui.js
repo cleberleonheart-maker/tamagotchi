@@ -713,7 +713,8 @@
     var useLabel = item.id === 'elixir' ? 'Reanimar' : item.type === 'food' ? 'Comer' : item.type === 'toy' ? 'Brincar' : item.type === 'accessory' ? 'Equipar' : item.type === 'decor' ? 'Decorar' : 'Usar';
     var useDisabled = !pet || (item.id === 'elixir' ? !E.criticalPet(state) : pet.status !== 'alive');
     var buttons = '<button id="use-' + prefix + '-' + item.id + '" type="button" data-action="use-item" data-item="' + item.id + '"' + (useDisabled ? ' disabled' : '') + '>' + useLabel + '</button>' +
-      '<button id="sell-' + prefix + '-' + item.id + '" type="button" data-action="sell" data-item="' + item.id + '">Vender</button>';
+      '<button id="sell-' + prefix + '-' + item.id + '" type="button" data-action="sell" data-item="' + item.id + '">Vender</button>' +
+      '<button id="gift-' + prefix + '-' + item.id + '" type="button" data-action="gift-item" data-item="' + item.id + '"' + (mode !== 'inventory' || (state.inventory[item.id] || 0) < 1 ? ' disabled' : '') + '>🎁 Presentear</button>';
     if (equipped) {
       buttons = item.type === 'decor'
         ? '<button id="remove-decor-' + prefix + '" type="button" data-action="remove-decor">Remover</button>'
@@ -2208,6 +2209,65 @@
     });
   }
 
+  function showGift(state, onGift) {
+    var sync = global.TamaSync;
+    var itemId = state._giftItemId;
+    var item = DATA.item(itemId);
+    var code = sync ? sync.encodeGift(itemId, item ? item.name : '', state.inventory[itemId] || 1) : '';
+    openModal({
+      title: '🎁 Presentear item',
+      sub: 'Gere um código para enviar este item a outro dispositivo.',
+      body: '<div class="field"><label for="giftItem">Item</label><b>' + esc(item ? item.name : 'Item') + ' ' + esc(item ? item.emoji : '') + '</b></div>' +
+        '<div class="field"><label for="giftQty">Quantidade</label><b>' + (state.inventory[itemId] || 1) + '</b></div>' +
+        '<div class="field"><label for="giftCode">Código do presente</label><textarea id="giftCode" readonly rows="3">' + esc(code) + '</textarea></div>' +
+        '<p class="muted">Envie este código para outra pessoa. Ela pode importar o item em seu TamaVida.</p>',
+      actions: [
+        { label: 'Fechar', cls: 'ghost' },
+        { label: '📋 Copiar código', cls: 'ghost', onClick: function (modal) {
+          var area = $('#giftCode', modal);
+          area.select();
+          try {
+            document.execCommand('copy');
+            toast('Código do presente copiado!', 'good');
+          } catch (error) { toast('Copie o código manualmente.', 'bad'); }
+          return false;
+        } },
+        { label: '🔗 Compartilhar', cls: 'ghost', onClick: function (modal) {
+          var value = $('#giftCode', modal).value;
+          if (global.navigator && navigator.share) {
+            navigator.share({ title: 'TamaVida Presente', text: 'Receba um presente no TamaVida! Código: ' + value, url: location.href })
+              .catch(function () { /* noop */ });
+          } else {
+            area = $('#giftCode', modal);
+            area.select();
+            try { document.execCommand('copy'); toast('Código copiado!', 'good'); }
+            catch (error) { toast('Copie o código manualmente.', 'bad'); }
+          }
+          return false;
+        } }
+      ]
+    });
+  }
+
+  function showGiftImport(state, onImport) {
+    var sync = global.TamaSync;
+    openModal({
+      title: '🎁 Receber presente',
+      sub: 'Cole o código do presente recebido para importar o item.',
+      body: '<div class="field"><label for="giftImportCode">Código do presente</label><textarea id="giftImportCode" rows="3" placeholder="Cole aqui o código do presente..."></textarea></div>',
+      actions: [
+        { label: 'Fechar', cls: 'ghost' },
+        { label: '✅ Aplicar', cls: 'primary', onClick: function (modal) {
+          var pasted = $('#giftImportCode', modal).value.trim();
+          var imported = sync ? sync.decodeGift(pasted) : null;
+          if (!imported) { toast('Não foi possível ler o código do presente.', 'bad'); return false; }
+          onImport(imported);
+          return false;
+        } }
+      ]
+    });
+  }
+
   function showStory(payload) {
     if (!payload) return;
     openModal({
@@ -2414,6 +2474,8 @@
     showExport: showExport,
     showImport: showImport,
     showSync: showSync,
+    showGift: showGift,
+    showGiftImport: showGiftImport,
     showRestore: showRestore,
     showStory: showStory,
     showReset: showReset,

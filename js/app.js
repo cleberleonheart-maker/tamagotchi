@@ -679,6 +679,21 @@
     'sell': function (data) {
       return afterAction(E.sell(state, data.item), { sound: 'coin', type: 'info' });
     },
+    'gift-item': function (data) {
+      var item = D.item(data.item);
+      if (!item || !(state.inventory[item.id] || 0) > 0) {
+        UI.toast('Item indisponível.', 'bad');
+        return { ok: false };
+      }
+      state._giftItemId = data.item;
+      UI.showGift(state, function (gifted) {
+        if (!gifted) return;
+        // O presente foi gerado, o código está no clipboard do usuário
+        // Removemos a referência temporária
+        state._giftItemId = null;
+      });
+      return { ok: true };
+    },
     'unequip': function () {
       return afterAction(E.unequip(state), { sound: 'click', type: 'info' });
     },
@@ -835,6 +850,19 @@
     },
     'import-save': function () {
       UI.showImport(state, function (imported) { applyImportedState(imported); });
+      return { ok: true };
+    },
+    'gift-import': function () {
+      UI.showGiftImport(state, function (gifted) {
+        if (!gifted) return;
+        // Adicionar o item ao inventário
+        var item = D.item(gifted.itemId);
+        if (!item) { UI.toast('Item inválido no presente.', 'bad'); return; }
+        var qty = gifted.itemQty || 1;
+        state.inventory[gifted.itemId] = (state.inventory[gifted.itemId] || 0) + qty;
+        UI.toast('🎁 Presente recebido: ' + gifted.itemQty + 'x ' + item.name + ' ' + item.emoji + '!', 'good');
+        refresh();
+      });
       return { ok: true };
     },
     'sync-save': function () {
