@@ -195,7 +195,8 @@
     { id: 'shell', name: 'Concha brilhante', emoji: '🐚', type: 'decor', decor: 'seashell', price: 210, xp: 12, desc: 'Um brilho do mar para enfeitar o quarto.' },
     { id: 'berry', name: 'Fruta do bosque', emoji: '🫐', type: 'food', price: 38, hunger: 20, happiness: 8, weight: 1, xp: 8, desc: 'Pequena, doce e cheia de energia.' },
     { id: 'postcard', name: 'Cartão postal', emoji: '💌', type: 'toy', price: 68, happiness: 24, discipline: 6, xp: 10, desc: 'Uma lembrança dos passeios e dos amigos.' },
-    { id: 'panettone', name: 'Panetone', emoji: '🎂', type: 'food', price: 90, hunger: 40, happiness: 18, weight: 4, xp: 14, desc: 'Doce natalino que alegra e alimenta.' }
+    { id: 'panettone', name: 'Panetone', emoji: '🎂', type: 'food', price: 90, hunger: 40, happiness: 18, weight: 4, xp: 14, desc: 'Doce natalino que alegra e alimenta.' },
+    { id: 'champagne', name: 'Espumante', emoji: '🍾', type: 'food', price: 120, hunger: 20, happiness: 30, energy: 10, weight: 3, xp: 16, desc: 'Brilho e celebração para o Ano Novo.' }
   ];
 
   var QUESTS = [
@@ -713,6 +714,13 @@
       ];
     }
     var index = dayIndex(date);
+    if (isNewYearWeek(d)) {
+      return [
+        { itemId: 'champagne', discount: 40, price: Math.max(1, Math.ceil(120 * 0.6)), stock: 5 },
+        { itemId: 'panettone', discount: 30, price: Math.max(1, Math.ceil(90 * 0.7)), stock: 5 },
+        { itemId: 'cake', discount: 35, price: Math.max(1, Math.ceil(72 * 0.65)), stock: 4 }
+      ];
+    }
     return [0, 1, 2].map(function (offset) {
       var item = ITEMS[(index * 3 + offset * 7 + Math.floor(index / 5)) % ITEMS.length];
       var discount = [20, 30, 40][(index + offset) % 3];
@@ -733,7 +741,7 @@
         'Evento de Natal de 1 a 24 de dezembro: chapéu de natal automático nos bichinhos e companheiros, com animação de balanço.',
         'Ofertas especiais de Natal na loja: Panetone -50%, Bolo -40% e Leite -30%.',
         'Novo minigame de Natal: Pegue o presente, pegue os presentes que caem do céu antes que o tempo acabe.',
-        'Semana do Ano Novo (26/12 a 1/1): moedas em dobro em todas as ações.',
+        'Semana do Ano Novo (26/12 a 1/1): moedas em dobro, ofertas especiais de Espumante e fogos de artifício no ar.',
         'Item Panetone adicionado ao catálogo e traduzido para inglês.',
         'CI com GitHub Actions: roda testes e faz deploy automático para o GitHub Pages a cada push na main.',
         'Visita do Papai Noel no dia 25/12: ele chega ao trono deixando presentes (moedas e panetone) com animação de flocos de neve.',

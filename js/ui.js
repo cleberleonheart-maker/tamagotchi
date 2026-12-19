@@ -148,6 +148,26 @@
     layer.innerHTML = html;
   }
 
+  function renderNewYearFireworks() {
+    var layer = document.getElementById('weatherLayer');
+    if (!layer || layer.dataset.newYearFireworks) return;
+    layer.dataset.newYearFireworks = '1';
+    var html = '';
+    var fireworkEmojis = ['🎆', '🎇', '✨', '🌟', '💫'];
+    for (var i = 0; i < 15; i += 1) {
+      var fwTop = Math.round(-40 + Math.random() * 200);
+      var fwLeft = Math.round(Math.random() * 100);
+      var fwSize = (18 + Math.random() * 20).toFixed(0);
+      var fwDuration = (2 + Math.random() * 2).toFixed(2);
+      var fwDelay = (Math.random() * 3).toFixed(2);
+      var emoji = fireworkEmojis[Math.floor(Math.random() * fireworkEmojis.length)];
+      html += '<span class="newyear-firework" style="top:' + fwTop + 'px;left:' + fwLeft + '%;font-size:' + fwSize +
+        'px;opacity:' + (0.7 + Math.random() * 0.3).toFixed(2) +
+        ';animation-duration:' + fwDuration + 's;animation-delay:-' + fwDelay + 's"></span>';
+    }
+    layer.innerHTML = html;
+  }
+
   function init() {
     modalRoot = document.getElementById('modalRoot');
     toastRoot = document.getElementById('toastRoot');
@@ -193,6 +213,10 @@
     // Neve permanente no dia de Natal (25/12)
     if (DATA.isChristmasDay && DATA.isChristmasDay(new Date())) {
       renderChristmasSnow();
+    }
+    // Fogos de artifício na semana do Ano Novo (26/12 a 1/1)
+    if (DATA.isNewYearWeek && DATA.isNewYearWeek(new Date())) {
+      renderNewYearFireworks();
     }
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', settings.contrast === 'max' ? '#000000' : night ? '#120d1f' : '#7c5cff');
