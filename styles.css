@@ -1096,6 +1096,14 @@ body[data-theme='day'] .field input, body[data-theme='day'] .field textarea, bod
 #screen[data-decor='beach'] .toy-corner { position: relative; }
 #screen[data-decor='beach'] .rug { background: rgba(255,240,200,.3); border-color: rgba(255,200,120,.5); }
 #screen[data-decor='beach'] .celestial { opacity: 0.8; filter: drop-shadow(0 0 10px rgba(255,200,50,.8)); }
+#screen[data-decor='christmas'] .room::before { background: linear-gradient(180deg, rgba(200,50,50,.25), rgba(50,20,60,.45)); border-bottom: 4px solid rgba(255,255,255,.3); }
+#screen[data-decor='christmas'] .window { border-color: rgba(255,255,255,.6); box-shadow: 0 0 24px rgba(255,255,255,.6); border-radius: 12px; }
+#screen[data-decor='christmas'] .plant::after { content: '🎄'; position: absolute; left: -26px; top: 6px; font-size: 1.6rem; animation: floaty 4s ease-in-out infinite; filter: drop-shadow(0 2px 4px rgba(255,255,255,.6)); }
+#screen[data-decor='christmas'] .toy-corner::after { content: '🎁'; position: absolute; right: 22px; bottom: 0; font-size: 1.4rem; animation: popIn 2s ease-in-out infinite alternate; }
+#screen[data-decor='christmas'] .toy-corner { position: relative; }
+#screen[data-decor='christmas'] .rug { background: rgba(255,240,200,.35); border-color: rgba(210,120,80,.5); box-shadow: 0 0 16px rgba(210,80,40,.35); }
+#screen[data-decor='christmas'] .celestial { opacity: 0.9; filter: drop-shadow(0 0 12px rgba(255,100,100,.7)); }
+#screen[data-decor='christmas'] .sky::after { content: '✦　·　✧　·　✦　·　✧　·　✦'; position: absolute; top: 74px; left: 18px; right: 12px; font-size: .8rem; color: #ffefd5; letter-spacing: 3px; opacity: .7; animation: twinkle 2s infinite alternate; }
 
 .daily-event { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px; border-radius: 12px; border: 1px solid var(--border-strong); background: linear-gradient(135deg, rgba(139, 107, 255, .18), rgba(255, 123, 184, .12)); }
 .daily-event > span { font-size: 1.7rem; line-height: 1; }
