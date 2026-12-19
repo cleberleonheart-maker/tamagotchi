@@ -293,7 +293,7 @@
       (isBirthdayToday(pet) ? ' 🎂 Aniversário!' : '');
     $('#petStatusPill').textContent = pet.status === 'critical' ? '🚨 Crítico' :
       pet.status === 'gone' ? '🕊️ Partiu' : pet.sleeping ? '😴 Dormindo' :
-        pet.illness ? '🤒 ' + pet.illness.type : pet.health < 40 ? '🤒 Doente' : mood.emoji + ' ' + mood.label;
+        pet.illness ? '🤒 ' + pet.illness.type : pet.health < 40 ? '🤒 Doente' : mood.emoji + ' ' + t(mood.label);
     $('#speech').textContent = pet.message || '...';
     $('#screen').classList.toggle('is-sleeping', !!pet.sleeping);
     $('#screen').classList.toggle('is-critical', pet.status === 'critical');
@@ -1262,7 +1262,7 @@
     });
     var mood = E.moodOf(pet);
     var personality = DATA.personality(pet.personalityId);
-    $('#moodLine').textContent = t('Humor: ') + mood.label + ' • ' + E.displayName(pet) + ' • ' + personality.emoji + ' ' + personality.name + buffText(state);
+    $('#moodLine').textContent = t('Humor: ') + t(mood.label) + ' • ' + E.displayName(pet) + ' • ' + personality.emoji + ' ' + t(personality.name) + buffText(state);
     $('#levelBadge').textContent = 'Nv. ' + pet.level;
     $('#ageValue').textContent = fmtAge(pet.age);
     $('#weightValue').textContent = Math.round(pet.weight) + ' g';
@@ -1277,7 +1277,7 @@
       (isBirthdayToday(pet) ? ' 🎂 Aniversário!' : '');
     $('#petStatusPill').textContent = pet.status === 'critical' ? '🚨 Crítico' :
       pet.status === 'gone' ? '🕊️ Partiu' : pet.sleeping ? '😴 Dormindo' :
-        pet.illness ? '🤒 ' + pet.illness.type : pet.health < 40 ? '🤒 Doente' : mood.emoji + ' ' + mood.label;
+        pet.illness ? '🤒 ' + pet.illness.type : pet.health < 40 ? '🤒 Doente' : mood.emoji + ' ' + t(mood.label);
     var speech = $('#speech');
     if (speech && speech.textContent !== pet.message) speech.textContent = pet.message;
     var sprite = document.getElementById('petSprite');
