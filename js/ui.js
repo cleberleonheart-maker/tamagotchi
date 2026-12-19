@@ -168,6 +168,66 @@
     layer.innerHTML = html;
   }
 
+  function renderCarnivalConfetti() {
+    var layer = document.getElementById('weatherLayer');
+    if (!layer || layer.dataset.carnivalConfetti) return;
+    layer.dataset.carnivalConfetti = '1';
+    var html = '';
+    var confettiEmojis = ['🎊', '🎉', '✨', '🌈', '💖'];
+    for (var i = 0; i < 18; i += 1) {
+      var cTop = Math.round(-40 + Math.random() * 200);
+      var cLeft = Math.round(Math.random() * 100);
+      var cSize = (16 + Math.random() * 18).toFixed(0);
+      var cDuration = (1.8 + Math.random() * 1.8).toFixed(2);
+      var cDelay = (Math.random() * 3).toFixed(2);
+      var emoji = confettiEmojis[Math.floor(Math.random() * confettiEmojis.length)];
+      html += '<span class="carnival-confetti" style="top:' + cTop + 'px;left:' + cLeft + '%;font-size:' + cSize +
+        'px;opacity:' + (0.7 + Math.random() * 0.3).toFixed(2) +
+        ';animation-duration:' + cDuration + 's;animation-delay:-' + cDelay + 's"></span>';
+    }
+    layer.innerHTML = html;
+  }
+
+  function renderEasterEggs() {
+    var layer = document.getElementById('weatherLayer');
+    if (!layer || layer.dataset.easterEggs) return;
+    layer.dataset.easterEggs = '1';
+    var html = '';
+    var eggEmojis = ['🥚', '🍫', '🐣', '🐰', '🌷'];
+    for (var i = 0; i < 14; i += 1) {
+      var eTop = Math.round(-40 + Math.random() * 200);
+      var eLeft = Math.round(Math.random() * 100);
+      var eSize = (16 + Math.random() * 16).toFixed(0);
+      var eDuration = (2 + Math.random() * 2).toFixed(2);
+      var eDelay = (Math.random() * 3).toFixed(2);
+      var emoji = eggEmojis[Math.floor(Math.random() * eggEmojis.length)];
+      html += '<span class="easter-egg" style="top:' + eTop + 'px;left:' + eLeft + '%;font-size:' + eSize +
+        'px;opacity:' + (0.7 + Math.random() * 0.3).toFixed(2) +
+        ';animation-duration:' + eDuration + 's;animation-delay:-' + eDelay + 's"></span>';
+    }
+    layer.innerHTML = html;
+  }
+
+  function renderHalloweenPumpkins() {
+    var layer = document.getElementById('weatherLayer');
+    if (!layer || layer.dataset.halloweenPumpkins) return;
+    layer.dataset.halloweenPumpkins = '1';
+    var html = '';
+    var pumpkinEmojis = ['🎃', '👻', '🦇', '🕷️', '🕸️'];
+    for (var i = 0; i < 12; i += 1) {
+      var pTop = Math.round(-40 + Math.random() * 200);
+      var pLeft = Math.round(Math.random() * 100);
+      var pSize = (18 + Math.random() * 18).toFixed(0);
+      var pDuration = (2.2 + Math.random() * 2.2).toFixed(2);
+      var pDelay = (Math.random() * 3).toFixed(2);
+      var emoji = pumpkinEmojis[Math.floor(Math.random() * pumpkinEmojis.length)];
+      html += '<span class="halloween-pumpkin" style="top:' + pTop + 'px;left:' + pLeft + '%;font-size:' + pSize +
+        'px;opacity:' + (0.7 + Math.random() * 0.3).toFixed(2) +
+        ';animation-duration:' + pDuration + 's;animation-delay:-' + pDelay + 's"></span>';
+    }
+    layer.innerHTML = html;
+  }
+
   function init() {
     modalRoot = document.getElementById('modalRoot');
     toastRoot = document.getElementById('toastRoot');
@@ -217,6 +277,18 @@
     // Fogos de artifício na semana do Ano Novo (26/12 a 1/1)
     if (DATA.isNewYearWeek && DATA.isNewYearWeek(new Date())) {
       renderNewYearFireworks();
+    }
+    // Confetes no Carnaval
+    if (DATA.isCarnival && DATA.isCarnival(new Date())) {
+      renderCarnivalConfetti();
+    }
+    // Ovos na Páscoa
+    if (DATA.isEaster && DATA.isEaster(new Date())) {
+      renderEasterEggs();
+    }
+    // Abóboras no Halloween
+    if (DATA.isHalloween && DATA.isHalloween(new Date())) {
+      renderHalloweenPumpkins();
     }
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', settings.contrast === 'max' ? '#000000' : night ? '#120d1f' : '#7c5cff');

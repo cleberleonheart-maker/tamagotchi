@@ -481,6 +481,15 @@ body[data-motion='reduce'] .weather-layer b { animation: none; opacity: .25 !imp
 .newyear-firework { position: absolute; pointer-events: none; animation: newyearFirework linear infinite; z-index: 9; filter: drop-shadow(0 0 6px rgba(255,255,100,.6)); }
 @keyframes newyearFirework { 0%, 100% { transform: translateY(0) scale(1); opacity: 0; } 20% { opacity: 1; } 50% { transform: translateY(-30px) scale(1.3); opacity: 1; } 80% { opacity: .6; } 100% { transform: translateY(-60px); opacity: 0; } }
 
+.carnival-confetti { position: absolute; pointer-events: none; animation: carnivalFall linear infinite; z-index: 9; filter: drop-shadow(0 0 4px rgba(255,100,200,.6)); }
+@keyframes carnivalFall { 0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0; } 20% { opacity: 1; } 50% { transform: translateY(-25px) rotate(180deg); opacity: 1; } 100% { transform: translateY(-50px) rotate(360deg); opacity: 0; } }
+
+.easter-egg { position: absolute; pointer-events: none; animation: easterBounce linear infinite; z-index: 9; filter: drop-shadow(0 0 4px rgba(255,220,100,.6)); }
+@keyframes easterBounce { 0%, 100% { transform: translateY(0) scale(1); opacity: 0; } 20% { opacity: 1; } 50% { transform: translateY(-20px) scale(1.2); opacity: 1; } 100% { transform: translateY(-40px); opacity: 0; } }
+
+.halloween-pumpkin { position: absolute; pointer-events: none; animation: halloweenFloat linear infinite; z-index: 9; filter: drop-shadow(0 0 4px rgba(255,140,0,.6)); }
+@keyframes halloweenFloat { 0%, 100% { transform: translateY(0) scale(1); opacity: 0; } 20% { opacity: 1; } 50% { transform: translateY(-15px) scale(1.1); opacity: 1; } 100% { transform: translateY(-30px); opacity: 0; } }
+
 .low-stat-icons { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); font-size: 1.6rem; z-index: 12; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); animation: lowStatPulse 1.5s ease-in-out infinite; pointer-events: none; }
 @keyframes lowStatPulse { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.2); } }
 

@@ -594,6 +594,14 @@
     'Doce natalino que alegra e alimenta.': 'Sweet Christmas treat that cheers and feeds.',
     'Espumante': 'Champagne',
     'Brilho e celebração para o Ano Novo.': 'Sparkle and celebration for New Year.',
+    'Confete': 'Confetti',
+    'Confetes coloridos para o Carnaval.': 'Colorful confetti for Carnival.',
+    'Ovo de Chocolate': 'Chocolate Egg',
+    'Ovo de chocolate da Páscoa.': 'Easter chocolate egg.',
+    'Abóbora': 'Pumpkin',
+    'Abóbora de Halloween.': 'Halloween pumpkin.',
+    'Doce': 'Candy',
+    'Doce de Halloween.': 'Halloween candy.',
     'Chapéu de Natal': 'Santa hat',
     'Chapéu de papai noel. Aparece automaticamente no Natal.': "Santa's hat. Appears automatically during Christmas."
   });
@@ -745,6 +753,12 @@
     'Dormir recupera 30% mais energia.': 'Sleeping restores 30% more energy.',
     'Dia nevado': 'Snowy day',
     'A energia cai 30% mais rápido e passeios rendem 25% menos.': 'Energy falls 30% faster and walks give 25% less.',
+    'Carnaval': 'Carnival',
+    'Confetes no ar e minigames pagam +50% de moedas.': 'Confetti in the air and minigames pay +50% coins.',
+    'Páscoa': 'Easter',
+    'Ovos de chocolate dão +50% de fome e felicidade.': 'Chocolate eggs give +50% hunger and happiness.',
+    'Halloween': 'Halloween',
+    'Doces dão +50% de felicidade e batalhas causam 25% mais dano.': 'Sweets give +50% happiness and battles deal 25% more damage.',
     'Natal': 'Christmas',
     'Chapéu de natal nos bichinhos e companheiros. Dura até 25/12.': "Santa hats on pets and companions. Lasts until 12/25.",
     'Ano Novo': 'New Year',
@@ -932,7 +946,9 @@
     'CI com GitHub Actions: roda testes e faz deploy automático para o GitHub Pages a cada push na main.': 'CI with GitHub Actions: runs tests and automatically deploys to GitHub Pages on every push to main.',
     'Visita do Papai Noel no dia 25/12: ele chega ao trono deixando presentes (moedas e panetone) com animação de flocos de neve.': "Santa Claus visit on Dec 25: he arrives at the throne leaving presents (coins and panettone) with snowflake animation.",
     'Contador de visitas do Papai Noel: registre quantas vezes ele entregou presentes (estatísticas).': "Santa Claus visit counter: track how many times he delivered presents (statistics).",
-    'Neve permanente no dia de Natal (25/12): flocos caem o dia todo na tela do pet.': "Permanent snow on Christmas Day (Dec 25): snowflakes fall all day on the pet screen."
+    'Neve permanente no dia de Natal (25/12): flocos caem o dia todo na tela do pet.': "Permanent snow on Christmas Day (Dec 25): snowflakes fall all day on the pet screen.",
+    'Eventos sazonais rotativos: Carnaval, Páscoa e Halloween com itens, ofertas e efeitos visuais especiais.': "Rotating seasonal events: Carnival, Easter and Halloween with items, offers and special visual effects.",
+    'Itens Confete, Ovo de Chocolate, Abóbora e Doce adicionados ao catálogo.': "Items Confetti, Chocolate Egg, Pumpkin and Candy added to the catalog."
   });
 
   var STATIC_EN = {
