@@ -563,6 +563,7 @@
     { id: 'checkin_7', name: 'Sete presentes', emoji: '🎁', desc: 'Faça check-in por 7 dias.' },
     { id: 'harvest_10', name: 'Horta produtiva', emoji: '🌾', desc: 'Colha 10 vezes na horta.' },
     { id: 'visitor_3', name: 'Casa cheia', emoji: '🏡', desc: 'Receba 3 visitas de amigos.' },
+    { id: 'santa_visit', name: 'Visita do Papai Noel', emoji: '🎅', desc: 'Receba a visita do Papai Noel no dia de Natal.' },
     { id: 'walks_10', name: 'Explorador', emoji: '🧭', desc: 'Vá passear 10 vezes.' },
     { id: 'friend_3', name: 'Círculo de amigos', emoji: '🤝', desc: 'Receba 3 companheiros diferentes.' },
     { id: 'request_5', name: 'Amigo confiável', emoji: '✅', desc: 'Conclua 5 pedidos de companheiros.' },

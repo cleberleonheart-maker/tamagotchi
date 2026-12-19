@@ -665,6 +665,8 @@
     'Colha 10 vezes na horta.': 'Harvest 10 times in the garden.',
     'Casa cheia': 'Full house',
     'Receba 3 visitas de amigos.': 'Receive 3 friend visits.',
+    'Visita do Papai Noel': "Santa Claus visit",
+    'Receba a visita do Papai Noel no dia de Natal.': 'Receive Santa Claus visit on Christmas Day.',
     'Explorador': 'Explorer',
     'Vá passear 10 vezes.': 'Go for a walk 10 times.',
     'Círculo de amigos': 'Circle of friends',

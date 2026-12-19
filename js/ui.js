@@ -198,6 +198,19 @@
     if (meta) meta.setAttribute('content', settings.contrast === 'max' ? '#000000' : night ? '#120d1f' : '#7c5cff');
   }
 
+  function lowStatIcons(pet) {
+    if (!pet || pet.status !== 'alive') return '';
+    var icons = [];
+    if (pet.hunger < 30) icons.push('🍗');
+    if (pet.happiness < 30) icons.push('😞');
+    if (pet.energy < 30) icons.push('😴');
+    if (pet.hygiene < 30) icons.push('🧼');
+    if (pet.health < 30) icons.push('🤒');
+    if (pet.discipline < 30) icons.push('🙇');
+    if (!icons.length) return '';
+    return '<div class="low-stat-icons">' + icons.join(' ') + '</div>';
+  }
+
   function spriteMarkup(pet) {
     var species = E.speciesOf(pet);
     var stage = E.stageOf(pet);
@@ -217,6 +230,7 @@
         '<div class="shadow"></div>' +
         '<div class="mood-aura"></div>' +
         '<div class="pet-emoji">' + species.emoji + '</div>' +
+        lowStatIcons(pet) +
         (DATA.path(pet.path) ? '<div class="path-badge">' + DATA.path(pet.path).emoji + '</div>' : '') +
         (item ? '<div class="sprite-accessory">' + item.emoji + '</div>' : '') +
         (christmasHat() ? '<div class="sprite-accessory christmas-hat">' + christmasHat() + '</div>' : '') +
@@ -247,6 +261,7 @@
           '<div class="foot left"></div><div class="foot right"></div>' +
           (item ? '<div class="sprite-accessory">' + item.emoji + '</div><div class="accessory-glow">✦ ✧ ✦</div>' : '') +
           (christmasHat() ? '<div class="sprite-accessory christmas-hat">' + christmasHat() + '</div>' : '') +
+          lowStatIcons(pet) +
         '</div>' +
       '</div>';
   }
