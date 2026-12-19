@@ -679,7 +679,8 @@
       '<div class="record-card"><span>🔥 Melhor sequência</span><b>' + summary.bestStreak + ' dia(s)</b><small>recorde</small></div>' +
       '<div class="record-card"><span>🎮 Records</span><b>' + summary.totals.games + ' jogos</b><small>' + summary.totals.feeds + ' refeições</small></div>' +
       '<div class="record-card"><span>🧭 Aventuras</span><b>' + summary.totals.walks + ' passeios</b><small>' + summary.totals.wins + '/' + summary.totals.battles + ' vitórias</small></div>' +
-      '<div class="record-card"><span>🎅 Visitas do Papai Noel</span><b>' + (state.totals.santaVisits || 0) + ' vez(es)</b><small>presentes entregues</small></div>' +
+      '<div class="record-card"><span>🎅 Visitas do Papai Noel</span><b>' + (state.totals.santaVisits || 0) + ' vez(es)</b><small>presente(s) entregue(s)</small></div>' +
+      '<div class="record-card"><span>🎁 Presentes recebidos</span><b>' + (state.totals.santaGifts || 0) + ' item(ns)</b><small>de visitantes</small></div>' +
       '</div>' +
       '<div class="data-actions"><button class="ghost-btn" type="button" data-action="export-csv">📊 Exportar CSV</button></div>' +
       '<div class="chart-wrap"><canvas id="historyChart"></canvas></div>' +
