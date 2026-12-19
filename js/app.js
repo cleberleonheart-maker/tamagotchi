@@ -36,7 +36,10 @@
     var info = E.autoBackupInfo();
     if (!lastAutoBackupAt) lastAutoBackupAt = info ? Math.min(info.savedAt, Date.now()) : 0;
     if (!info || Date.now() - lastAutoBackupAt > 10 * 60 * 1000) {
-      if (E.autoBackup(state)) lastAutoBackupAt = Date.now();
+      if (E.autoBackup(state)) {
+        lastAutoBackupAt = Date.now();
+        if (state.settings.sound) A.play('save');
+      }
     }
   }
 

@@ -747,10 +747,16 @@
     var owned = items.filter(function (item) {
       return (state.inventory[item.id] || 0) > 0 || (item.type === 'decor' && state.activeDecor === item.decor);
     });
+    var totalItems = Object.keys(state.inventory || {}).reduce(function (sum, id) { return sum + (state.inventory[id] || 0); }, 0);
+    var totalUnique = Object.keys(state.inventory || {}).length;
+    var inventoryFull = totalUnique >= 20 || totalItems >= 50;
+    var fullWarning = inventoryFull
+      ? '<div class="inventory-full-warning"><span>📦</span><b>Inventário cheio!</b> Venda ou use itens para liberar espaço.</div>'
+      : '';
     if (!owned.length) {
-      return chips + '<div class="empty-state"><span class="empty-emoji">🎒</span>Nenhum item dessa categoria. Visite a loja para comprar!</div>';
+      return chips + fullWarning + '<div class="empty-state"><span class="empty-emoji">🎒</span>Nenhum item dessa categoria. Visite a loja para comprar!</div>';
     }
-    return chips + '<div class="item-grid">' + owned.map(function (item) { return itemCard(item, state, pet, 'inventory'); }).join('') + '</div>';
+    return chips + fullWarning + '<div class="item-grid">' + owned.map(function (item) { return itemCard(item, state, pet, 'inventory'); }).join('') + '</div>';
   }
 
   function shopMarkup(state, pet) {

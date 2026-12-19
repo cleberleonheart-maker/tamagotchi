@@ -987,7 +987,9 @@
     'Missões diárias específicas para cada clima.': "Daily quests specific for each weather.",
     'Visitantes temáticos de Ano Novo: durante a semana do Ano Novo (26/12 a 1/1), visitantes especiais trazem espumante, fogos e presentes de celebração.': "New Year themed visitors: during New Year's week (Dec 26 - Jan 1), special visitors bring champagne, fireworks and celebration presents.",
     'Minigame Estourar fogos: estoure foguetes antes que explodam para ganhar moedas e XP temáticos.': "New Year's fireworks burst minigame: pop rockets before they explode to earn coins and XP.",
-    'Contador de presentes por tipo: veja quantas moedas, itens, pó e figurinhas você recebeu de visitantes nas estatísticas.': "Gift counter by type: see how many coins, items, dust and stickers you received from visitors in statistics."
+    'Contador de presentes por tipo: veja quantas moedas, itens, pó e figurinhas você recebeu de visitantes nas estatísticas.': "Gift counter by type: see how many coins, items, dust and stickers you received from visitors in statistics.",
+    'Som ao salvar backup: o app toca um som discreto quando o backup automático grava a cada 10 minutos.': "Save sound: the app plays a subtle sound when automatic backup saves every 10 minutes.",
+    'Alerta de inventário cheio: aviso visual quando você acumula muitos itens na bolsa.': "Inventory full alert: visual warning when you accumulate many items in your bag."
   });
 
   var STATIC_EN = {
