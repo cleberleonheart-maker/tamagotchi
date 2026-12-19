@@ -1900,7 +1900,12 @@
         result.msg = pet.name + ' comeu ' + item.name + (item.buff && DATA.BUFFS[item.buff] ? ' • ' + DATA.BUFFS[item.buff].name + ' ativo!' : '') + '.';
         addLog(state, pet.name + ' comeu ' + item.name + '.', 'good');
         pet.message = pick(traitLines(pet, 'feed').concat(['Nhm! Estava com fome!', 'Delicioso! 😋', 'Obrigado pela comida!']));
-      } else if (item.type === 'toy') {
+      // Conquistas sazonais - comida
+      if (DATA.isEaster && DATA.isEaster(new Date())) {
+        if (item.id === 'ovo_chocolate') unlock(state, 'easter_egg');
+        if (item.id === 'abobora' || item.id === 'candy') unlock(state, 'halloween_treat');
+      }
+    } else if (item.type === 'toy') {
         pet.hunger = clamp(pet.hunger - 5, 0, 100);
         state.totals.plays += 1;
         result.msg = pet.name + ' brincou com ' + item.name + '.';

@@ -697,6 +697,12 @@
     'Receba a visita do Papai Noel no dia de Natal.': 'Receive Santa Claus visit on Christmas Day.',
     'Brinde de Ano Novo': 'New Year Toast',
     'Beba um Espumante na semana do Ano Novo.': "Drink Champagne during New Year's week.",
+    'Folião': 'Carnival Reveler',
+    'Use o acessório Confete no Carnaval.': 'Wear the Confetti accessory during Carnival.',
+    'Caça ao Ovo': 'Easter Egg Hunt',
+    'Coma um Ovo de Chocolate na Páscoa.': 'Eat a Chocolate Egg on Easter.',
+    'Doces ou Travessuras': 'Trick or Treat',
+    'Coma uma Abóbora ou Doce no Halloween.': 'Eat a Pumpkin or Candy on Halloween.',
     'Explorador': 'Explorer',
     'Vá passear 10 vezes.': 'Go for a walk 10 times.',
     'Círculo de amigos': 'Circle of friends',
@@ -995,7 +1001,8 @@
     'Contador de presentes por tipo: veja quantas moedas, itens, pó e figurinhas você recebeu de visitantes nas estatísticas.': "Gift counter by type: see how many coins, items, dust and stickers you received from visitors in statistics.",
     'Som ao salvar backup: o app toca um som discreto quando o backup automático grava a cada 10 minutos.': "Save sound: the app plays a subtle sound when automatic backup saves every 10 minutes.",
     'Alerta de inventário cheio: aviso visual quando você acumula muitos itens na bolsa.': "Inventory full alert: visual warning when you accumulate many items in your bag.",
-    'Narração sazonal: seu bichinho comenta eventos especiais (Natal, Ano Novo, Carnaval, Páscoa, Halloween e climas).': "Seasonal narration: your pet comments on special events (Christmas, New Year, Carnival, Easter, Halloween and weather)."
+    'Narração sazonal: seu bichinho comenta eventos especiais (Natal, Ano Novo, Carnaval, Páscoa, Halloween e climas).': "Seasonal narration: your pet comments on special events (Christmas, New Year, Carnival, Easter, Halloween and weather).",
+    'Conquistas sazonais: Folião (Carnaval), Caça ao Ovo (Páscoa) e Doces ou Travessuras (Halloween).': "Seasonal achievements: Carnival Reveler, Easter Egg Hunt and Trick or Treat."
   });
 
   var STATIC_EN = {
