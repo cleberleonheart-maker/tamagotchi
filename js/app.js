@@ -785,6 +785,7 @@
         onChange: function (key, value) {
           if (key === 'sound') { A.setEnabled(value); syncClock(); }
           if (key === 'music') A.setMusic(value);
+          if (key === 'christmasMusic') A.setChristmasMusic(value);
           if (key === 'ambientSound') syncClock();
           if (key === 'notifications') {
             if (value) requestNotifications();
@@ -1199,6 +1200,12 @@
       else if (info.night) ambient = 'night';
     }
     A.setAmbient(ambient);
+    // Música de natal automática durante dezembro (1-25)
+    if (state.settings.sound && state.settings.christmasMusic !== false && D.isChristmas && D.isChristmas(new Date())) {
+      A.setChristmasMusic(true);
+    } else if (!D.isChristmas || !D.isChristmas(new Date())) {
+      A.setChristmasMusic(false);
+    }
   }
 
   function onTick() {

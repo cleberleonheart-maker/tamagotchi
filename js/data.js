@@ -819,7 +819,9 @@
         'Eventos sazonais rotativos: Carnaval, Páscoa e Halloween com itens, ofertas e efeitos visuais especiais.',
         'Itens Confete, Ovo de Chocolate, Abóbora e Doce adicionados ao catálogo.',
         'Conquista Brinde de Ano Novo: desbloqueie bebendo Espumante na semana do Ano Novo.',
-        'Contador de presentes recebidos: veja quantos itens você ganhou de visitantes nas estatísticas.'
+        'Contador de presentes recebidos: veja quantos itens você ganhou de visitantes nas estatísticas.',
+        'Música de natal automática: toca "Jingle Bells" durante dezembro (pode ser desligada em Configurações).',
+        'Opção de Música de Natal em Configurações → Sons, com ativação/desativação independente.'
       ]
     },
     {
