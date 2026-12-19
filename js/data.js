@@ -365,7 +365,10 @@
     { id: 'fada', name: 'Fada madrinha', emoji: '✨', msg: 'deixou pó de figurinha', gift: { dust: 3 } },
     { id: 'amigo', name: 'Amigo da escola', emoji: '🧑‍🤝‍🧑', msg: 'veio brincar e trouxe uma figurinha', gift: { coins: 10, sticker: true } },
     { id: 'capitao', name: 'Capitão Bússola', emoji: '🧭', msg: 'contou histórias de viagem e trouxe um cartão', gift: { coins: 20, item: 'postcard', qty: 1 } },
-    { id: 'papai_noel', name: 'Papai Noel', emoji: '🎅', msg: 'deixou presentes sob o trono!', gift: { coins: 80, item: 'panettone', qty: 1 }, onlyChristmasDay: true }
+    { id: 'papai_noel', name: 'Papai Noel', emoji: '🎅', msg: 'deixou presentes sob o trono!', gift: { coins: 80, item: 'panettone', qty: 1 }, onlyChristmasDay: true },
+    { id: 'amigo_ano_novo', name: 'Amigo do Ano Novo', emoji: '🎊', msg: 'trouxe espumante e confetes!', gift: { coins: 60, item: 'champagne', qty: 1 }, onlyNewYearWeek: true },
+    { id: 'fada_ano_novo', name: 'Fada do Ano Novo', emoji: '🧚‍♀️', msg: 'deixou foguetes de celebração!', gift: { coins: 45, dust: 3, item: 'bell', qty: 1 }, onlyNewYearWeek: true },
+    { id: 'amigo_estoura_fogos', name: 'Amigo dos Fogos', emoji: '🎆', msg: 'veio estourar fogos e trouxe presentes!', gift: { coins: 70, sticker: true, item: 'cake', qty: 1 }, onlyNewYearWeek: true }
   ];
 
   var COMPANIONS = [
@@ -668,7 +671,8 @@
     { id: 'quiz', name: 'Quiz do cuidado', emoji: '🧠', desc: 'Responda perguntas rápidas sobre cuidados.', color: '#a78bfa' },
     { id: 'bubble', name: 'Bolhas em ordem', emoji: '🫧', desc: 'Estoure as bolhas na sequência certa.', color: '#67e8f9' },
     { id: 'team', name: 'Missão em equipe', emoji: '🤝', desc: 'Jogue junto com um companheiro e ganhe afinidade.', color: '#5ce0a8' },
-    { id: 'santa', name: 'Pegue o presente', emoji: '🎁', desc: 'Pegue os presentes que caem do céu antes que o tempo acabe.', color: '#ff7ba9' }
+    { id: 'santa', name: 'Pegue o presente', emoji: '🎁', desc: 'Pegue os presentes que caem do céu antes que o tempo acabe.', color: '#ff7ba9' },
+    { id: 'fireworks', name: 'Estourar fogos', emoji: '🎆', desc: 'Estoure os fogos antes que explodam no ar.', color: '#ffd700' }
   ];
 
   var SPEED_LABELS = { 1: 'Normal', 3: 'Rápida', 10: 'Turbo' };
@@ -858,7 +862,10 @@
         'Climas aleatórios com pesos: Dia ensolarado, Dia ventoso, Dia de nevoa, Tempestade, Dia nublado e Arco-íris.',
         'Novos cenários de quarto: Quarto da praia (decoração com areia, sol e maresia).',
         'Efeitos visuais animados para cada clima: raios de sol, folhas voando, neblina, relâmpagos, nuvens e arco-íris.',
-        'Missões diárias específicas para cada clima.'
+        'Missões diárias específicas para cada clima.',
+        'Visitantes temáticos de Ano Novo: durante a semana do Ano Novo (26/12 a 1/1), visitantes especiais trazem espumante, fogos e presentes de celebração.',
+        'Minigame Estourar fogos: estoure foguetes antes que explodam para ganhar moedas e XP temáticos.',
+        'Contador de presentes por tipo: veja quantas moedas, itens, pó e figurinhas você recebeu de visitantes nas estatísticas.'
       ]
     },
     {

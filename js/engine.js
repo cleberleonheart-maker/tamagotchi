@@ -563,7 +563,7 @@
       inventory: { apple: 3, soap: 1, medicine: 3, elixir: 3 },
       totals: {
         feeds: 0, plays: 0, games: 0, baths: 0, trains: 0, crafted: 0, cooked: 0, trades: 0, fished: 0,
-        gifts: 0, focus: 0, deals: 0, moments: 0, walks: 0, battles: 0, wins: 0, bosses: 0, visits: 0, santaVisits: 0, santaGifts: 0, earned: 0, checkins: 0,
+        gifts: 0, focus: 0, deals: 0, moments: 0, walks: 0, battles: 0, wins: 0, bosses: 0, visits: 0, santaVisits: 0, santaGifts: 0, giftCoins: 0, giftItems: 0, giftDust: 0, giftStickers: 0, earned: 0, checkins: 0,
         companionRequests: 0, companionStories: 0, adopted: []
       },
       achievements: {},
@@ -808,7 +808,7 @@
       if (item && quantity > 0) state.inventory[id] = quantity;
     });
     var totals = raw.totals || {};
-    ['feeds', 'plays', 'games', 'baths', 'trains', 'crafted', 'cooked', 'trades', 'fished', 'gifts', 'focus', 'deals', 'moments', 'walks', 'battles', 'wins', 'bosses', 'visits', 'santaVisits', 'santaGifts', 'earned', 'checkins', 'companionRequests', 'companionStories'].forEach(function (key) {
+    ['feeds', 'plays', 'games', 'baths', 'trains', 'crafted', 'cooked', 'trades', 'fished', 'gifts', 'focus', 'deals', 'moments', 'walks', 'battles', 'wins', 'bosses', 'visits', 'santaVisits', 'santaGifts', 'giftCoins', 'giftItems', 'giftDust', 'giftStickers', 'earned', 'checkins', 'companionRequests', 'companionStories'].forEach(function (key) {
       state.totals[key] = Math.floor(num(totals[key], 0, 0, 1000000000));
     });
     state.totals.adopted = (Array.isArray(totals.adopted) ? totals.adopted : []).filter(function (id) {
@@ -1507,11 +1507,21 @@
 
     var date = new Date(time);
     var isXmasDay = DATA.isChristmasDay && DATA.isChristmasDay(date);
+    var isNYWeek = DATA.isNewYearWeek && DATA.isNewYearWeek(date);
 
     // No dia de Natal, o Papai Noel é o visitante garantido
     if (isXmasDay) {
       var visitor = DATA.visitor('papai_noel') || pick(DATA.VISITORS);
       if (visitor.id === 'papai_noel') state.totals.santaVisits = Math.floor(num(state.totals.santaVisits, 0, 0, 1000000) + 1);
+    } else if (isNYWeek) {
+      // Durante a semana do Ano Novo, visitantes trazem presentes temáticos
+      var nyPool = DATA.VISITORS.filter(function (v) { return v.onlyNewYearWeek === true; });
+      if (nyPool.length > 0) {
+        var visitor = pick(nyPool);
+        if (visitor.id.indexOf('ano_novo') !== -1 || visitor.id.indexOf('estoura_fogos') !== -1) state.totals.santaVisits = Math.floor(num(state.totals.santaVisits, 0, 0, 1000000) + 1);
+      } else {
+        var visitor = pick(DATA.VISITORS.filter(function (v) { return !v.onlyChristmasDay; }));
+      }
     } else {
       var chance = typeof roll === 'number' ? roll : Math.random();
       if (chance > 0.35) return null;
@@ -1529,21 +1539,25 @@
       state.totals.santaGifts = Math.floor(num(state.totals.santaGifts, 0, 0, 1000000) + 1);
     }
     if (gift.coins) {
+      state.totals.giftCoins = Math.floor(num(state.totals.giftCoins, 0, 0, 1000000000) + gift.coins);
       state.coins += gift.coins;
       state.totals.earned += gift.coins;
       notes.push('+' + gift.coins + ' 🪙');
     }
     if (gift.item && DATA.item(gift.item)) {
+      state.totals.giftItems = Math.floor(num(state.totals.giftItems, 0, 0, 1000000000) + 1);
       var quantity = Math.floor(num(gift.qty, 1, 1, 20));
       state.inventory[gift.item] = (state.inventory[gift.item] || 0) + quantity;
       notes.push(quantity + 'x ' + DATA.item(gift.item).name);
     }
     if (gift.dust) {
+      state.totals.giftDust = Math.floor(num(state.totals.giftDust, 0, 0, 1000000000) + gift.dust);
       state.stickerDust += gift.dust;
       notes.push('+' + gift.dust + ' pó');
     }
     var sticker = null;
     if (gift.sticker) {
+      state.totals.giftStickers = Math.floor(num(state.totals.giftStickers, 0, 0, 1000000000) + 1);
       var missing = DATA.STICKERS.filter(function (item) { return !state.stickers[item.id]; });
       if (missing.length) {
         sticker = pick(missing);

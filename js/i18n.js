@@ -115,6 +115,8 @@
     'Jogue junto com um companheiro e ganhe afinidade.': 'Play with a companion and earn affinity.',
     'Pegue o presente': 'Catch the gift',
     'Pegue os presentes que caem do céu antes que o tempo acabe.': 'Catch the falling presents before time runs out.',
+    'Estourar fogos': 'Fireworks burst',
+    'Estoure os fogos antes que explodam no ar.': 'Pop the fireworks before they burst in the air.',
     '🎯 Desafio de hoje': '🎯 Today\'s challenge',
     '❓ Rever tutorial': '❓ Replay tutorial',
     'Fome em queda': 'Hunger dropping',
@@ -435,7 +437,13 @@
     'Capitão Bússola': 'Captain Compass',
     'contou histórias de viagem e trouxe um cartão': 'shared travel stories and brought a postcard',
     'Papai Noel': 'Santa Claus',
-    'deixou presentes sob o trono!': 'left presents under the throne!'
+    'deixou presentes sob o trono!': 'left presents under the throne!',
+    'Amigo do Ano Novo': 'New Year Friend',
+    'trouxe espumante e confetes!': 'brought champagne and confetti!',
+    'Fada do Ano Novo': 'New Year Fairy',
+    'deixou foguetes de celebração!': 'left celebration fireworks!',
+    'Amigo dos Fogos': 'Fireworks Friend',
+    'veio estourar fogos e trouxe presentes!': 'came to pop fireworks and brought presents!',
   });
 
   extend(EN, {
@@ -598,6 +606,8 @@
     'Doce natalino que alegra e alimenta.': 'Sweet Christmas treat that cheers and feeds.',
     'Espumante': 'Champagne',
     'Brilho e celebração para o Ano Novo.': 'Sparkle and celebration for New Year.',
+    'Quarto da praia': 'Beach room',
+    'Areia, sol e maresia no seu quarto.': 'Sand, sun and sea breeze in your room.',
     'Confete': 'Confetti',
     'Confetes coloridos para o Carnaval.': 'Colorful confetti for Carnival.',
     'Ovo de Chocolate': 'Chocolate Egg',
@@ -974,7 +984,10 @@
     'Climas aleatórios com pesos: Dia ensolarado, Dia ventoso, Dia de nevoa, Tempestade, Dia nublado e Arco-íris.': "Random weather with weights: Sunny day, Windy day, Foggy day, Storm, Cloudy day and Rainbow.",
     'Novos cenários de quarto: Quarto da praia (decoração com areia, sol e maresia).': "New room scenarios: Beach room (decoration with sand, sun and sea breeze).",
     'Efeitos visuais animados para cada clima: raios de sol, folhas voando, neblina, relâmpagos, nuvens e arco-íris.': "Animated visual effects for each weather: sun rays, flying leaves, fog, lightning, clouds and rainbow.",
-    'Missões diárias específicas para cada clima.': "Daily quests specific for each weather."
+    'Missões diárias específicas para cada clima.': "Daily quests specific for each weather.",
+    'Visitantes temáticos de Ano Novo: durante a semana do Ano Novo (26/12 a 1/1), visitantes especiais trazem espumante, fogos e presentes de celebração.': "New Year themed visitors: during New Year's week (Dec 26 - Jan 1), special visitors bring champagne, fireworks and celebration presents.",
+    'Minigame Estourar fogos: estoure foguetes antes que explodam para ganhar moedas e XP temáticos.': "New Year's fireworks burst minigame: pop rockets before they explode to earn coins and XP.",
+    'Contador de presentes por tipo: veja quantas moedas, itens, pó e figurinhas você recebeu de visitantes nas estatísticas.': "Gift counter by type: see how many coins, items, dust and stickers you received from visitors in statistics."
   });
 
   var STATIC_EN = {
