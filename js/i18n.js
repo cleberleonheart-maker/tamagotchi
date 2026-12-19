@@ -139,6 +139,8 @@
     'Sons de ações e conquistas': 'Sounds for actions and achievements',
     'Música ambiente': 'Background music',
     'Melodia suave em segundo plano': 'Soft melody in the background',
+    'Música de Natal': 'Christmas music',
+    'Melodia natalina automática em dezembro': 'Automatic Christmas melody in December',
     'Sons do clima': 'Weather sounds',
     'Chuva, neve e noite em segundo plano': 'Rain, snow and night in the background',
     'Notificações': 'Notifications',
@@ -952,7 +954,9 @@
     'Eventos sazonais rotativos: Carnaval, Páscoa e Halloween com itens, ofertas e efeitos visuais especiais.': "Rotating seasonal events: Carnival, Easter and Halloween with items, offers and special visual effects.",
     'Itens Confete, Ovo de Chocolate, Abóbora e Doce adicionados ao catálogo.': "Items Confetti, Chocolate Egg, Pumpkin and Candy added to the catalog.",
     'Conquista Brinde de Ano Novo: desbloqueie bebendo Espumante na semana do Ano Novo.': "New Year Toast achievement: unlock by drinking Champagne during New Year's week.",
-    'Contador de presentes recebidos: veja quantos itens você ganhou de visitantes nas estatísticas.': "Gifts received counter: see how many items you got from visitors in statistics."
+    'Contador de presentes recebidos: veja quantos itens você ganhou de visitantes nas estatísticas.': "Gifts received counter: see how many items you got from visitors in statistics.",
+    'Música de natal automática: toca "Jingle Bells" durante dezembro (pode ser desligada em Configurações).': "Automatic Christmas music: plays \\\"Jingle Bells\\\" during December (can be turned off in Settings).",
+    'Opção de Música de Natal em Configurações → Sons, com ativação/desativação independente.': "Christmas music option in Settings → Sounds, with independent enable/disable."
   });
 
   var STATIC_EN = {

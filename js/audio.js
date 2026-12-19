@@ -9,6 +9,23 @@
   var ambientMode = 'none';
   var ambientNodes = [];
   var noiseBuffer = null;
+  var christmasMusicEnabled = false;
+  var christmasMusicTimer = null;
+  var christmasNoteIndex = 0;
+
+  var CHRISTMAS_MELODY = [
+    { f: 659.25, d: 0.3 }, { f: 659.25, d: 0.3 }, { f: 659.25, d: 0.6 },
+    { f: 659.25, d: 0.3 }, { f: 659.25, d: 0.3 }, { f: 659.25, d: 0.6 },
+    { f: 659.25, d: 0.3 }, { f: 783.99, d: 0.3 }, { f: 523.25, d: 0.3 }, { f: 587.33, d: 0.6 },
+    { f: 523.25, d: 0.3 },
+    { f: 587.33, d: 0.3 }, { f: 587.33, d: 0.3 }, { f: 587.33, d: 0.3 },
+    { f: 587.33, d: 0.3 }, { f: 587.33, d: 0.3 }, { f: 587.33, d: 0.2 }, { f: 587.33, d: 0.2 },
+    { f: 659.25, d: 0.3 }, { f: 659.25, d: 0.3 }, { f: 659.25, d: 0.3 },
+    { f: 659.25, d: 0.25 }, { f: 659.25, d: 0.25 },
+    { f: 783.99, d: 0.3 }, { f: 783.99, d: 0.3 }, { f: 783.99, d: 0.3 },
+    { f: 698.46, d: 0.3 }, { f: 698.46, d: 0.3 },
+    { f: 659.25, d: 0.3 }, { f: 587.33, d: 0.4 }, { f: 523.25, d: 0.8 }
+  ];
 
   var PRESETS = {
     click: [{ f: 520, d: 0.06, t: 'square', v: 0.05 }],
@@ -74,12 +91,30 @@
     noteIndex += 1;
   }
 
+  function christmasMusicStep() {
+    if (!christmasMusicEnabled || !enabled) return;
+    var ctx = getContext();
+    if (!ctx) return;
+    var note = CHRISTMAS_MELODY[christmasNoteIndex % CHRISTMAS_MELODY.length];
+    tone(ctx, { f: note.f, d: note.d, t: 'triangle', v: 0.03 });
+    christmasNoteIndex += 1;
+  }
+
   function setMusic(value) {
     musicEnabled = !!value;
     if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
     if (musicEnabled) {
       musicStep();
       musicTimer = setInterval(musicStep, 520);
+    }
+  }
+
+  function setChristmasMusic(value) {
+    christmasMusicEnabled = !!value;
+    if (christmasMusicTimer) { clearInterval(christmasMusicTimer); christmasMusicTimer = null; }
+    if (christmasMusicEnabled) {
+      christmasMusicStep();
+      christmasMusicTimer = setInterval(christmasMusicStep, 500);
     }
   }
 
@@ -154,9 +189,10 @@
     play: play,
     setEnabled: function (value) {
       enabled = !!value;
-      if (!enabled) { setMusic(false); setAmbient('none'); }
+      if (!enabled) { setMusic(false); setChristmasMusic(false); setAmbient('none'); }
     },
     setMusic: setMusic,
+    setChristmasMusic: setChristmasMusic,
     setAmbient: setAmbient,
     unlock: function () { getContext(); }
   };

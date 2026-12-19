@@ -555,6 +555,7 @@
         speed: 3, theme: 'auto', contrast: 'normal', fontSize: 'normal', reduceMotion: false, visualCues: true, vibration: true,
         narration: false, narrationRate: 1, narrationVoice: 'default',
         language: 'pt', palette: 'classic', backgroundNotifications: false,
+        christmasMusic: true,
         shortcuts: { feed: 'Space', shop: 'KeyC', games: 'KeyJ', help: 'Slash' }
       },
       lastExportAt: 0,

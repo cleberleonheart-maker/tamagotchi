@@ -1751,6 +1751,7 @@
     var rows = [
       { key: 'sound', icon: '🔊', title: 'Efeitos sonoros', sub: 'Sons de ações e conquistas' },
       { key: 'music', icon: '🎵', title: 'Música ambiente', sub: 'Melodia suave em segundo plano' },
+      { key: 'christmasMusic', icon: '🎄', title: 'Música de Natal', sub: 'Melodia natalina automática em dezembro' },
       { key: 'ambientSound', icon: '🌦️', title: 'Sons do clima', sub: 'Chuva, neve e noite em segundo plano' },
       { key: 'notifications', icon: '🔔', title: 'Notificações', sub: 'Avisos quando precisar de cuidados' },
       { key: 'backgroundNotifications', icon: '📡', title: 'Notificações em segundo plano', sub: 'Avisos mesmo com o app fechado (quando suportado)' },
