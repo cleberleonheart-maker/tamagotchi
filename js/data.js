@@ -867,7 +867,8 @@
         'Minigame Estourar fogos: estoure foguetes antes que explodam para ganhar moedas e XP temáticos.',
         'Contador de presentes por tipo: veja quantas moedas, itens, pó e figurinhas você recebeu de visitantes nas estatísticas.',
         'Som ao salvar backup: o app toca um som discreto quando o backup automático grava a cada 10 minutos.',
-        'Alerta de inventário cheio: aviso visual quando você acumula muitos itens na bolsa.'
+        'Alerta de inventário cheio: aviso visual quando você acumula muitos itens na bolsa.',
+        'Narração sazonal: seu bichinho comenta eventos especiais (Natal, Ano Novo, Carnaval, Páscoa, Halloween e climas).'
       ]
     },
     {
