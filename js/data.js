@@ -653,7 +653,10 @@
     { id: 'friend_3', name: 'Círculo de amigos', emoji: '🤝', desc: 'Receba 3 companheiros diferentes.' },
     { id: 'request_5', name: 'Amigo confiável', emoji: '✅', desc: 'Conclua 5 pedidos de companheiros.' },
     { id: 'story_3', name: 'Histórias compartilhadas', emoji: '📖', desc: 'Desbloqueie 3 histórias de amizade.' },
-    { id: 'espumante', name: 'Brinde de Ano Novo', emoji: '🍾', desc: 'Beba um Espumante na semana do Ano Novo.' }
+    { id: 'espumante', name: 'Brinde de Ano Novo', emoji: '🍾', desc: 'Beba um Espumante na semana do Ano Novo.' },
+    { id: 'carnaval_hat', name: 'Folião', emoji: '🎭', desc: 'Use o acessório Confete no Carnaval.' },
+    { id: 'easter_egg', name: 'Caça ao Ovo', emoji: '🍫', desc: 'Coma um Ovo de Chocolate na Páscoa.' },
+    { id: 'halloween_treat', name: 'Doces ou Travessuras', emoji: '🎃', desc: 'Coma uma Abóbora ou Doce no Halloween.' }
   ];
 
   var MOODS = [
@@ -869,7 +872,8 @@
         'Contador de presentes por tipo: veja quantas moedas, itens, pó e figurinhas você recebeu de visitantes nas estatísticas.',
         'Som ao salvar backup: o app toca um som discreto quando o backup automático grava a cada 10 minutos.',
         'Alerta de inventário cheio: aviso visual quando você acumula muitos itens na bolsa.',
-        'Narração sazonal: seu bichinho comenta eventos especiais (Natal, Ano Novo, Carnaval, Páscoa, Halloween e climas).'
+        'Narração sazonal: seu bichinho comenta eventos especiais (Natal, Ano Novo, Carnaval, Páscoa, Halloween e climas).',
+        'Conquistas sazonais: Folião (Carnaval), Caça ao Ovo (Páscoa) e Doces ou Travessuras (Halloween).'
       ]
     },
     {
