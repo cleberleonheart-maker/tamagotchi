@@ -289,14 +289,28 @@
     if (!layer || layer.dataset.stormLightning) return;
     layer.dataset.stormLightning = '1';
     var html = '';
-    for (var i = 0; i < 6; i += 1) {
-      var sTop = Math.round(-20 + Math.random() * 100);
-      var sLeft = Math.round(Math.random() * 100);
-      var sDuration = (0.4 + Math.random() * 0.6).toFixed(2);
-      var sDelay = (Math.random() * 8).toFixed(2);
-      html += '<span class="storm-lightning" style="top:' + sTop + 'px;left:' + sLeft + '%;width:100%;height:40px;' +
-        'opacity:' + (0.3 + Math.random() * 0.4).toFixed(2) +
-        ';animation-duration:' + sDuration + 's;animation-delay:-' + sDelay + 's"></span>';
+    for (var i = 0; i < 8; i += 1) {
+      var boltTop = Math.round(0 + Math.random() * 60);
+      var boltLeft = Math.round(Math.random() * 100);
+      var boltWidth = (2 + Math.random() * 4).toFixed(1);
+      var boltHeight = (40 + Math.random() * 80).toFixed(0);
+      var boltDuration = (0.6 + Math.random() * 1.0).toFixed(2);
+      var boltDelay = (Math.random() * 10).toFixed(2);
+      var boltLeftEnd = (boltLeft + (Math.random() * 40 - 20)).toFixed(0);
+      var boltTopEnd = (boltTop + Math.random() * 60).toFixed(0);
+      html += '<span class="storm-bolt" style="left:' + boltLeft + '%;top:' + boltTop + '%;width:' + boltWidth +
+        'px;height:' + boltHeight + 'px;opacity:' + (0.6 + Math.random() * 0.4).toFixed(2) +
+        ';animation-duration:' + boltDuration + 's;animation-delay:-' + boltDelay + 's;' +
+        'transform-origin:' + boltLeft + '% ' + boltTop + '%;' +
+        'clip-path:polygon(0 0,' + boltLeftEnd + '% ' + boltTopEnd + '%,' + (boltLeftEnd + 5) + '% ' + (boltTopEnd + 5) + '%,5% 100%);' +
+        'animation-name:boltStrike,stormFlash;"></span>';
+    }
+    // Flash branco intenso que ilumina a tela toda
+    for (var j = 0; j < 4; j += 1) {
+      var fDuration = (0.5 + Math.random() * 1.0).toFixed(2);
+      var fDelay = (Math.random() * 9).toFixed(2);
+      html += '<span class="storm-lightning" style="top:0;left:0;width:100%;height:100%;' +
+        'animation-duration:' + fDuration + 's;animation-delay:-' + fDelay + 's;"></span>';
     }
     layer.innerHTML = html;
   }
