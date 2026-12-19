@@ -19,7 +19,7 @@ test('o app abre, adota um bichinho e mostra cuidados', async ({ page }) => {
   await adopt(page);
   await expect(page.locator('.actions-grid')).toBeVisible();
   await expect(page.locator('.action-btn').first()).toBeVisible();
-  await expect(page.locator('#gamesList .game-row')).toHaveCount(8);
+  await expect(page.locator('#gamesList .game-row')).toHaveCount(9);
 });
 
 test('o idioma da interface pode ser trocado para inglês', async ({ page }) => {
