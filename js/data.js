@@ -873,7 +873,8 @@
         'Som ao salvar backup: o app toca um som discreto quando o backup automático grava a cada 10 minutos.',
         'Alerta de inventário cheio: aviso visual quando você acumula muitos itens na bolsa.',
         'Narração sazonal: seu bichinho comenta eventos especiais (Natal, Ano Novo, Carnaval, Páscoa, Halloween e climas).',
-        'Conquistas sazonais: Folião (Carnaval), Caça ao Ovo (Páscoa) e Doces ou Travessuras (Halloween).'
+        'Conquistas sazonais: Folião (Carnaval), Caça ao Ovo (Páscoa) e Doces ou Travessuras (Halloween).',
+        'Presentes compartilhados: gere um código de item para enviar a outro dispositivo e receba presentes de outros jogadores.',
       ]
     },
     {

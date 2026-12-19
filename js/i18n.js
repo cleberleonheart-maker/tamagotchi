@@ -234,6 +234,15 @@
     'Não foi possível ler o código.': 'Could not read the code.',
     'Dica: exporte um backup para proteger seu progresso.': 'Tip: export a backup to protect your progress.',
     'Som ativado 🔊': 'Sound on 🔊',
+    '🎁 Presentear item': '🎁 Gift item',
+    'Gere um código para enviar este item a outro dispositivo.': 'Generate a code to send this item to another device.',
+    'Item': 'Item',
+    'Quantidade': 'Quantity',
+    'Código do presente': 'Gift code',
+    'Envie este código para outra pessoa. Ela pode importar o item em seu TamaVida.': 'Send this code to another person. They can import the item in their TamaVida.',
+    '🎁 Receber presente': '🎁 Receive gift',
+    'Cole o código do presente recebido para importar o item.': 'Paste the received gift code to import the item.',
+    'Não foi possível ler o código do presente.': 'Could not read the gift code.',
     'Som desativado 🔇': 'Sound off 🔇',
     'Notificações ativadas!': 'Notifications enabled!',
     '🐾 TamaVida precisa de você': '🐾 TamaVida needs you',
@@ -1002,7 +1011,8 @@
     'Som ao salvar backup: o app toca um som discreto quando o backup automático grava a cada 10 minutos.': "Save sound: the app plays a subtle sound when automatic backup saves every 10 minutes.",
     'Alerta de inventário cheio: aviso visual quando você acumula muitos itens na bolsa.': "Inventory full alert: visual warning when you accumulate many items in your bag.",
     'Narração sazonal: seu bichinho comenta eventos especiais (Natal, Ano Novo, Carnaval, Páscoa, Halloween e climas).': "Seasonal narration: your pet comments on special events (Christmas, New Year, Carnival, Easter, Halloween and weather).",
-    'Conquistas sazonais: Folião (Carnaval), Caça ao Ovo (Páscoa) e Doces ou Travessuras (Halloween).': "Seasonal achievements: Carnival Reveler, Easter Egg Hunt and Trick or Treat."
+    'Conquistas sazonais: Folião (Carnaval), Caça ao Ovo (Páscoa) e Doces ou Travessuras (Halloween).': "Seasonal achievements: Carnival Reveler, Easter Egg Hunt and Trick or Treat.",
+    'Presentes compartilhados: gere um código de item para enviar a outro dispositivo e receba presentes de outros jogadores.': "Shared gifts: generate an item code to send to another device and receive gifts from other players."
   });
 
   var STATIC_EN = {

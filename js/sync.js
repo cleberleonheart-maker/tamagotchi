@@ -214,4 +214,72 @@
     compress: compress,
     decompress: decompress
   };
+
+  // ---- Sistema de presentes compartilhados ----
+  var GIFT_PREFIX = 'GIFT1-';
+
+  function bytesOfGiftText(text) {
+    if (global.TextEncoder) return Array.prototype.slice.call(new global.TextEncoder().encode(text));
+    var encoded = encodeURIComponent(text);
+    var bytes = [];
+    for (var i = 0; i < encoded.length; i += 1) {
+      if (encoded[i] === '%') {
+        bytes.push(parseInt(encoded.slice(i + 1, i + 3), 16));
+        i += 2;
+      } else bytes.push(encoded.charCodeAt(i));
+    }
+    return bytes;
+  }
+
+  function textOfGiftBytes(bytes) {
+    if (global.TextDecoder) return new global.TextDecoder().decode(new Uint8Array(bytes));
+    var encoded = bytes.map(function (byte) {
+      return '%' + byte.toString(16).padStart(2, '0');
+    }).join('');
+    return decodeURIComponent(encoded);
+  }
+
+  function toBase64UrlBytes(bytes) {
+    var binary = '';
+    for (var i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]);
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function fromBase64UrlBytes(value) {
+    var normalized = String(value).replace(/-/g, '+').replace(/_/g, '/');
+    while (normalized.length % 4) normalized += '=';
+    var binary = atob(normalized);
+    var bytes = [];
+    for (var i = 0; i < binary.length; i += 1) bytes.push(binary.charCodeAt(i));
+    return bytes;
+  }
+
+  function encodeGift(itemId, itemName, itemQty) {
+    if (!itemId) return '';
+    var payload = JSON.stringify([itemId, itemName || '', itemQty || 1]);
+    return GIFT_PREFIX + toBase64UrlBytes(compress(bytesOfGiftText(payload)));
+  }
+
+  function decodeGift(code) {
+    try {
+      var text = String(code || '').trim();
+      if (text.indexOf(GIFT_PREFIX) === 0) text = text.slice(GIFT_PREFIX.length);
+      text = text.replace(/\s+/g, '');
+      if (!text || !/^[A-Za-z0-9_-]+$/.test(text)) return null;
+      var json = textOfGiftBytes(decompress(fromBase64UrlBytes(text)));
+      var parts = JSON.parse(json);
+      if (!Array.isArray(parts) || parts.length < 1 || !parts[0]) return null;
+      return {
+        itemId: parts[0],
+        itemName: parts[1] || '',
+        itemQty: Math.floor(num(parts[2], 1, 1, 99)) || 1
+      };
+    } catch (error) {
+      return null;
+    }
+  }
+
+  global.TamaSync.encodeGift = encodeGift;
+  global.TamaSync.decodeGift = decodeGift;
+  global.TamaSync.GIFT_PREFIX = GIFT_PREFIX;
 })(window);
