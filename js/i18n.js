@@ -592,6 +592,8 @@
     'Uma lembrança dos passeios e dos amigos.': 'A memory of walks and friends.',
     'Panetone': 'Panettone',
     'Doce natalino que alegra e alimenta.': 'Sweet Christmas treat that cheers and feeds.',
+    'Espumante': 'Champagne',
+    'Brilho e celebração para o Ano Novo.': 'Sparkle and celebration for New Year.',
     'Chapéu de Natal': 'Santa hat',
     'Chapéu de papai noel. Aparece automaticamente no Natal.': "Santa's hat. Appears automatically during Christmas."
   });
@@ -925,6 +927,7 @@
     'Ofertas especiais de Natal na loja: Panetone -50%, Bolo -40% e Leite -30%.': "Special Christmas offers in the shop: Panettone -50%, Cake -40% and Milk -30%.",
     'Novo minigame de Natal: Pegue o presente, pegue os presentes que caem do céu antes que o tempo acabe.': "New Christmas minigame: Catch the gift, catch the presents falling from the sky before time runs out.",
     'Semana do Ano Novo (26/12 a 1/1): moedas em dobro em todas as ações.': "New Year's week (Dec 26 - Jan 1): double coins on all actions.",
+    'Semana do Ano Novo (26/12 a 1/1): moedas em dobro, ofertas especiais de Espumante e fogos de artifício no ar.': "New Year's week (Dec 26 - Jan 1): double coins, special Champagne offers, and fireworks in the air.",
     'Item Panetone adicionado ao catálogo e traduzido para inglês.': 'Panettone item added to the catalog and translated to English.',
     'CI com GitHub Actions: roda testes e faz deploy automático para o GitHub Pages a cada push na main.': 'CI with GitHub Actions: runs tests and automatically deploys to GitHub Pages on every push to main.',
     'Visita do Papai Noel no dia 25/12: ele chega ao trono deixando presentes (moedas e panetone) com animação de flocos de neve.': "Santa Claus visit on Dec 25: he arrives at the throne leaving presents (coins and panettone) with snowflake animation.",
