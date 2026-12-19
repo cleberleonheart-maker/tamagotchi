@@ -1553,6 +1553,7 @@
     addMoment(state, 'Visita de ' + visitor.name, notes.join(' • '));
     addLog(state, '👋 ' + visitor.name + ' ' + visitor.msg + ': ' + notes.join(', '), 'good');
     unlock(state, 'visitor_1');
+    if (visitor.id === 'papai_noel') unlock(state, 'santa_visit');
     checkAchievements(state, pet);
     return { visitor: visitor, notes: notes, sticker: sticker, companion: companionInfo };
   }
