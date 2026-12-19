@@ -268,6 +268,64 @@
     return celebrating;
   }
 
+  function seasonalMessage(eventId) {
+    var messages = {
+      natal: [
+        '🎄 Feliz Natal! Que dia especial!',
+        '🎅 Papai Noel passou por aqui! Que surpresa!',
+        '🎁 Adoro presente de Natal! Obrigado!',
+        '🍪 Vou deixar um biscoito para o Papai Noel.'
+      ],
+      ano_novo: [
+        '🎆 Feliz Ano Novo! Que venha um ano cheio de cuidados!',
+        '🥂 Brinde comigo! Espumante é delicioso!',
+        '🎇 Que fogos bonitos! Adoro essa festa!',
+        '🎊 Ano novo, cuidados novos! Vamos lá!'
+      ],
+      carnaval: [
+        '🎭 Carnaval! Que fantasia eu vou usar?',
+        '🎊 Confete por todos os lados! Muito divertido!',
+        '🎉 Carnaval é a melhor época do ano!',
+        '💃 Vamos dançar o carnaval juntos!'
+      ],
+      pascoa: [
+        '🐰 Feliz Páscoa! Onde estão os ovos de chocolate?',
+        '🍫 Adoro ovos de chocolate! Mais um, por favor!',
+        '🐣 Coelhinho da Páscoa, deixa um presente para mim!',
+        '🌷 Páscoa é uma época tão doce!'
+      ],
+      halloween: [
+        '🎃 Feliz Halloween! Doces ou travessuras!',
+        '👻 Cuidado com os fantasmas! Só brincando!',
+        '🍬 Doces de Halloween são os melhores!',
+        '🦇 Uhuuu! Adoro essa noite assustadora!'
+      ],
+      chuva: [
+        '🌧️ Chuva! Que dia perfeito para ficar dentro de casa.',
+        '🛁 Choveu! Hora de um banho quentinho.',
+        '☔ Não gosto de molhar as patinhas...'
+      ],
+      neve: [
+        '❄️ Neve! Como é bonito cair do céu!',
+        '🧣 Que frio! Preciso de um cachecol quente.',
+        '⛄ Vamos fazer um boneco de neve?'
+      ],
+      festival: [
+        '🎪 Festival de jogos! Vou ganhar muitas moedas!',
+        '🎮 Jogos o dia todo! Isso é diversão!',
+        '🎯 Vou conquistar todos os prêmios do festival!'
+      ],
+      lua: [
+        '🌕 Lua cheia! Que noite mágica!',
+        '🌙 Adoro dormir sob a luz da lua.',
+        '✨ A lua está tão brilhante esta noite!'
+      ]
+    };
+    var list = messages[eventId];
+    if (!list) return null;
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
   function activeBuffs(state, timestamp) {
     var time = timestamp || now();
     var result = [];
@@ -1622,6 +1680,8 @@
       var personality = DATA.personality(pet.personalityId);
       var path = DATA.path(pet.path);
       var skills = skillEffects(pet);
+      var seasonal = seasonalMessage(event.id);
+      if (seasonal) pet.message = seasonal;
       function decay(key, base, factor) {
         var reduction = (1 - (bonus[key] || 0)) * buffFactor(state, key, time) * (1 - (skills[key + 'Decay'] || 0));
         var eventFactor = (event.effect && event.effect[key]) || 1;
