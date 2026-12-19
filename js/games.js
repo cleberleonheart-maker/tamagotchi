@@ -258,6 +258,75 @@
     startTimer(parts, 20, 16, function () { return Math.min(score, 16); });
   }
 
+  function playFireworks(token, parts) {
+    var rockets = [];
+    var spawned = 0;
+    var maxSpawn = 16;
+    var score = 0;
+    parts.arena.style.cursor = 'crosshair';
+
+    function launch() {
+      if (!alive(token) || spawned >= maxSpawn) return;
+      spawned += 1;
+      var node = el('button', 'firework-rocket', '🚀');
+      node.type = 'button';
+      node.setAttribute('aria-label', 'Estourar foguete');
+      var width = parts.arena.clientWidth || 320;
+      var x = Math.max(10, Math.random() * Math.max(10, width - 70));
+      var speed = 120 + Math.random() * 80 + spawned * 4;
+      node.style.left = x + 'px';
+      node.style.top = '110%';
+      var item = { node: node, y: 110, speed: speed, dead: false, exploded: false };
+      node.addEventListener('click', function () { burst(item); });
+      parts.arena.appendChild(node);
+      rockets.push(item);
+    }
+
+    function burst(item) {
+      if (!alive(token) || item.dead || item.exploded) return;
+      item.exploded = true;
+      score += 1;
+      setScore(parts, score);
+      item.node.textContent = '💥';
+      item.node.style.fontSize = '28px';
+      if (global.TamaAudio) global.TamaAudio.play('coin');
+      setTimeout(function () { item.dead = true; item.node.remove(); }, 600);
+    }
+
+    keyHandler = function (event) {
+      if (!alive(token)) return;
+      if (event.key === 'Escape') { /* ignora escape para não fechar durante o jogo */ }
+    };
+
+    var spawnTimer = setInterval(launch, 800);
+    addCleanup(function () { clearInterval(spawnTimer); });
+
+    var lastFrame = performance.now();
+    function frame(time) {
+      if (!alive(token)) return;
+      var dt = Math.min(0.05, (time - lastFrame) / 1000);
+      lastFrame = time;
+      var floor = parts.arena.clientHeight;
+      rockets.forEach(function (item) {
+        if (item.dead) return;
+        item.y -= item.speed * dt;
+        item.node.style.top = item.y + '%';
+        if (item.y <= 10 && !item.exploded) {
+          burst(item);
+        }
+        if (item.y < -20) {
+          item.dead = true;
+          item.node.remove();
+        }
+      });
+      rockets = rockets.filter(function (item) { return !item.dead; });
+      rafId = requestAnimationFrame(frame);
+    }
+    launch();
+    rafId = requestAnimationFrame(frame);
+    startTimer(parts, 20, 16, function () { return Math.min(score, 16); });
+  }
+
   function playTap(token, parts) {
     var grid = el('div', 'tap-grid');
     parts.arena.appendChild(grid);
@@ -703,7 +772,8 @@
       quiz: ' Mouse/toque: escolha uma resposta. Teclado: teclas 1 a 3.',
       bubble: ' Mouse/toque: clique na bolha certa. Teclado: teclas 1 a 9.',
       team: ' Mouse/toque: escolha a tarefa pedida. Teclado: teclas 1 a 3.',
-      santa: ' Mouse/toque: clique nos presentes. Teclado: ← → para escolher, Enter para pegar.'
+      santa: ' Mouse/toque: clique nos presentes. Teclado: ← → para escolher, Enter para pegar.',
+      fireworks: ' Mouse/toque: clique nos foguetes antes que explodam.'
     };
     var seconds = id === 'memory' ? 45 : id === 'quiz' ? 30 : id === 'bubble' || id === 'team' || id === 'santa' ? 20 : 20;
     var parts = shell(definition.emoji + ' ' + definition.name, definition.desc + (hints[id] || ''), seconds);
@@ -715,6 +785,7 @@
     else if (id === 'bubble') playBubble(token, parts);
     else if (id === 'team') playTeam(token, parts, options);
     else if (id === 'santa') playSanta(token, parts);
+    else if (id === 'fireworks') playFireworks(token, parts);
     else { close(); return false; }
     if (parts.arena.focus) parts.arena.focus();
     return true;
