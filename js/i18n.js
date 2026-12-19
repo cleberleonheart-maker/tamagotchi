@@ -588,6 +588,8 @@
     'Um som alegre que anima e cansa menos.': 'A cheerful sound that lifts the mood and tires less.',
     'Concha brilhante': 'Shiny shell',
     'Um brilho do mar para enfeitar o quarto.': 'A sparkle from the sea to decorate the room.',
+    'Quarto da praia': 'Beach room',
+    'Areia, sol e maresia no seu quarto.': 'Sand, sun and sea breeze in your room.',
     'Fruta do bosque': 'Forest berry',
     'Pequena, doce e cheia de energia.': 'Small, sweet and full of energy.',
     'Cartão postal': 'Postcard',
@@ -757,6 +759,18 @@
     'Dormir recupera 30% mais energia.': 'Sleeping restores 30% more energy.',
     'Dia nevado': 'Snowy day',
     'A energia cai 30% mais rápido e passeios rendem 25% menos.': 'Energy falls 30% faster and walks give 25% less.',
+    'Dia ensolarado': 'Sunny day',
+    'Felicidade e energia duram mais.': 'Happiness and energy last longer.',
+    'Dia ventoso': 'Windy day',
+    'Higiene cai mais devagar e minigames pagam +10%.': 'Hygiene falls slower and minigames pay +10% coins.',
+    'Dia de nevoa': 'Foggy day',
+    'Passeios rendem 25% menos e batalhas são mais difíceis.': 'Walks give 25% less and battles are harder.',
+    'Tempestade': 'Storm',
+    'Energia cai mais rápido e batalhas causam +25% mais dano.': 'Energy falls faster and battles deal 25% more damage.',
+    'Dia nublado': 'Cloudy day',
+    'Sono mais tranquilo e fome cai mais devagar.': 'Sleep is calmer and hunger falls slower.',
+    'Arco-íris': 'Rainbow',
+    'Sorte dupla: moedas +20% e felicidade +20%.': 'Double luck: +20% coins and +20% happiness.',
     'Carnaval': 'Carnival',
     'Confetes no ar e minigames pagam +50% de moedas.': 'Confetti in the air and minigames pay +50% coins.',
     'Páscoa': 'Easter',
@@ -956,7 +970,11 @@
     'Conquista Brinde de Ano Novo: desbloqueie bebendo Espumante na semana do Ano Novo.': "New Year Toast achievement: unlock by drinking Champagne during New Year's week.",
     'Contador de presentes recebidos: veja quantos itens você ganhou de visitantes nas estatísticas.': "Gifts received counter: see how many items you got from visitors in statistics.",
     'Música de natal automática: toca "Jingle Bells" durante dezembro (pode ser desligada em Configurações).': "Automatic Christmas music: plays \\\"Jingle Bells\\\" during December (can be turned off in Settings).",
-    'Opção de Música de Natal em Configurações → Sons, com ativação/desativação independente.': "Christmas music option in Settings → Sounds, with independent enable/disable."
+    'Opção de Música de Natal em Configurações → Sons, com ativação/desativação independente.': "Christmas music option in Settings → Sounds, with independent enable/disable.",
+    'Climas aleatórios com pesos: Dia ensolarado, Dia ventoso, Dia de nevoa, Tempestade, Dia nublado e Arco-íris.': "Random weather with weights: Sunny day, Windy day, Foggy day, Storm, Cloudy day and Rainbow.",
+    'Novos cenários de quarto: Quarto da praia (decoração com areia, sol e maresia).': "New room scenarios: Beach room (decoration with sand, sun and sea breeze).",
+    'Efeitos visuais animados para cada clima: raios de sol, folhas voando, neblina, relâmpagos, nuvens e arco-íris.': "Animated visual effects for each weather: sun rays, flying leaves, fog, lightning, clouds and rainbow.",
+    'Missões diárias específicas para cada clima.': "Daily quests specific for each weather."
   });
 
   var STATIC_EN = {

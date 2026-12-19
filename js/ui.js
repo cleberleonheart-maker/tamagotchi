@@ -228,6 +228,112 @@
     layer.innerHTML = html;
   }
 
+  function renderSunnyRays() {
+    var layer = document.getElementById('weatherLayer');
+    if (!layer || layer.dataset.sunnyRays) return;
+    layer.dataset.sunnyRays = '1';
+    var html = '';
+    for (var i = 0; i < 12; i += 1) {
+      var rTop = Math.round(-30 + Math.random() * 100);
+      var rLeft = Math.round(Math.random() * 100);
+      var rSize = (20 + Math.random() * 30).toFixed(0);
+      var rDuration = (3 + Math.random() * 3).toFixed(2);
+      var rDelay = (Math.random() * 5).toFixed(2);
+      html += '<span class="sunny-ray" style="top:' + rTop + 'px;left:' + rLeft + '%;width:' + rSize +
+        'px;height:' + rSize + 'px;opacity:' + (0.4 + Math.random() * 0.3).toFixed(2) +
+        ';animation-duration:' + rDuration + 's;animation-delay:-' + rDelay + 's"></span>';
+    }
+    layer.innerHTML = html;
+  }
+
+  function renderWindyLeaves() {
+    var layer = document.getElementById('weatherLayer');
+    if (!layer || layer.dataset.windyLeaves) return;
+    layer.dataset.windyLeaves = '1';
+    var html = '';
+    var leafEmojis = ['🍃', '🍂', '🍁', '🌾'];
+    for (var i = 0; i < 15; i += 1) {
+      var lTop = Math.round(-40 + Math.random() * 300);
+      var lLeft = Math.round(Math.random() * 100);
+      var lSize = (14 + Math.random() * 16).toFixed(0);
+      var lDuration = (2 + Math.random() * 2).toFixed(2);
+      var lDelay = (Math.random() * 4).toFixed(2);
+      var emoji = leafEmojis[Math.floor(Math.random() * leafEmojis.length)];
+      html += '<span class="windy-leaf" style="top:' + lTop + 'px;left:' + lLeft + '%;font-size:' + lSize +
+        'px;opacity:' + (0.6 + Math.random() * 0.4).toFixed(2) +
+        ';animation-duration:' + lDuration + 's;animation-delay:-' + lDelay + 's"></span>';
+    }
+    layer.innerHTML = html;
+  }
+
+  function renderFog() {
+    var layer = document.getElementById('weatherLayer');
+    if (!layer || layer.dataset.fog) return;
+    layer.dataset.fog = '1';
+    var html = '';
+    for (var i = 0; i < 8; i += 1) {
+      var fTop = Math.round(60 + Math.random() * 120);
+      var fLeft = Math.round(Math.random() * 100);
+      var fSize = (80 + Math.random() * 60).toFixed(0);
+      var fDuration = (8 + Math.random() * 8).toFixed(2);
+      var fDelay = (Math.random() * 6).toFixed(2);
+      html += '<span class="fog" style="top:' + fTop + 'px;left:' + fLeft + '%;width:' + fSize +
+        'px;height:' + fSize + 'px;opacity:' + (0.15 + Math.random() * 0.15).toFixed(2) +
+        ';animation-duration:' + fDuration + 's;animation-delay:-' + fDelay + 's"></span>';
+    }
+    layer.innerHTML = html;
+  }
+
+  function renderStormLightning() {
+    var layer = document.getElementById('weatherLayer');
+    if (!layer || layer.dataset.stormLightning) return;
+    layer.dataset.stormLightning = '1';
+    var html = '';
+    for (var i = 0; i < 6; i += 1) {
+      var sTop = Math.round(-20 + Math.random() * 100);
+      var sLeft = Math.round(Math.random() * 100);
+      var sDuration = (0.4 + Math.random() * 0.6).toFixed(2);
+      var sDelay = (Math.random() * 8).toFixed(2);
+      html += '<span class="storm-lightning" style="top:' + sTop + 'px;left:' + sLeft + '%;width:100%;height:40px;' +
+        'opacity:' + (0.3 + Math.random() * 0.4).toFixed(2) +
+        ';animation-duration:' + sDuration + 's;animation-delay:-' + sDelay + 's"></span>';
+    }
+    layer.innerHTML = html;
+  }
+
+  function renderCloudySkies() {
+    var layer = document.getElementById('weatherLayer');
+    if (!layer || layer.dataset.cloudySkies) return;
+    layer.dataset.cloudySkies = '1';
+    var html = '';
+    for (var i = 0; i < 6; i += 1) {
+      var cTop = Math.round(10 + Math.random() * 80);
+      var cLeft = Math.round(Math.random() * 100);
+      var cSize = (60 + Math.random() * 40).toFixed(0);
+      var cDuration = (10 + Math.random() * 10).toFixed(2);
+      var cDelay = (Math.random() * 8).toFixed(2);
+      html += '<span class="cloudy-sky" style="top:' + cTop + 'px;left:' + cLeft + '%;width:' + cSize +
+        'px;height:' + cSize + 'px;opacity:' + (0.3 + Math.random() * 0.3).toFixed(2) +
+        ';animation-duration:' + cDuration + 's;animation-delay:-' + cDelay + 's"></span>';
+    }
+    layer.innerHTML = html;
+  }
+
+  function renderRainbow() {
+    var layer = document.getElementById('weatherLayer');
+    if (!layer || layer.dataset.rainbow) return;
+    layer.dataset.rainbow = '1';
+    var html = '';
+    for (var i = 0; i < 3; i += 1) {
+      var rbLeft = Math.round(10 + i * 30);
+      var rbDuration = (5 + Math.random() * 5).toFixed(2);
+      var rbDelay = (i * 2).toFixed(2);
+      html += '<div class="rainbow-arc" style="left:' + rbLeft + '%;animation-duration:' + rbDuration +
+        's;animation-delay:-' + rbDelay + 's"></div>';
+    }
+    layer.innerHTML = html;
+  }
+
   function init() {
     modalRoot = document.getElementById('modalRoot');
     toastRoot = document.getElementById('toastRoot');
@@ -290,6 +396,13 @@
     if (DATA.isHalloween && DATA.isHalloween(new Date())) {
       renderHalloweenPumpkins();
     }
+    // Efeitos visuais dos novos climas aleatórios
+    if (eventId === 'ensolarado') renderSunnyRays();
+    if (eventId === 'ventoso') renderWindyLeaves();
+    if (eventId === 'nevoa') renderFog();
+    if (eventId === 'tempestade') renderStormLightning();
+    if (eventId === 'nublado') renderCloudySkies();
+    if (eventId === 'arcoiris') renderRainbow();
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', settings.contrast === 'max' ? '#000000' : night ? '#120d1f' : '#7c5cff');
   }
