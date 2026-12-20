@@ -1868,3 +1868,20 @@ body[data-motion='reduce'] .garden-plot .plot-emoji { animation: none; }
   .podium-card { padding: 8px 5px; }
   .podium-card b { font-size: .72rem; }
 }
+
+.family-tree { margin: 20px 0; }
+.family-header { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid var(--border-strong); }
+.family-header h3 { margin: 0 0 4px 0; font-size: 1.4rem; }
+.family-tree-container { display: flex; flex-direction: column; gap: 16px; }
+.family-node { position: relative; padding: 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border-strong); margin-bottom: 8px; }
+.family-node.alive { border-color: var(--green, #4caf50); }
+.family-node.gone { border-color: var(--bad-text, #ff7286); opacity: 0.6; filter: grayscale(0.4); }
+.family-node-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.family-emoji { font-size: 1.8rem; }
+.family-info { flex: 1; }
+.family-name { font-weight: bold; color: var(--text); }
+.family-gen { color: var(--muted); font-size: .78rem; margin-left: 4px; }
+.family-status { font-size: 1.2rem; margin-left: auto; }
+.family-stats { display: flex; gap: 12px; font-size: .75rem; color: var(--muted); margin-top: 4px; }
+.family-stat { white-space: nowrap; }
+.family-children { margin-top: 12px; border-left: 2px solid var(--border-strong); padding-left: 16px; margin-left: 8px; }
