@@ -823,6 +823,7 @@
       '<div class="record-card"><span>🤒 Doenças</span><b>' + (state.totals.total_sicknesses || 0) + '</b><small>vez(es) ficou doente</small></div>' +
       '<div class="record-card"><span>🦋 Evoluções</span><b>' + (state.totals.total_evolutions || 0) + '</b><small>vez(es) evoluiu</small></div>' +
       '<div class="record-card"><span>👶 Gerações</span><b>' + (state.totals.generationCount || 0) + '</b><small>geração(ões) criada(s)</small></div>' +
+      '<div class="record-card"><span>⏱️ Tempo jogado</span><b>' + fmtTimer(state.totals.total_play_time || 0) + '</b><small>tempo total no app</small></div>' +
       '</div>' +
       '<div class="data-actions"><button class="ghost-btn" type="button" data-action="export-csv">📊 Exportar CSV</button></div>' +
       '<div class="chart-wrap"><canvas id="historyChart"></canvas></div>' +
