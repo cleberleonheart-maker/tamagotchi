@@ -1267,6 +1267,19 @@
     return name;
   }
 
+  function titleForPet(pet) {
+    if (!state || !state.achievements) return '';
+    var titles = [];
+    if (state.achievements.title_foliao) titles.push('Folião');
+    if (state.achievements.title_ano_novo) titles.push('Ano Novo');
+    if (state.achievements.title_pascoa) titles.push('Coelhinho');
+    if (state.achievements.title_halloween) titles.push('Assustador');
+    if (state.achievements.title_sabio) titles.push('Sábio');
+    if (state.achievements.title_colecionador) titles.push('Colecionador');
+    if (state.achievements.title_perfeito) titles.push('Perfeito');
+    return titles.join(', ');
+  }
+
   function addLog(state, text, type) {
     state.log.unshift({ t: now(), text: text, type: type || 'info' });
     if (state.log.length > 80) state.log.length = 80;
