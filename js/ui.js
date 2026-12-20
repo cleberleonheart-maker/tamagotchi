@@ -1320,7 +1320,7 @@
     html += '<div class="family-tree-container">';
 
     roots.forEach(function (root) {
-      html += renderFamilyTreeNode(pet, petsById, 0);
+      html += renderFamilyTreeNode(root, petsById, 0);
     });
 
     html += '</div></div>';
