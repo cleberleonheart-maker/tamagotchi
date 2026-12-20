@@ -881,6 +881,7 @@
         'Sistema de Legado: quando um bichinho parte, crie um novo como filho(a) que herda XP e geração.',
         'Gerações: acompanhe quantas gerações de bichinhos você já criou.',
         'Conquistas de geração: desbloqueie ao atingir 2, 5 e 10 gerações de bichinhos.',
+        'Estatísticas de vida: acompanhe quantas vezes seu pet morreu, ficou doente e evoluiu nas Estatísticas.',
       ]
     },
     {
