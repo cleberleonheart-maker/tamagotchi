@@ -258,6 +258,8 @@
     'Lembra-se de...': 'Remember...',
     'Árvore Genealógica': 'Family Tree',
     'geração(es) no total': 'generation(s) in total',
+    'Geração': 'Generation',
+    'geração(es) no total': 'generation(s) in total',
     'Nenhum bichinho na árvore genealógica ainda.': 'No pets in the family tree yet.',
     'Seu(s) bichinho(s) que partiram:': 'Your pet(s) who passed away:',
     'Olá! Sou o(a) filho(a) do(a) ': 'Hello! I am the child of ',
