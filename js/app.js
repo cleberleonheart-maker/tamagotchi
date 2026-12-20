@@ -1349,6 +1349,9 @@
       persist();
       UI.toast(state.settings.sound ? 'Som ativado 🔊' : 'Som desativado 🔇', 'info');
     });
+    document.getElementById('photoBtn').addEventListener('click', function () {
+      UI.showPhotoMode(state);
+    });
     document.getElementById('settingsBtn').addEventListener('click', function () { perform('settings'); });
     var updateBtn = document.getElementById('updateBtn');
     if (updateBtn) updateBtn.addEventListener('click', function () {
