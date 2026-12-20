@@ -656,7 +656,10 @@
     { id: 'espumante', name: 'Brinde de Ano Novo', emoji: '🍾', desc: 'Beba um Espumante na semana do Ano Novo.' },
     { id: 'carnaval_hat', name: 'Folião', emoji: '🎭', desc: 'Use o acessório Confete no Carnaval.' },
     { id: 'easter_egg', name: 'Caça ao Ovo', emoji: '🍫', desc: 'Coma um Ovo de Chocolate na Páscoa.' },
-    { id: 'halloween_treat', name: 'Doces ou Travessuras', emoji: '🎃', desc: 'Coma uma Abóbora ou Doce no Halloween.' }
+    { id: 'halloween_treat', name: 'Doces ou Travessuras', emoji: '🎃', desc: 'Coma uma Abóbora ou Doce no Halloween.' },
+    { id: 'generation_2', name: 'Segunda Geração', emoji: '👶', desc: 'Crie um filho(a) do seu bichinho.' },
+    { id: 'generation_5', name: 'Família Grande', emoji: '👨‍👩‍👧‍👦', desc: 'Alcance 5 gerações de bichinhos.' },
+    { id: 'generation_10', name: 'Dinastia', emoji: '👑', desc: 'Alcance 10 gerações de bichinhos.' }
   ];
 
   var MOODS = [
@@ -877,6 +880,7 @@
         'Presentes compartilhados: gere um código de item para enviar a outro dispositivo e receba presentes de outros jogadores.',
         'Sistema de Legado: quando um bichinho parte, crie um novo como filho(a) que herda XP e geração.',
         'Gerações: acompanhe quantas gerações de bichinhos você já criou.',
+        'Conquistas de geração: desbloqueie ao atingir 2, 5 e 10 gerações de bichinhos.',
       ]
     },
     {
