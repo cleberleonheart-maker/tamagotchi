@@ -1952,6 +1952,10 @@
     if (item.id === 'champagne' && DATA.isNewYearWeek && DATA.isNewYearWeek(new Date())) {
       unlock(state, 'espumante');
     }
+    // Conquistas sazonais - gerações
+    if (state.totals.generationCount >= 2) unlock(state, 'generation_2');
+    if (state.totals.generationCount >= 5) unlock(state, 'generation_5');
+    if (state.totals.generationCount >= 10) unlock(state, 'generation_10');
     checkAchievements(state, pet);
     pet.updatedAt = now();
     return result;

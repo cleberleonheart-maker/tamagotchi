@@ -723,6 +723,12 @@
     'Coma um Ovo de Chocolate na Páscoa.': 'Eat a Chocolate Egg on Easter.',
     'Doces ou Travessuras': 'Trick or Treat',
     'Coma uma Abóbora ou Doce no Halloween.': 'Eat a Pumpkin or Candy on Halloween.',
+    'Segunda Geração': 'Second Generation',
+    'Crie um filho(a) do seu bichinho.': 'Create a child of your pet.',
+    'Família Grande': 'Big Family',
+    'Alcance 5 gerações de bichinhos.': 'Reach 5 generations of pets.',
+    'Dinastia': 'Dynasty',
+    'Alcance 10 gerações de bichinhos.': 'Reach 10 generations of pets.',
     'Explorador': 'Explorer',
     'Vá passear 10 vezes.': 'Go for a walk 10 times.',
     'Círculo de amigos': 'Circle of friends',
@@ -1025,7 +1031,8 @@
     'Conquistas sazonais: Folião (Carnaval), Caça ao Ovo (Páscoa) e Doces ou Travessuras (Halloween).': "Seasonal achievements: Carnival Reveler, Easter Egg Hunt and Trick or Treat.",
     'Presentes compartilhados: gere um código de item para enviar a outro dispositivo e receba presentes de outros jogadores.': "Shared gifts: generate an item code to send to another device and receive gifts from other players.",
     'Sistema de Legado: quando um bichinho parte, crie um novo como filho(a) que herda XP e geração.': "Legacy System: when a pet passes away, create a new one as a child that inherits XP and generation.",
-    'Gerações: acompanhe quantas gerações de bichinhos você já criou.': "Generations: track how many generations of pets you have created."
+    'Gerações: acompanhe quantas gerações de bichinhos você já criou.': "Generations: track how many generations of pets you have created.",
+    'Conquistas de geração: desbloqueie ao atingir 2, 5 e 10 gerações de bichinhos.': "Generation achievements: unlock by reaching 2, 5 and 10 generations of pets."
   });
 
   var STATIC_EN = {
