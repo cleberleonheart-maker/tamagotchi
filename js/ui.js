@@ -1279,7 +1279,81 @@
         panel.innerHTML = chartMarkup(state, pet);
         drawChart((state.history[pet.id] || []).slice(-40));
       }
+      else if (activeTab === 'family') {
+        panel.innerHTML = familyTreeMarkup(state);
+      }
     });
+  }
+
+  function familyTreeMarkup(state) {
+    var pets = state.pets || [];
+    if (!pets.length) {
+      return '<div class="empty-state"><span class="empty-emoji">🌳</span>Nenhum bichinho na árvore genealógica ainda.</div>';
+    }
+
+    // Build family tree structure
+    var petsById = {};
+    var roots = [];
+    pets.forEach(function (pet) {
+      petsById[pet.id] = pet;
+      pet.children = [];
+    });
+    pets.forEach(function (pet) {
+      if (pet.legacyFrom) {
+        var parent = petsById[pet.legacyFrom];
+        if (parent) parent.children.push(pet);
+      } else {
+        roots.push(pet);
+      }
+    });
+
+    // Sort generations
+    roots.sort(function (a, b) {
+      return (a.generation || 1) - (b.generation || 1);
+    });
+
+    var html = '<div class="family-tree">';
+    html += '<div class="family-header">';
+    html += '<h3>🌳 Árvore Genealógica</h3>';
+    html += '<p class="muted">' + state.totals.generationCount + ' geração(es) no total</p>';
+    html += '</div>';
+    html += '<div class="family-tree-container">';
+
+    roots.forEach(function (root) {
+      html += renderFamilyTreeNode(pet, petsById, 0);
+    });
+
+    html += '</div></div>';
+    return html;
+  }
+
+  function renderFamilyTreeNode(pet, petsById, depth) {
+    var statusClass = pet.status === 'gone' ? 'gone' : 'alive';
+    var generationLabel = pet.generation ? 'Geração ' + pet.generation : 'Geração 1';
+    var xpBonus = pet.legacyBonus > 0 ? ' (+' + pet.legacyBonus + ' XP herdado)' : '';
+    var childrenHtml = '';
+    if (pet.children && pet.children.length) {
+      childrenHtml = '<div class="family-children">' + pet.children.map(function (child) {
+        return renderFamilyTreeNode(child, petsById, depth + 1);
+      }).join('') + '</div>';
+    }
+
+    return '<div class="family-node ' + statusClass + '" style="margin-left: ' + (depth * 20) + 'px;">' +
+      '<div class="family-node-header">' +
+      '<span class="family-emoji">' + (DATA.species(pet.speciesId).emoji || '🥚') + '</span>' +
+      '<span class="family-info">' +
+      '<span class="family-name">' + esc(pet.name) + '</span>' +
+      '<span class="family-gen">' + generationLabel + xpBonus + '</span>' +
+      '</span>' +
+      '<span class="family-status ' + statusClass + '">' + (pet.status === 'gone' ? '⚰️' : '🐾') + '</span>' +
+      '</div>' +
+      '<div class="family-stats">' +
+      '<span class="family-stat">Nv. ' + pet.level + '</span>' +
+      '<span class="family-stat">XP ' + Math.floor(pet.xp) + '</span>' +
+      '<span class="family-stat">' + DATA.stage(pet.stageIndex).name + '</span>' +
+      '</div>' +
+      childrenHtml +
+      '</div>';
   }
 
   function drawChart(history) {
