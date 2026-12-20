@@ -1044,6 +1044,7 @@
     'Conquistas de geração: desbloqueie ao atingir 2, 5 e 10 gerações de bichinhos.': "Generation achievements: unlock by reaching 2, 5 and 10 generations of pets.",
     'Estatísticas de vida: acompanhe quantas vezes seu pet morreu, ficou doente e evoluiu nas Estatísticas.': "Life statistics: track how many times your pet died, got sick and evolved in Statistics.",
     'Títulos de bichinho: ganhe títulos como Folião, Ano Novo, Coelhinho, Assustador, Sábio, Colecionador e Perfeito baseados em conquistas.': "Pet titles: earn titles like Carnival Reveler, New Year, Little Bunny, Spooky, Wise, Collector and Perfect based on achievements.",
+    'Estatísticas de tempo jogado: acompanhe quanto tempo passou com seus bichinhos nas Estatísticas.': "Time played statistics: track how much time you've spent with your pets in Statistics.",
     'Estatísticas de vida: acompanhe quantas vezes seu pet morreu, ficou doente e evoluiu nas Estatísticas.': "Life statistics: track how many times your pet died, got sick and evolved in Statistics.",
     'Mortes': 'Deaths',
     'Doenças': 'Illnesses',
@@ -1052,7 +1053,9 @@
     'mortes': 'deaths',
     'doenças': 'illnesses',
     'evoluções': 'evolutions',
-    'gerações': 'generations'
+    'gerações': 'generations',
+    'Tempo jogado': 'Time played',
+    'tempo total no app': 'total time in app',
   });
 
   var STATIC_EN = {

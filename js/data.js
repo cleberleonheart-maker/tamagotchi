@@ -890,6 +890,7 @@
         'Conquistas de geração: desbloqueie ao atingir 2, 5 e 10 gerações de bichinhos.',
         'Estatísticas de vida: acompanhe quantas vezes seu pet morreu, ficou doente e evoluiu nas Estatísticas.',
         'Títulos de bichinho: ganhe títulos como Folião, Ano Novo, Coelhinho, Assustador, Sábio, Colecionador e Perfeito baseados em conquistas.',
+        'Estatísticas de tempo jogado: acompanhe quanto tempo passou com seus bichinhos nas Estatísticas.',
       ]
     },
     {
