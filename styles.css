@@ -854,6 +854,16 @@ body[data-theme='day'] .alert-row { color: #a33d50; }
 .btn.wide { flex: 1; }
 
 .species-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
+.legacy-section { margin-top: 16px; padding-top: 12px; border-top: 2px solid var(--border-strong); }
+.legacy-section h3 { margin: 0 0 8px 0; font-size: 1rem; color: var(--bad-text, #ff7286); }
+.legacy-section p { margin: 0 0 8px 0; font-size: .8rem; color: var(--muted); }
+.legacy-pet { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; border: 2px solid var(--border-strong); background: var(--surface-2); cursor: pointer; transition: all .2s; margin-bottom: 8px; }
+.legacy-pet.selected { border-color: var(--primary, #ff7ba9); background: rgba(255, 123, 184, .1); }
+.legacy-emoji { font-size: 1.8rem; }
+.legacy-info { flex: 1; }
+.legacy-info b { display: block; color: var(--text); }
+.legacy-info small { color: var(--muted); font-size: .75rem; }
 .species-card {
   border: 1px solid var(--border); border-radius: 14px; padding: 12px; background: var(--surface-2);
   text-align: left; transition: transform .15s, border-color .15s;

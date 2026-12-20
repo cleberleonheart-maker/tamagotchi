@@ -253,6 +253,12 @@
     'Atualizado para': 'Updated to',
     'Próxima bolha:': 'Next bubble:',
     'Observe a sequência...': 'Watch the sequence...',
+    'Geração': 'Generation',
+    'Geração 1': 'Generation 1',
+    'Lembra-se de...': 'Remember...',
+    'Seu(s) bichinho(s) que partiram:': 'Your pet(s) who passed away:',
+    'Olá! Sou o(a) filho(a) do(a) ': 'Hello! I am the child of ',
+    '👶 Novo bichinho nasceu da família de ': '👶 New pet born from the family of ',
     'Agora repita!': 'Now repeat!',
     'Correto! Próxima rodada...': 'Correct! Next round...',
     'Errou! Fim de jogo.': 'Wrong! Game over.',
@@ -1012,7 +1018,9 @@
     'Alerta de inventário cheio: aviso visual quando você acumula muitos itens na bolsa.': "Inventory full alert: visual warning when you accumulate many items in your bag.",
     'Narração sazonal: seu bichinho comenta eventos especiais (Natal, Ano Novo, Carnaval, Páscoa, Halloween e climas).': "Seasonal narration: your pet comments on special events (Christmas, New Year, Carnival, Easter, Halloween and weather).",
     'Conquistas sazonais: Folião (Carnaval), Caça ao Ovo (Páscoa) e Doces ou Travessuras (Halloween).': "Seasonal achievements: Carnival Reveler, Easter Egg Hunt and Trick or Treat.",
-    'Presentes compartilhados: gere um código de item para enviar a outro dispositivo e receba presentes de outros jogadores.': "Shared gifts: generate an item code to send to another device and receive gifts from other players."
+    'Presentes compartilhados: gere um código de item para enviar a outro dispositivo e receba presentes de outros jogadores.': "Shared gifts: generate an item code to send to another device and receive gifts from other players.",
+    'Sistema de Legado: quando um bichinho parte, crie um novo como filho(a) que herda XP e geração.': "Legacy System: when a pet passes away, create a new one as a child that inherits XP and generation.",
+    'Gerações: acompanhe quantas gerações de bichinhos você já criou.': "Generations: track how many generations of pets you have created."
   });
 
   var STATIC_EN = {

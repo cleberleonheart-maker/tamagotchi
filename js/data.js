@@ -875,6 +875,8 @@
         'Narração sazonal: seu bichinho comenta eventos especiais (Natal, Ano Novo, Carnaval, Páscoa, Halloween e climas).',
         'Conquistas sazonais: Folião (Carnaval), Caça ao Ovo (Páscoa) e Doces ou Travessuras (Halloween).',
         'Presentes compartilhados: gere um código de item para enviar a outro dispositivo e receba presentes de outros jogadores.',
+        'Sistema de Legado: quando um bichinho parte, crie um novo como filho(a) que herda XP e geração.',
+        'Gerações: acompanhe quantas gerações de bichinhos você já criou.',
       ]
     },
     {
