@@ -621,7 +621,7 @@
       inventory: { apple: 3, soap: 1, medicine: 3, elixir: 3 },
       totals: {
         feeds: 0, plays: 0, games: 0, baths: 0, trains: 0, crafted: 0, cooked: 0, trades: 0, fished: 0,
-        gifts: 0, focus: 0, deals: 0, moments: 0, walks: 0, battles: 0, wins: 0, bosses: 0, visits: 0, santaVisits: 0, santaGifts: 0, giftCoins: 0, giftItems: 0, giftDust: 0, giftStickers: 0, earned: 0, checkins: 0,
+        gifts: 0, focus: 0, deals: 0, moments: 0, walks: 0, battles: 0, wins: 0, bosses: 0, visits: 0, santaVisits: 0, santaGifts: 0, giftCoins: 0, giftItems: 0, giftDust: 0, giftStickers: 0, generationCount: 0, earned: 0, checkins: 0,
         companionRequests: 0, companionStories: 0, adopted: []
       },
       achievements: {},
@@ -771,7 +771,10 @@
       lastPetAt: num(raw.lastPetAt, 0, 0, Date.now() + 86400000),
       lastMessageAt: num(raw.lastMessageAt, 0, 0, Date.now() + 86400000),
       message: String(raw.message || '').slice(0, 140),
-      skills: sanitizeSkills(raw.skills)
+      skills: sanitizeSkills(raw.skills),
+      legacyFrom: raw.legacyFrom || null,
+      generation: Math.floor(num(raw.generation, 1, 1, 1000)),
+      legacyBonus: Math.floor(num(raw.legacyBonus, 0, 0, 5000))
     };
     pet.level = levelFromXp(pet.xp);
     return pet;
@@ -866,7 +869,7 @@
       if (item && quantity > 0) state.inventory[id] = quantity;
     });
     var totals = raw.totals || {};
-    ['feeds', 'plays', 'games', 'baths', 'trains', 'crafted', 'cooked', 'trades', 'fished', 'gifts', 'focus', 'deals', 'moments', 'walks', 'battles', 'wins', 'bosses', 'visits', 'santaVisits', 'santaGifts', 'giftCoins', 'giftItems', 'giftDust', 'giftStickers', 'earned', 'checkins', 'companionRequests', 'companionStories'].forEach(function (key) {
+    ['feeds', 'plays', 'games', 'baths', 'trains', 'crafted', 'cooked', 'trades', 'fished', 'gifts', 'focus', 'deals', 'moments', 'walks', 'battles', 'wins', 'bosses', 'visits', 'santaVisits', 'santaGifts', 'giftCoins', 'giftItems', 'giftDust', 'giftStickers', 'generationCount', 'earned', 'checkins', 'companionRequests', 'companionStories'].forEach(function (key) {
       state.totals[key] = Math.floor(num(totals[key], 0, 0, 1000000000));
     });
     state.totals.adopted = (Array.isArray(totals.adopted) ? totals.adopted : []).filter(function (id) {
@@ -1329,10 +1332,26 @@
     return unlocked;
   }
 
-  function createPet(state, speciesId, name) {
+  function createPet(state, speciesId, name, legacyPetId) {
     if (!state || state.pets.length >= MAX_PETS) return { ok: false, msg: 'Limite de 4 bichinhos atingido.' };
     var species = DATA.species(speciesId);
     var cleanName = safeName(name, species.name);
+    var legacyBonus = 0;
+    var generation = 1;
+    var legacyFrom = null;
+
+    if (legacyPetId) {
+      var legacyPet = state.pets.find(function (p) { return p.id === legacyPetId; });
+      if (legacyPet && legacyPet.status === 'gone') {
+        legacyFrom = legacyPet.id;
+        generation = (legacyPet.generation || 1) + 1;
+        // Herança: 10% do XP do pai como bônus inicial, até 500
+        legacyBonus = Math.floor(Math.min(legacyPet.xp || 0, 500) * 0.1);
+        state.totals.generationCount = Math.floor(num(state.totals.generationCount, 0, 0, 1000000)) + 1;
+        addLog(state, '👶 ' + cleanName + ' nasceu como filho(a) de ' + legacyPet.name + ' (Geração ' + generation + ')!', 'good');
+      }
+    }
+
     var pet = {
       id: uid(),
       name: cleanName,
@@ -1355,8 +1374,8 @@
       health: 100,
       discipline: 10,
       weight: 30,
-      xp: 0,
-      level: 1,
+      xp: legacyBonus,
+      level: legacyBonus > 0 ? Math.floor(Math.sqrt(legacyBonus / 20)) + 1 : 1,
       affection: 0,
       status: 'alive',
       sleeping: false,
@@ -1367,17 +1386,20 @@
       lastTrainAt: 0,
       lastTalkAt: 0,
       lastPetAt: 0,
-      message: 'Ovo começando a chocar...'
+      message: legacyFrom ? 'Olá! Sou o(a) filho(a) do(a) ' + legacyPet.name + '!' : 'Ovo começando a chocar...',
+      legacyFrom: legacyFrom,
+      generation: generation,
+      legacyBonus: legacyBonus
     };
     state.pets.push(pet);
     state.activePetId = pet.id;
     state.history[pet.id] = [];
     if (state.totals.adopted.indexOf(species.id) === -1) state.totals.adopted.push(species.id);
     unlockSticker(state, species.id, 0);
-    addLog(state, 'Ovo de ' + cleanName + ' foi adotado!', 'good');
+    addLog(state, legacyFrom ? '👶 Novo bichinho nasceu da família de ' + legacyPet.name + '!' : 'Ovo de ' + cleanName + ' foi adotado!', 'good');
     checkAchievements(state, pet);
     save(state);
-    return { ok: true, msg: cleanName + ' chegou! Cuide bem do ovo.', pet: pet };
+    return { ok: true, msg: cleanName + ' chegou! ' + (legacyFrom ? 'Herança da família recebida!' : 'Cuide bem do ovo.'), pet: pet };
   }
 
   function snapshot(state, pet) {

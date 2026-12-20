@@ -1765,6 +1765,13 @@
       return;
     }
     selectedSpecies = DATA.SPECIES[0].id;
+    var legacyPets = state.pets.filter(function (p) { return p.status === 'gone'; });
+    var legacySection = legacyPets.length ? '<div class="legacy-section"><h3>🕯️ Lembra-se de...</h3><p>Seu(s) bichinho(s) que partiram:</p>' + legacyPets.map(function (pet) {
+      return '<button class="legacy-pet" type="button" data-legacy-id="' + pet.id + '">' +
+        '<span class="legacy-emoji">' + speciesEmoji(pet.speciesId) + '</span>' +
+        '<span class="legacy-info"><b>' + esc(pet.name) + '</b><small>Geração ' + (pet.generation || 1) + '</small></span>' +
+        '</button>';
+    }).join('') + '</div>' : '';
     openModal({
       title: '🥚 Adote um novo bichinho',
       sub: 'Escolha a espécie e dê um nome. Cada espécie tem características próprias!',
@@ -1774,13 +1781,14 @@
           '<small>' + esc(species.description) + '</small>' +
           '<span class="rate-line">Fome ' + species.rate.hunger + ' • Feliz ' + species.rate.happiness + ' • Sono ' + species.rate.energy + '</span>' +
         '</button>';
-      }).join('') + '</div>' +
+      }).join('') + '</div>' + legacySection +
       '<div class="field"><label for="petNameInput">Nome do bichinho</label><input id="petNameInput" maxlength="18" placeholder="Ex.: Pipoca" autocomplete="off"></div>',
       actions: [
         { label: 'Cancelar', cls: 'ghost', onClick: function () { if (!state.pets.length) location.reload(); } },
         { label: 'Adotar ovo 🐣', cls: 'primary', onClick: function (modal) {
           var name = $('#petNameInput', modal).value;
-          if (onAdopt) onAdopt(selectedSpecies, name);
+          var legacyId = $('.legacy-pet.selected', modal).data('legacy-id');
+          if (onAdopt) onAdopt(selectedSpecies, name, legacyId);
           return false;
         } }
       ],
@@ -1793,8 +1801,19 @@
             $$('.species-card', modal).forEach(function (item) { item.classList.toggle('selected', item === button); });
           });
         });
+        $$('.legacy-pet', modal).forEach(function (button) {
+          button.addEventListener('click', function () {
+            $$('.legacy-pet', modal).forEach(function (item) { item.classList.remove('selected'); });
+            button.classList.add('selected');
+          });
+        });
       }
     });
+  }
+
+  function speciesEmoji(speciesId) {
+    var s = DATA.species(speciesId);
+    return s ? s.emoji : '🥚';
   }
 
   function showConfirm(title, sub, body, onConfirm, confirmLabel) {
