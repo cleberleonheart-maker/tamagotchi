@@ -512,6 +512,10 @@
     var mood = E.moodOf(pet);
     mount.innerHTML = spriteMarkup(pet);
     $('#petName').textContent = pet.name;
+    var title = E.titleForPet(pet);
+    if (title) {
+      $('#petName').textContent = pet.name + ', o ' + title;
+    }
     $('#petSubtitle').textContent = stage.name + ' • ' + species.name + ' • ' + fmtAge(pet.age) +
       (isBirthdayToday(pet) ? ' 🎂 Aniversário!' : '');
     $('#petStatusPill').textContent = pet.status === 'critical' ? '🚨 Crítico' :

@@ -659,7 +659,14 @@
     { id: 'halloween_treat', name: 'Doces ou Travessuras', emoji: '🎃', desc: 'Coma uma Abóbora ou Doce no Halloween.' },
     { id: 'generation_2', name: 'Segunda Geração', emoji: '👶', desc: 'Crie um filho(a) do seu bichinho.' },
     { id: 'generation_5', name: 'Família Grande', emoji: '👨‍👩‍👧‍👦', desc: 'Alcance 5 gerações de bichinhos.' },
-    { id: 'generation_10', name: 'Dinastia', emoji: '👑', desc: 'Alcance 10 gerações de bichinhos.' }
+    { id: 'generation_10', name: 'Dinastia', emoji: '👑', desc: 'Alcance 10 gerações de bichinhos.' },
+    { id: 'title_foliao', name: 'Folião', emoji: '🎭', desc: 'Use o acessório Confete no Carnaval. Título: Folião.' },
+    { id: 'title_ano_novo', name: 'Ano Novo', emoji: '🍾', desc: 'Beba Espumante na semana do Ano Novo. Título: Ano Novo.' },
+    { id: 'title_pascoa', name: 'Coelhinho', emoji: '🐰', desc: 'Coma um Ovo de Chocolate na Páscoa. Título: Coelhinho.' },
+    { id: 'title_halloween', name: 'Assustador', emoji: '🎃', desc: 'Coma uma Abóbora ou Doce no Halloween. Título: Assustador.' },
+    { id: 'title_sabio', name: 'Sábio', emoji: '🧙‍♂️', desc: 'Alcance o nível 10 com seu bichinho. Título: Sábio.' },
+    { id: 'title_colecionador', name: 'Colecionador', emoji: '🐾', desc: 'Adote todas as espécies. Título: Colecionador.' },
+    { id: 'title_perfeito', name: 'Perfeito', emoji: '💯', desc: 'Deixe todos os stats acima de 90. Título: Perfeito.' }
   ];
 
   var MOODS = [
@@ -882,6 +889,7 @@
         'Gerações: acompanhe quantas gerações de bichinhos você já criou.',
         'Conquistas de geração: desbloqueie ao atingir 2, 5 e 10 gerações de bichinhos.',
         'Estatísticas de vida: acompanhe quantas vezes seu pet morreu, ficou doente e evoluiu nas Estatísticas.',
+        'Títulos de bichinho: ganhe títulos como Folião, Ano Novo, Coelhinho, Assustador, Sábio, Colecionador e Perfeito baseados em conquistas.',
       ]
     },
     {
