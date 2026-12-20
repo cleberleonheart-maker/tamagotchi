@@ -621,7 +621,7 @@
       inventory: { apple: 3, soap: 1, medicine: 3, elixir: 3 },
       totals: {
         feeds: 0, plays: 0, games: 0, baths: 0, trains: 0, crafted: 0, cooked: 0, trades: 0, fished: 0,
-        gifts: 0, focus: 0, deals: 0, moments: 0, walks: 0, battles: 0, wins: 0, bosses: 0, visits: 0, santaVisits: 0, santaGifts: 0, giftCoins: 0, giftItems: 0, giftDust: 0, giftStickers: 0, generationCount: 0, earned: 0, checkins: 0,
+        gifts: 0, focus: 0, deals: 0, moments: 0, walks: 0, battles: 0, wins: 0, bosses: 0, visits: 0, santaVisits: 0, santaGifts: 0, giftCoins: 0, giftItems: 0, giftDust: 0, giftStickers: 0, generationCount: 0, total_deaths: 0, total_sicknesses: 0, total_evolutions: 0, earned: 0, checkins: 0,
         companionRequests: 0, companionStories: 0, adopted: []
       },
       achievements: {},
@@ -869,7 +869,7 @@
       if (item && quantity > 0) state.inventory[id] = quantity;
     });
     var totals = raw.totals || {};
-    ['feeds', 'plays', 'games', 'baths', 'trains', 'crafted', 'cooked', 'trades', 'fished', 'gifts', 'focus', 'deals', 'moments', 'walks', 'battles', 'wins', 'bosses', 'visits', 'santaVisits', 'santaGifts', 'giftCoins', 'giftItems', 'giftDust', 'giftStickers', 'generationCount', 'earned', 'checkins', 'companionRequests', 'companionStories'].forEach(function (key) {
+    ['feeds', 'plays', 'games', 'baths', 'trains', 'crafted', 'cooked', 'trades', 'fished', 'gifts', 'focus', 'deals', 'moments', 'walks', 'battles', 'wins', 'bosses', 'visits', 'santaVisits', 'santaGifts', 'giftCoins', 'giftItems', 'giftDust', 'giftStickers', 'generationCount', 'total_deaths', 'total_sicknesses', 'total_evolutions', 'earned', 'checkins', 'companionRequests', 'companionStories'].forEach(function (key) {
       state.totals[key] = Math.floor(num(totals[key], 0, 0, 1000000000));
     });
     state.totals.adopted = (Array.isArray(totals.adopted) ? totals.adopted : []).filter(function (id) {
@@ -1765,6 +1765,7 @@
           addLog(state, pet.name + ' ficou doente: ' + pet.illness.type + '. Use um remédio!', 'bad');
           events.sick = true;
           events.sickName = pet.name;
+          state.totals.total_sicknesses = Math.floor(num(state.totals.total_sicknesses, 0, 0, 1000000)) + 1;
         }
       }
 
@@ -1776,6 +1777,7 @@
         addLog(state, pet.name + ' entrou em estado crítico! Use um elixir para reanimar.', 'bad');
         events.died = true;
         events.criticalName = pet.name;
+        state.totals.total_deaths = Math.floor(num(state.totals.total_deaths, 0, 0, 1000000)) + 1;
       }
 
       var next = pet.stageIndex < DATA.STAGES.length - 1 ? DATA.stage(pet.stageIndex + 1) : null;
@@ -1787,6 +1789,7 @@
         events.stageUp = next;
         pet.message = 'Evoluiu para ' + next.name.toLowerCase() + '!';
         addLog(state, pet.name + ' evoluiu para ' + next.name + '!', 'good');
+        state.totals.total_evolutions = Math.floor(num(state.totals.total_evolutions, 0, 0, 1000000)) + 1;
         state.coins += 25 * (pet.stageIndex + 1);
         state.totals.earned += 25 * (pet.stageIndex + 1);
       } else if (next && pet.age >= next.min && pet.care < next.care) {

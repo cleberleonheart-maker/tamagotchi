@@ -1032,7 +1032,16 @@
     'Presentes compartilhados: gere um código de item para enviar a outro dispositivo e receba presentes de outros jogadores.': "Shared gifts: generate an item code to send to another device and receive gifts from other players.",
     'Sistema de Legado: quando um bichinho parte, crie um novo como filho(a) que herda XP e geração.': "Legacy System: when a pet passes away, create a new one as a child that inherits XP and generation.",
     'Gerações: acompanhe quantas gerações de bichinhos você já criou.': "Generations: track how many generations of pets you have created.",
-    'Conquistas de geração: desbloqueie ao atingir 2, 5 e 10 gerações de bichinhos.': "Generation achievements: unlock by reaching 2, 5 and 10 generations of pets."
+    'Conquistas de geração: desbloqueie ao atingir 2, 5 e 10 gerações de bichinhos.': "Generation achievements: unlock by reaching 2, 5 and 10 generations of pets.",
+    'Estatísticas de vida: acompanhe quantas vezes seu pet morreu, ficou doente e evoluiu nas Estatísticas.': "Life statistics: track how many times your pet died, got sick and evolved in Statistics.",
+    'Mortes': 'Deaths',
+    'Doenças': 'Illnesses',
+    'Evoluções': 'Evolutions',
+    'Gerações': 'Generations',
+    'mortes': 'deaths',
+    'doenças': 'illnesses',
+    'evoluções': 'evolutions',
+    'gerações': 'generations'
   });
 
   var STATIC_EN = {

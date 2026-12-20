@@ -819,6 +819,10 @@
       '<div class="record-card"><span>📦 Itens de presentes</span><b>' + (state.totals.giftItems || 0) + '</b><small>de visitantes</small></div>' +
       '<div class="record-card"><span>✨ Pó de presentes</span><b>' + (state.totals.giftDust || 0) + '</b><small>de visitantes</small></div>' +
       '<div class="record-card"><span>📔 Figurinhas de presentes</span><b>' + (state.totals.giftStickers || 0) + '</b><small>de visitantes</small></div>' +
+      '<div class="record-card"><span>💀 Mortes</span><b>' + (state.totals.total_deaths || 0) + '</b><small>vez(es) morreu</small></div>' +
+      '<div class="record-card"><span>🤒 Doenças</span><b>' + (state.totals.total_sicknesses || 0) + '</b><small>vez(es) ficou doente</small></div>' +
+      '<div class="record-card"><span>🦋 Evoluções</span><b>' + (state.totals.total_evolutions || 0) + '</b><small>vez(es) evoluiu</small></div>' +
+      '<div class="record-card"><span>👶 Gerações</span><b>' + (state.totals.generationCount || 0) + '</b><small>geração(ões) criada(s)</small></div>' +
       '</div>' +
       '<div class="data-actions"><button class="ghost-btn" type="button" data-action="export-csv">📊 Exportar CSV</button></div>' +
       '<div class="chart-wrap"><canvas id="historyChart"></canvas></div>' +
