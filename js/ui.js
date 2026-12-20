@@ -2188,6 +2188,146 @@
     });
   }
 
+  function showPhotoMode(state) {
+    var pet = E.activePet(state);
+    if (!pet) return;
+    var species = DATA.species(pet.speciesId);
+    var stage = E.stageOf(pet);
+    var mood = E.moodOf(pet);
+    var moodEmoji = mood.emoji || '✨';
+    
+    openModal({
+      title: '📸 Foto do ' + pet.name,
+      sub: 'Escolha um filtro e tire uma foto do seu bichinho.',
+      body: '<div class="photo-mode">' +
+        '<div class="photo-preview">' +
+          '<div class="pet-display" id="photoPet">' +
+            '<span class="pet-emoji">' + species.emoji + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="photo-filters">' +
+          '<button class="photo-filter-btn active" type="button" data-filter="normal">Normal</button>' +
+          '<button class="photo-filter-btn" type="button" data-filter="sepia">Sépia</button>' +
+          '<button class="photo-filter-btn" type="button" data-filter="neon">Neon</button>' +
+          '<button class="photo-filter-btn" type="button" data-filter="cool">Noite</button>' +
+          '<button class="photo-filter-btn" type="button" data-filter="candy">Doce</button>' +
+          '<button class="photo-filter-btn" type="button" data-filter="ocean">Oceano</button>' +
+        '</div>' +
+        '<div class="photo-actions-bottom">' +
+          '<button class="photo-btn-capture" type="button" id="photoCapture">📸 Tirar Foto</button>' +
+          '<button class="photo-btn-close" type="button" id="photoClose">Fechar</button>' +
+        '</div>' +
+      '</div>',
+      actions: [
+        { label: 'Baixar Foto', cls: 'ghost', onClick: function (modal) {
+          // O download será feito através do botão principal na tela
+          toast('Use o botão "Tirar Foto" para capturar e baixar.', 'info');
+          return false;
+        } },
+        { label: 'Fechar', cls: 'primary', onClick: function (modal) {
+          return false;
+        } }
+      ]
+    });
+    
+    // Configurar o botão de captura
+    setTimeout(function () {
+      var captureBtn = document.getElementById('photoCapture');
+      if (captureBtn) {
+        captureBtn.addEventListener('click', function () {
+          capturePhoto(state, pet);
+        });
+      }
+      var closeBtn = document.getElementById('photoClose');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', function () {
+          closeModal();
+        });
+      }
+      
+      // Adicionar eventos aos filtros
+      var filterBtns = $$('.photo-filter-btn');
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          $$('.photo-filter-btn').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          var filter = btn.dataset.filter;
+          var petDisplay = document.getElementById('photoPet');
+          if (petDisplay) {
+            petDisplay.className = 'pet-display filter-' + filter;
+          }
+        });
+      });
+      
+      // Inicializar com filtro normal
+      var petDisplay = document.getElementById('photoPet');
+      if (petDisplay) {
+        petDisplay.className = 'pet-display filter-normal';
+      }
+    }, 50);
+  }
+
+  function capturePhoto(state, pet) {
+    var petDisplay = document.getElementById('photoPet');
+    if (!petDisplay) return;
+    
+    var species = DATA.species(pet.speciesId);
+    var stage = E.stageOf(pet);
+    
+    // Criar canvas para captura
+    var canvas = document.createElement('canvas');
+    var ctx = canvas.getContext('2d');
+    canvas.width = 400;
+    canvas.height = 400;
+    
+    // Fundo
+    ctx.fillStyle = '#f0e6ff';
+    ctx.fillRect(0, 0, 400, 400);
+    
+    // Decoração
+    ctx.fillStyle = '#ff69b4';
+    ctx.beginPath();
+    ctx.arc(50, 350, 30, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(350, 350, 35, 0, Math.PI * 2);
+    ctx.fillStyle = '#ff1493';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(200, 100, 40, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffb6c1';
+    ctx.fill();
+    
+    // Emoji do pet
+    ctx.font = '80px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(species.emoji, 200, 200);
+    
+    // Nome do pet
+    ctx.fillStyle = '#333';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.fillText(pet.name, 200, 280);
+    
+    // Título
+    ctx.font = '16px sans-serif';
+    ctx.fillStyle = '#888';
+    ctx.fillText('TamaVida - ' + new Date().toLocaleDateString('pt-BR'), 200, 360);
+    
+    // Baixar imagem
+    var url = canvas.toDataURL('image/png');
+    var a = document.createElement('a');
+    a.href = url;
+    var stamp = new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-');
+    a.download = 'tamavida-' + pet.name + '-' + stamp + '.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    
+    toast('Foto salva!', 'good');
+  }
+
   function showExport(state) {
     var code = E.exportSave(state);
     openModal({
@@ -2556,6 +2696,7 @@
     showGift: showGift,
     showGiftImport: showGiftImport,
     showRestore: showRestore,
+    showPhotoMode: showPhotoMode,
     showStory: showStory,
     showReset: showReset,
     playFx: playFx,
