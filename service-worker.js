@@ -1,6 +1,8 @@
 const CACHE_NAME = 'tamavida-v48';
 const CACHE_PREFIX = 'tamavida-';
 const CACHE_VERSION = CACHE_NAME.slice(CACHE_PREFIX.length).replace('v', '');
+const CARE_CACHE = 'care-state';
+const CARE_STATE_URL = './__care-state__.json';
 const APP_SHELL = [
   './',
   './index.html',
@@ -22,8 +24,9 @@ const APP_SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
+    caches.open(CACHE_NAME).then((cache) => Promise.all(APP_SHELL.map((asset) =>
+      cache.add(asset).catch(() => undefined)
+    )))
   );
 });
 
@@ -36,8 +39,27 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (!event.data || typeof event.data !== 'object') return;
+  if (event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data.type === 'CARE_STATE') saveCareState(event.data);
 });
+
+let careState = null;
+
+function saveCareState(data) {
+  careState = data;
+  return caches.open(CARE_CACHE)
+    .then((cache) => cache.put(CARE_STATE_URL, new Response(JSON.stringify(data))))
+    .catch(() => undefined);
+}
+
+function readCareState() {
+  if (careState !== null) return Promise.resolve(careState);
+  return caches.open(CARE_CACHE)
+    .then((cache) => cache.match(CARE_STATE_URL))
+    .then((response) => (response ? response.json() : null))
+    .catch(() => null);
+}
 
 function careNotification(title, body, tag) {
   return self.registration.showNotification(title, {
@@ -45,29 +67,48 @@ function careNotification(title, body, tag) {
     icon: './icons/icon-192.png',
     badge: './icons/icon-192.png',
     tag: tag || 'tamavida-care',
+    actions: [
+      { action: 'feed', title: '🍗 Alimentar' },
+      { action: 'play', title: '🎮 Brincar' }
+    ],
     data: { action: 'feed' }
+  });
+}
+
+function notifyIfNeedy(title, tag) {
+  return readCareState().then((data) => {
+    if (!data || !data.enabled) return;
+    if (data.critical) {
+      return careNotification('🚨 ' + title, 'Seu bichinho está em estado crítico e precisa de um elixir.', tag);
+    }
+    const alerts = Array.isArray(data.alerts) ? data.alerts : [];
+    if (!alerts.length) return;
+    return careNotification(title, alerts.slice(0, 3).join(' • '), tag);
   });
 }
 
 self.addEventListener('push', (event) => {
   let payload = {};
   try { payload = event.data ? event.data.json() : {}; } catch (error) { payload = { body: event.data ? event.data.text() : '' }; }
-  event.waitUntil(careNotification(payload.title || '🐾 TamaVida', payload.body || 'Seu bichinho precisa de você!', payload.tag));
+  event.waitUntil(readCareState().then((data) => {
+    if (!data || !data.enabled) return;
+    return careNotification(payload.title || '🐾 TamaVida', payload.body || 'Seu bichinho precisa de você!', payload.tag);
+  }));
 });
 
 self.addEventListener('periodicsync', (event) => {
   if (event.tag !== 'tamavida-care') return;
-  event.waitUntil(careNotification('⏰ Hora de cuidar do seu bichinho', 'Alimente, brinque ou dê banho para manter tudo em dia.', 'tamavida-periodic'));
+  event.waitUntil(notifyIfNeedy('⏰ Hora de cuidar do seu bichinho', 'tamavida-periodic'));
 });
 
 self.addEventListener('sync', (event) => {
   if (event.tag !== 'tamavida-care') return;
-  event.waitUntil(careNotification('🐾 TamaVida', 'Seu bichinho está esperando por você!', 'tamavida-sync'));
+  event.waitUntil(notifyIfNeedy('🐾 TamaVida', 'tamavida-sync'));
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const action = (event.notification.data && event.notification.data.action) || 'feed';
+  const action = event.action || (event.notification.data && event.notification.data.action) || 'feed';
   const target = './index.html?action=' + encodeURIComponent(action);
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
@@ -79,6 +120,13 @@ self.addEventListener('notificationclick', (event) => {
     })
   );
 });
+
+function cacheableAsset(response, url) {
+  if (!response.ok) return false;
+  const type = (response.headers.get('content-type') || '').toLowerCase();
+  if (!type.includes('javascript') && !type.includes('text/css') && !type.includes('image') && !type.includes('json')) return false;
+  return !(type.includes('text/html') && (url.pathname.endsWith('.js') || url.pathname.endsWith('.css')));
+}
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
@@ -97,23 +145,27 @@ self.addEventListener('fetch', (event) => {
             .then(() => response)
             .catch(() => response);
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() => caches.match('./index.html').then((cached) => cached || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })))
     );
     return;
   }
 
   event.respondWith(
     caches.match(request).then((cached) => {
-      if (cached && url.searchParams.get('v') === CACHE_VERSION) return cached;
-      const fresh = fetch(request).then((response) => {
-        if (!response.ok) return response;
-        const copy = response.clone();
-        return caches.open(CACHE_NAME)
-          .then((cache) => cache.put(request, copy))
-          .then(() => response)
-          .catch(() => response);
-      }).catch(() => cached);
-      return cached || fresh;
+      const currentVersion = url.searchParams.get('v') === CACHE_VERSION;
+      if (cached && currentVersion) return cached;
+      const network = fetch(request).then((response) => {
+        if (cacheableAsset(response, url)) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => undefined);
+        }
+        return response;
+      });
+      if (cached) {
+        network.catch(() => undefined);
+        return cached;
+      }
+      return network.catch(() => new Response('', { status: 504, statusText: 'Offline' }));
     })
   );
 });

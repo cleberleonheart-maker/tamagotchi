@@ -2655,6 +2655,7 @@
   }
 
   global.TamaUI = {
+    esc: esc,
     init: init,
     render: render,
     updateLive: updateLive,

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   test:
@@ -17,30 +17,40 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 20
+          cache: npm
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
-      - name: Install Chromium via apt
-        run: sudo apt-get update && sudo apt-get install -y chromium-browser
-      - name: Install Playwright (skip browser download)
-        env:
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
-        run: npm install
-      - name: Set Chromium path for Playwright
-        run: echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$(which chromium-browser)" >> $GITHUB_ENV
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
 
       - name: Syntax check
         run: npm run check
 
-      - name: Run tests
+      - name: Run unit tests
         run: npm test
+
+      - name: Run E2E tests
+        env:
+          CI: true
+        run: npm run test:e2e
+
+      - name: Upload Playwright report
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
 
   deploy:
     needs: test
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -49,6 +59,6 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: .
-          exclude_assets: 'node_modules, tests, .git, package-lock.json, opencode.tar.gz, .android, .cache, .config, .gradle, .local, .npm, .node20, .opencode, .pki, .pm2, .ssh, .sommelierrc, .wget-hsts, .Xauthority, .bash_history, .bash_logout, .bashrc, .gitconfig, .profile, .sudo_as_admin_successful, agents.md, pulsa.pem, WhatsApp*.jpeg'
+          exclude_assets: '.github,node_modules,tests,package-lock.json,playwright.config.js,.gitignore'
           keep_files: false
           commit_message: 'deploy: v${{ github.run_number }}'
