@@ -306,7 +306,6 @@
       if (!alive(token)) return;
       var dt = Math.min(0.05, (time - lastFrame) / 1000);
       lastFrame = time;
-      var floor = parts.arena.clientHeight;
       rockets.forEach(function (item) {
         if (item.dead) return;
         item.y -= item.speed * dt;

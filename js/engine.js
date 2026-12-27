@@ -679,6 +679,7 @@
   }
 
   function safeName(value, fallback) {
+    // eslint-disable-next-line no-control-regex
     var text = String(value == null ? '' : value).replace(/[<>]/g, '').replace(/[\u0000-\u001f]/g, '').trim();
     return text.slice(0, 18) || fallback;
   }
@@ -1267,19 +1268,6 @@
     return name;
   }
 
-  function titleForPet(pet) {
-    if (!state || !state.achievements) return '';
-    var titles = [];
-    if (state.achievements.title_foliao) titles.push('Folião');
-    if (state.achievements.title_ano_novo) titles.push('Ano Novo');
-    if (state.achievements.title_pascoa) titles.push('Coelhinho');
-    if (state.achievements.title_halloween) titles.push('Assustador');
-    if (state.achievements.title_sabio) titles.push('Sábio');
-    if (state.achievements.title_colecionador) titles.push('Colecionador');
-    if (state.achievements.title_perfeito) titles.push('Perfeito');
-    return titles.join(', ');
-  }
-
   function addLog(state, text, type) {
     state.log.unshift({ t: now(), text: text, type: type || 'info' });
     if (state.log.length > 80) state.log.length = 80;
@@ -1601,26 +1589,27 @@
     var date = new Date(time);
     var isXmasDay = DATA.isChristmasDay && DATA.isChristmasDay(date);
     var isNYWeek = DATA.isNewYearWeek && DATA.isNewYearWeek(date);
+    var visitor = null;
 
     // No dia de Natal, o Papai Noel é o visitante garantido
     if (isXmasDay) {
-      var visitor = DATA.visitor('papai_noel') || pick(DATA.VISITORS);
+      visitor = DATA.visitor('papai_noel') || pick(DATA.VISITORS);
       if (visitor.id === 'papai_noel') state.totals.santaVisits = Math.floor(num(state.totals.santaVisits, 0, 0, 1000000) + 1);
     } else if (isNYWeek) {
       // Durante a semana do Ano Novo, visitantes trazem presentes temáticos
       var nyPool = DATA.VISITORS.filter(function (v) { return v.onlyNewYearWeek === true; });
       if (nyPool.length > 0) {
-        var visitor = pick(nyPool);
+        visitor = pick(nyPool);
         if (visitor.id.indexOf('ano_novo') !== -1 || visitor.id.indexOf('estoura_fogos') !== -1) state.totals.santaVisits = Math.floor(num(state.totals.santaVisits, 0, 0, 1000000) + 1);
       } else {
-        var visitor = pick(DATA.VISITORS.filter(function (v) { return !v.onlyChristmasDay; }));
+        visitor = pick(DATA.VISITORS.filter(function (v) { return !v.onlyChristmasDay; }));
       }
     } else {
       var chance = typeof roll === 'number' ? roll : Math.random();
       if (chance > 0.35) return null;
       // Nunca escolhe o Papai Noel fora do dia 25/12
       var pool = DATA.VISITORS.filter(function (v) { return !v.onlyChristmasDay; });
-      var visitor = pick(pool);
+      visitor = pick(pool);
     }
 
     var companion = DATA.companion(visitor.id);
@@ -1859,7 +1848,7 @@
     return true;
   }
 
-  function useItem(state, itemId, options) {
+  function useItem(state, itemId, _options) {
     var result = { ok: false, msg: 'Item inválido.' };
     if (itemId === 'elixir') return revive(state);
     var pet = activePet(state);

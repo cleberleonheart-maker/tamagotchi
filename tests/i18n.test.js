@@ -98,3 +98,5 @@ test('tradução por fragmento cobre textos compostos', () => {
   });
   I18n.setLanguage('pt');
 });
+
+console.log(passed + ' testes de i18n passaram.');

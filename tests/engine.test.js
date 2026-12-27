@@ -1458,7 +1458,7 @@ test('v46 recomeçar apaga backup automático e slots', () => {
 
 test('v46 elixir reanimou qualquer bichinho crítico', () => {
   const state = fresh();
-  const second = E.createPet(state, 'panda', 'Secundário');
+  E.createPet(state, 'panda', 'Secundário');
   state.activePetId = state.pets[0].id;
   state.pets[1].status = 'critical';
   state.pets[1].health = 0;

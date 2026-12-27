@@ -260,6 +260,12 @@
     return GIFT_PREFIX + toBase64UrlBytes(compress(bytesOfGiftText(payload)));
   }
 
+  function clampNum(value, fallback, min, max) {
+    var parsed = Number(value);
+    if (!isFinite(parsed)) parsed = fallback;
+    return Math.min(max, Math.max(min, parsed));
+  }
+
   function decodeGift(code) {
     try {
       var text = String(code || '').trim();
@@ -272,7 +278,7 @@
       return {
         itemId: parts[0],
         itemName: parts[1] || '',
-        itemQty: Math.floor(num(parts[2], 1, 1, 99)) || 1
+        itemQty: Math.floor(clampNum(parts[2], 1, 1, 99)) || 1
       };
     } catch (error) {
       return null;
