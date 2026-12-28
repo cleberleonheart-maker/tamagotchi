@@ -855,6 +855,17 @@
 
   var CHANGES = [
     {
+      version: 'v49',
+      title: 'Correções de confiabilidade, cache e efeitos sazonais',
+      items: [
+        'Notificações de fundo só avisam quando ativadas nas configurações e o bichinho realmente precisa de cuidados.',
+        'Service worker mais resiliente: instalação asset a asset, guarda de conteúdo (nunca serve HTML no lugar de JS) e fallback offline correto.',
+        'Corrigidos cinco efeitos sazonais que não apareciam na tela: fogos de artifício, confetes, ovos de Páscoa, abóboras e folhas.',
+        'Corrigidos erros ao importar um código de presente e ao compartilhar o código em navegadores sem Web Share API.',
+        'Novo Content-Security-Policy, ESLint/Prettier no projeto e testes do módulo de sincronização.'
+      ]
+    },
+    {
       version: 'v48',
       title: 'Natal, Ano Novo e CI com deploy no GitHub Pages',
       items: [
@@ -993,7 +1004,7 @@
   ];
 
   global.TamaData = {
-    VERSION: 'v48',
+    VERSION: 'v49',
     CHANGES: CHANGES,
     STAGES: STAGES,
     SPECIES: SPECIES,
