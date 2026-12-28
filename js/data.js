@@ -855,6 +855,15 @@
 
   var CHANGES = [
     {
+      version: 'v50',
+      title: 'Robustez do salvamento e acessibilidade no gráfico',
+      items: [
+        'Aviso quando o progresso não pode ser salvo (armazenamento do navegador cheio ou bloqueado).',
+        'Lembretes de rotina re-agendados ao voltar ao app, corrigindo avisos atrasados no celular.',
+        'Gráfico de histórico com rótulo acessível para leitores de tela.'
+      ]
+    },
+    {
       version: 'v49',
       title: 'Correções de confiabilidade, cache e efeitos sazonais',
       items: [
@@ -1004,7 +1013,7 @@
   ];
 
   global.TamaData = {
-    VERSION: 'v49',
+    VERSION: 'v50',
     CHANGES: CHANGES,
     STAGES: STAGES,
     SPECIES: SPECIES,
