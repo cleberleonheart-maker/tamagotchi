@@ -825,7 +825,7 @@
       '<div class="record-card"><span>⏱️ Tempo jogado</span><b>' + fmtTimer(state.totals.total_play_time || 0) + '</b><small>tempo total no app</small></div>' +
       '</div>' +
       '<div class="data-actions"><button class="ghost-btn" type="button" data-action="export-csv">📊 Exportar CSV</button></div>' +
-      '<div class="chart-wrap"><canvas id="historyChart"></canvas></div>' +
+      '<div class="chart-wrap"><canvas id="historyChart" role="img" aria-label="Gráfico de histórico dos atributos do bichinho (resumo numérico acima)"></canvas></div>' +
       '<div class="chart-legend">' +
         '<span><i style="background:#ffb46b"></i>Fome</span>' +
         '<span><i style="background:#ff7bb8"></i>Feliz</span>' +
