@@ -467,6 +467,24 @@
     return (d.getMonth() === 11 && d.getDate() >= 26) || (d.getMonth() === 0 && d.getDate() <= 1);
   }
 
+  // Réveillon: véspera de ano novo (31/12)
+  function isNewYearEve(date) {
+    var d = date || new Date();
+    return d.getMonth() === 11 && d.getDate() === 31;
+  }
+
+  // Janela da festa: da noite do dia 31 (a partir das 18h) até as 2h do dia 1º.
+  // É quando os bichinhos se reúnem no display para assistir aos fogos juntos.
+  function isNewYearPartyWindow(date) {
+    var d = date || new Date();
+    var m = d.getMonth();
+    var day = d.getDate();
+    var h = d.getHours();
+    if (m === 11 && day === 31 && h >= 18) return true;
+    if (m === 0 && day === 1 && h < 2) return true;
+    return false;
+  }
+
   // Calcula a data da Páscoa (algoritmo de Meeus/Jones/Butcher)
   function easterDate(year) {
     var a = year % 19;
@@ -855,6 +873,14 @@
 
   var CHANGES = [
     {
+      version: 'v51',
+      title: 'Réveillon: bichinhos assistindo aos fogos juntos',
+      items: [
+        'Réveillon: na noite do dia 31 (das 18h às 2h do dia 1º), os bichinhos se reúnem no display e assistem aos fogos de artifício juntos.',
+        'À meia-noite: fogos na tela, confetes, mensagem de Feliz Ano Novo e uma memória no diário ilustrado.'
+      ]
+    },
+    {
       version: 'v50',
       title: 'Robustez do salvamento e acessibilidade no gráfico',
       items: [
@@ -1013,7 +1039,7 @@
   ];
 
   global.TamaData = {
-    VERSION: 'v50',
+    VERSION: 'v51',
     CHANGES: CHANGES,
     STAGES: STAGES,
     SPECIES: SPECIES,
@@ -1068,6 +1094,8 @@
     isChristmas: isChristmas,
     isChristmasDay: isChristmasDay,
     isNewYearWeek: isNewYearWeek,
+    isNewYearEve: isNewYearEve,
+    isNewYearPartyWindow: isNewYearPartyWindow,
     isCarnival: isCarnival,
     isEaster: isEaster,
     isHalloween: isHalloween,

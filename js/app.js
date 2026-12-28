@@ -15,6 +15,7 @@
   var slowCounter = 0;
   var themeKey = '';
   var clockDayKey = 0;
+  var partyKey = false;
   var unlockedCache = [];
   var questCache = [];
   var weeklyCache = [];
@@ -1267,6 +1268,23 @@
     }
   }
 
+  function celebrateNewYear(year) {
+    if (!state || state.newYearCelebrated === String(year)) return;
+    state.newYearCelebrated = String(year);
+    var names = (state.pets || [])
+      .filter(function (p) { return p && p.status !== 'gone'; })
+      .map(function (p) { return p.name; });
+    var note = names.length
+      ? names.join(', ') + ' assistiram aos fogos de artifício juntos. Feliz ' + year + '!'
+      : 'Feliz ' + year + '!';
+    try { E.addMoment(state, 'Réveillon 🎆', note); } catch (error) { /* noop */ }
+    UI.playFx('🎆', 14);
+    setTimeout(function () { UI.playFx('🎉', 10); }, 500);
+    A.play('happy');
+    UI.toast('🎆 Feliz Ano Novo de ' + year + '! 🥳', 'good');
+    persist();
+  }
+
   function syncClock() {
     var info = UI.themeInfo(state);
     if (themeKey !== info.key) {
@@ -1276,6 +1294,17 @@
     var day = D.dayIndex(new Date());
     if (clockDayKey && clockDayKey !== day) refresh();
     clockDayKey = day;
+    // Réveillon: cena dos bichinhos juntos assistindo aos fogos (janela ao vivo)
+    var nowDate = new Date();
+    var party = !!(D.isNewYearPartyWindow && D.isNewYearPartyWindow(nowDate));
+    if (partyKey !== party) {
+      partyKey = party;
+      refresh();
+    }
+    // Virada do ano: celebração única (meia-noite do dia 31 → 1º)
+    if (nowDate.getMonth() === 0 && nowDate.getDate() === 1 && state.newYearCelebrated !== String(nowDate.getFullYear())) {
+      celebrateNewYear(nowDate.getFullYear());
+    }
     var event = D.eventForDay(new Date());
     var ambient = 'none';
     if (state.settings.sound && state.settings.ambientSound) {
