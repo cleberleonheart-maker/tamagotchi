@@ -1682,4 +1682,27 @@ test('skillEffects soma efeitos das habilidades escolhidas', () => {
   assert.equal(effects.heal, 0.1);
 });
 
+test('Réveillon: isNewYearEve e isNewYearPartyWindow marcam a virada do ano', () => {
+  assert.equal(D.isNewYearEve(new Date(2026, 11, 31, 12, 0)), true);
+  assert.equal(D.isNewYearEve(new Date(2026, 11, 30, 12, 0)), false);
+  assert.equal(D.isNewYearEve(new Date(2027, 0, 1, 12, 0)), false);
+  // Janela da festa: 31/12 a partir das 18h → 1/1 até as 2h
+  assert.equal(D.isNewYearPartyWindow(new Date(2026, 11, 31, 18, 0)), true);
+  assert.equal(D.isNewYearPartyWindow(new Date(2026, 11, 31, 17, 59)), false);
+  assert.equal(D.isNewYearPartyWindow(new Date(2026, 11, 31, 12, 0)), false);
+  assert.equal(D.isNewYearPartyWindow(new Date(2026, 11, 31, 23, 30)), true);
+  assert.equal(D.isNewYearPartyWindow(new Date(2027, 0, 1, 0, 30)), true);
+  assert.equal(D.isNewYearPartyWindow(new Date(2027, 0, 1, 1, 59)), true);
+  assert.equal(D.isNewYearPartyWindow(new Date(2027, 0, 1, 2, 0)), false);
+  assert.equal(D.isNewYearPartyWindow(new Date(2027, 0, 2, 12, 0)), false);
+});
+
+test('newYearCelebrated existe por padrão e persiste no save', () => {
+  assert.equal(E.defaultState().newYearCelebrated, '');
+  const state = fresh();
+  state.newYearCelebrated = '2027';
+  E.save(state);
+  assert.equal(E.load().newYearCelebrated, '2027');
+});
+
 console.log('\n' + passed + ' testes passaram.');

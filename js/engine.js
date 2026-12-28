@@ -617,6 +617,7 @@
         shortcuts: { feed: 'Space', shop: 'KeyC', games: 'KeyJ', help: 'Slash' }
       },
       lastExportAt: 0,
+      newYearCelebrated: '',
       coins: 150,
       inventory: { apple: 3, soap: 1, medicine: 3, elixir: 3 },
       totals: {
@@ -860,6 +861,7 @@
       state.settings.shortcuts[option.key] = DATA.SHORTCUT_LABELS[shortcuts[option.key]] ? shortcuts[option.key] : option.default;
     });
     state.lastExportAt = num(raw.lastExportAt, 0, 0, Date.now() + 86400000);
+    state.newYearCelebrated = typeof raw.newYearCelebrated === 'string' ? raw.newYearCelebrated.slice(0, 8) : '';
     state.createdAt = num(raw.createdAt, now(), 0, Date.now() + 86400000);
     state.updatedAt = num(raw.updatedAt, now(), 0, Date.now() + 86400000);
     state.coins = Math.floor(num(raw.coins, 150, 0, 1000000000));
