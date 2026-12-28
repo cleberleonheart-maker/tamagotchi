@@ -502,10 +502,43 @@
     }).join('');
   }
 
+  function isReveillon() {
+    return !!(DATA.isNewYearPartyWindow && DATA.isNewYearPartyWindow(new Date()));
+  }
+
+  function renderNewYearGathering(state) {
+    var mount = $('#spriteMount');
+    if (!mount) return false;
+    var pets = (state.pets || []).filter(function (p) { return p && p.status !== 'gone'; });
+    if (!pets.length) return false;
+    mount.innerHTML = '<div class="newyear-gathering">' +
+      '<div class="gathering-title">🎆 ' + esc(t('Réveillon')) + ' 🎆</div>' +
+      '<div class="gathering-pets">' + pets.map(function (p) {
+        var sp = E.speciesOf(p);
+        var st = E.stageOf(p);
+        var size = st.id === 'egg' ? '1.7rem' : (st.id === 'baby' ? '2.1rem' : '2.6rem');
+        return '<div class="gathering-pet watching-fireworks" data-mood="party" title="' + esc(p.name) + '">' +
+          '<span class="g-pet-emoji" style="font-size:' + size + '">' + sp.emoji + '</span>' +
+          '<span class="g-pet-name" data-i18n-skip>' + esc(p.name) + '</span>' +
+        '</div>';
+      }).join('') + '</div>' +
+      '<div class="gathering-caption">' + esc(t('Todos juntos assistindo aos fogos de artifício!')) + '</div>' +
+    '</div>';
+    return true;
+  }
+
   function renderPet(state) {
     var pet = E.activePet(state);
     var mount = $('#spriteMount');
     if (!mount || !pet) return;
+    var screen = $('#screen');
+    if (isReveillon() && renderNewYearGathering(state)) {
+      if (screen) screen.classList.add('is-newyear-party');
+      $('#petName').textContent = pet.name;
+      applyTheme(state);
+      return;
+    }
+    if (screen) screen.classList.remove('is-newyear-party');
     var stage = E.stageOf(pet);
     var species = E.speciesOf(pet);
     var mood = E.moodOf(pet);

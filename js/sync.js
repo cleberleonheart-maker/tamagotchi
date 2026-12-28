@@ -120,7 +120,7 @@
 
   function payloadOf(state) {
     var keys = [
-      'version', 'createdAt', 'updatedAt', 'settings', 'lastExportAt', 'coins', 'inventory', 'totals',
+      'version', 'createdAt', 'updatedAt', 'settings', 'lastExportAt', 'newYearCelebrated', 'coins', 'inventory', 'totals',
       'achievements', 'daily', 'weekly', 'garden', 'routine', 'ranking', 'buffs', 'careCalendar', 'streak',
       'tutorial', 'stickers', 'stickerDust', 'deals', 'focus', 'focusLog', 'moments', 'companions',
       'adventure', 'activeDecor', 'pets', 'activePetId', 'history', 'log'

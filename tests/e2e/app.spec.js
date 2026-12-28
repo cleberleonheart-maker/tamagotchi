@@ -206,3 +206,18 @@ test('a checagem de atualização espera o download antes de dizer que está na 
   await expect(page.locator('#toastRoot')).toContainText('Nova versão disponível', { timeout: 15000 });
   await expect(page.locator('#updateBanner')).toBeVisible();
 });
+
+test('réveillon: bichinhos se reúnem no display para assistir aos fogos', async ({ page }) => {
+  await adopt(page);
+  const expected = await page.evaluate(() => window.TamaApp.getState().pets.filter((p) => p && p.status !== 'gone').length);
+  // Força a janela da festa (a data real é validada nos testes de unidade de data.js)
+  await page.evaluate(() => {
+    window.TamaData.isNewYearPartyWindow = () => true;
+    window.TamaUI.renderPet(window.TamaApp.getState());
+  });
+  await expect(page.locator('#screen')).toHaveClass(/is-newyear-party/);
+  await expect(page.locator('.newyear-gathering')).toBeVisible();
+  await expect(page.locator('.gathering-pet')).toHaveCount(expected);
+  await expect(page.locator('.gathering-caption')).toContainText('fogos');
+  await expect(page.locator('.gathering-title')).toContainText('Réveillon');
+});
