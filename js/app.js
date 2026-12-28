@@ -27,11 +27,20 @@
   var persistTimer = null;
   var persistDirty = false;
 
+  var saveErrorNotified = false;
+
   function persistNow() {
     persistTimer = null;
-    persistDirty = false;
     if (!state) return;
-    if (!E.save(state)) return;
+    if (!E.save(state)) {
+      if (!saveErrorNotified) {
+        saveErrorNotified = true;
+        UI.toast('⚠️ Não consegui salvar seu progresso — o armazenamento do navegador está cheio ou bloqueado. Libere espaço e tente novamente.', 'bad');
+      }
+      return;
+    }
+    saveErrorNotified = false;
+    persistDirty = false;
     if (!state.pets || !state.pets.length) return;
     var info = E.autoBackupInfo();
     if (!lastAutoBackupAt) lastAutoBackupAt = info ? Math.min(info.savedAt, Date.now()) : 0;
@@ -1464,6 +1473,7 @@
         onTick();
         UI.updateLive(state);
         flushPersist();
+        scheduleReminders();
         checkUpdateQuietly();
       } else {
         flushPersist();
