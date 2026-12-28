@@ -41,6 +41,7 @@
         if (state.settings.sound) A.play('save');
       }
     }
+    postCareState();
   }
 
   function persist(options) {
@@ -810,6 +811,7 @@
             else {
               reminderTimers.forEach(function (timer) { clearTimeout(timer); });
               reminderTimers = [];
+              setupBackgroundNotifications(false);
             }
           }
           if (key === 'reminderMorning' || key === 'reminderEvening' || key.indexOf('routine:') === 0) scheduleReminders();
@@ -986,9 +988,13 @@
         if (permission === 'granted') {
           UI.toast('Notificações ativadas!', 'good');
           scheduleReminders();
+          setupBackgroundNotifications(!!state.settings.backgroundNotifications);
         } else UI.toast('Permissão negada. Você pode ativar depois nas configurações.', 'bad');
       }).catch(function () { /* noop */ });
-    } else if (Notification.permission === 'granted') scheduleReminders();
+    } else if (Notification.permission === 'granted') {
+      scheduleReminders();
+      setupBackgroundNotifications(!!state.settings.backgroundNotifications);
+    }
   }
 
   function showNotification(title, options) {
@@ -1006,6 +1012,20 @@
 
   function notificationsReady() {
     return !!(state && state.settings.notifications && 'Notification' in global && Notification.permission === 'granted');
+  }
+
+  function postCareState() {
+    if (!state || !('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
+    var pet = E.activePet(state);
+    var alerts = pet && pet.status === 'alive' ? E.getAlerts(pet) : [];
+    try {
+      navigator.serviceWorker.controller.postMessage({
+        type: 'CARE_STATE',
+        enabled: !!state.settings.backgroundNotifications && notificationsReady(),
+        critical: !!(pet && pet.status === 'critical'),
+        alerts: alerts.slice(0, 3)
+      });
+    } catch (error) { /* noop */ }
   }
 
   function checkNotifications() {
@@ -1056,9 +1076,29 @@
     persist();
   }
 
+  function clearBackgroundSyncs(registration) {
+    var jobs = [];
+    if (registration.periodicSync && registration.periodicSync.getTags) {
+      jobs.push(registration.periodicSync.getTags().then(function (tags) {
+        return Promise.all(tags.map(function (tag) { return registration.periodicSync.unregister(tag); }));
+      }).catch(function () { /* noop */ }));
+    }
+    if (registration.sync && registration.sync.getTags) {
+      jobs.push(registration.sync.getTags().then(function (tags) {
+        return Promise.all(tags.map(function (tag) { return registration.sync.unregister(tag); }));
+      }).catch(function () { /* noop */ }));
+    }
+    return Promise.all(jobs);
+  }
+
   function setupBackgroundNotifications(enabled) {
-    if (!enabled || !notificationsReady() || !('serviceWorker' in navigator) || !navigator.serviceWorker.ready) return;
+    if (!('serviceWorker' in navigator) || !navigator.serviceWorker.ready) return;
     navigator.serviceWorker.ready.then(function (registration) {
+      if (!enabled || !notificationsReady()) {
+        postCareState();
+        return clearBackgroundSyncs(registration);
+      }
+      postCareState();
       if (registration.periodicSync && registration.periodicSync.register) {
         return registration.periodicSync.register('tamavida-care', { minInterval: 60 * 60 * 1000 });
       }
@@ -1090,10 +1130,14 @@
     if (!value) return;
     var code = value.match(/(?:sync=|TAMA1-)[A-Za-z0-9_-]+/);
     if (code) { processSharedCode(code[0].replace(/^sync=/, '')); return; }
-    E.addMoment(state, 'Momento compartilhado', value.slice(0, 180));
-    persist();
-    refresh();
-    UI.toast('Momento salvo no diário ilustrado!', 'good');
+    var note = value.slice(0, 180);
+    UI.showConfirm('📸 Salvar momento compartilhado?', 'Um texto foi compartilhado com o TamaVida.',
+      '<p>' + UI.esc(note) + '</p>', function () {
+        E.addMoment(state, 'Momento compartilhado', note);
+        persist();
+        refresh();
+        UI.toast('Momento salvo no diário ilustrado!', 'good');
+      }, 'Salvar');
   }
 
   function scheduleReminders() {
@@ -1448,6 +1492,7 @@
           window.location.reload();
         });
         checkUpdateQuietly();
+        postCareState();
       }).catch(function () { /* noop */ });
     }
 

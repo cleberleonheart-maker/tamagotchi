@@ -65,7 +65,6 @@
     '🔗 Sincronizar': '🔗 Sync',
     'Navegação': 'Navigation',
     'Pet': 'Pet',
-    'Mundo': 'World',
     'Fome': 'Hunger',
     'Feliz': 'Happy',
     'Energia': 'Energy',
@@ -257,8 +256,6 @@
     'Geração 1': 'Generation 1',
     'Lembra-se de...': 'Remember...',
     'Árvore Genealógica': 'Family Tree',
-    'geração(es) no total': 'generation(s) in total',
-    'Geração': 'Generation',
     'geração(es) no total': 'generation(s) in total',
     'Nenhum bichinho na árvore genealógica ainda.': 'No pets in the family tree yet.',
     'Seu(s) bichinho(s) que partiram:': 'Your pet(s) who passed away:',
@@ -628,10 +625,6 @@
     'Doce natalino que alegra e alimenta.': 'Sweet Christmas treat that cheers and feeds.',
     'Espumante': 'Champagne',
     'Brilho e celebração para o Ano Novo.': 'Sparkle and celebration for New Year.',
-    'Quarto da praia': 'Beach room',
-    'Areia, sol e maresia no seu quarto.': 'Sand, sun and sea breeze in your room.',
-    'Quarto de Natal': 'Christmas room',
-    'Árvore, lareira e presente sob a árvore para o Natal.': 'Tree, fireplace and present under the tree for Christmas.',
     'Confete': 'Confetti',
     'Confetes coloridos para o Carnaval.': 'Colorful confetti for Carnival.',
     'Ovo de Chocolate': 'Chocolate Egg',
@@ -1045,7 +1038,6 @@
     'Estatísticas de vida: acompanhe quantas vezes seu pet morreu, ficou doente e evoluiu nas Estatísticas.': "Life statistics: track how many times your pet died, got sick and evolved in Statistics.",
     'Títulos de bichinho: ganhe títulos como Folião, Ano Novo, Coelhinho, Assustador, Sábio, Colecionador e Perfeito baseados em conquistas.': "Pet titles: earn titles like Carnival Reveler, New Year, Little Bunny, Spooky, Wise, Collector and Perfect based on achievements.",
     'Estatísticas de tempo jogado: acompanhe quanto tempo passou com seus bichinhos nas Estatísticas.': "Time played statistics: track how much time you've spent with your pets in Statistics.",
-    'Estatísticas de vida: acompanhe quantas vezes seu pet morreu, ficou doente e evoluiu nas Estatísticas.': "Life statistics: track how many times your pet died, got sick and evolved in Statistics.",
     'Mortes': 'Deaths',
     'Doenças': 'Illnesses',
     'Evoluções': 'Evolutions',
@@ -1164,7 +1156,6 @@
     'Brincadeira': 'Play',
     'Nenhuma novidade registrada.': 'Nothing new recorded yet.',
     'Bolha': 'Bubble',
-    'Próxima bolha: ': 'Next bubble: ',
   };
 
   var RUNTIME_EN = {

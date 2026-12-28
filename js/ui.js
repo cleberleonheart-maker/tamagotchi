@@ -6,7 +6,7 @@
   var activeTab = 'inventory';
   var shopSearchTerm = '';
   var selectedSpecies = DATA.SPECIES[0].id;
-  var modalRoot, toastRoot, gameRoot, soundCueRoot;
+  var modalRoot, toastRoot, soundCueRoot;
   var modalStack = [];
   var lastCueAt = 0;
   var lastCueName = '';
@@ -163,7 +163,7 @@
       var emoji = fireworkEmojis[Math.floor(Math.random() * fireworkEmojis.length)];
       html += '<span class="newyear-firework" style="top:' + fwTop + 'px;left:' + fwLeft + '%;font-size:' + fwSize +
         'px;opacity:' + (0.7 + Math.random() * 0.3).toFixed(2) +
-        ';animation-duration:' + fwDuration + 's;animation-delay:-' + fwDelay + 's"></span>';
+        ';animation-duration:' + fwDuration + 's;animation-delay:-' + fwDelay + 's">' + emoji + '</span>';
     }
     layer.innerHTML = html;
   }
@@ -183,7 +183,7 @@
       var emoji = confettiEmojis[Math.floor(Math.random() * confettiEmojis.length)];
       html += '<span class="carnival-confetti" style="top:' + cTop + 'px;left:' + cLeft + '%;font-size:' + cSize +
         'px;opacity:' + (0.7 + Math.random() * 0.3).toFixed(2) +
-        ';animation-duration:' + cDuration + 's;animation-delay:-' + cDelay + 's"></span>';
+        ';animation-duration:' + cDuration + 's;animation-delay:-' + cDelay + 's">' + emoji + '</span>';
     }
     layer.innerHTML = html;
   }
@@ -203,7 +203,7 @@
       var emoji = eggEmojis[Math.floor(Math.random() * eggEmojis.length)];
       html += '<span class="easter-egg" style="top:' + eTop + 'px;left:' + eLeft + '%;font-size:' + eSize +
         'px;opacity:' + (0.7 + Math.random() * 0.3).toFixed(2) +
-        ';animation-duration:' + eDuration + 's;animation-delay:-' + eDelay + 's"></span>';
+        ';animation-duration:' + eDuration + 's;animation-delay:-' + eDelay + 's">' + emoji + '</span>';
     }
     layer.innerHTML = html;
   }
@@ -223,7 +223,7 @@
       var emoji = pumpkinEmojis[Math.floor(Math.random() * pumpkinEmojis.length)];
       html += '<span class="halloween-pumpkin" style="top:' + pTop + 'px;left:' + pLeft + '%;font-size:' + pSize +
         'px;opacity:' + (0.7 + Math.random() * 0.3).toFixed(2) +
-        ';animation-duration:' + pDuration + 's;animation-delay:-' + pDelay + 's"></span>';
+        ';animation-duration:' + pDuration + 's;animation-delay:-' + pDelay + 's">' + emoji + '</span>';
     }
     layer.innerHTML = html;
   }
@@ -261,7 +261,7 @@
       var emoji = leafEmojis[Math.floor(Math.random() * leafEmojis.length)];
       html += '<span class="windy-leaf" style="top:' + lTop + 'px;left:' + lLeft + '%;font-size:' + lSize +
         'px;opacity:' + (0.6 + Math.random() * 0.4).toFixed(2) +
-        ';animation-duration:' + lDuration + 's;animation-delay:-' + lDelay + 's"></span>';
+        ';animation-duration:' + lDuration + 's;animation-delay:-' + lDelay + 's">' + emoji + '</span>';
     }
     layer.innerHTML = html;
   }
@@ -352,7 +352,6 @@
     modalRoot = document.getElementById('modalRoot');
     toastRoot = document.getElementById('toastRoot');
     soundCueRoot = document.getElementById('soundCueRoot');
-    gameRoot = document.getElementById('gameRoot');
     buildWeather();
     $$('.tab').forEach(function (button) {
       button.id = 'tab-' + button.dataset.tab;
@@ -651,8 +650,8 @@
       alerts.unshift({ text: 'Nova habilidade disponível no nível ' + skillStatus.pending.level + '!', action: 'open-skills', label: 'Escolher' });
     }
     if (!alerts.length) {
-      var next = pet.stageIndex < DATA.STAGES.length - 1 ? DATA.stage(pet.stageIndex + 1) : null;
-      alerts = [{ text: next ? t('Tudo em dia! Faltam ') + Math.max(0, next.care - pet.care) + ' ' + t('cuidados e ') + Math.max(0, Math.ceil(next.min - pet.age)) + ' ' + t('min para evoluir.') : t('Tudo em dia! Seu bichinho chegou à última fase.'), action: '', label: '' }];
+      var nextStage = pet.stageIndex < DATA.STAGES.length - 1 ? DATA.stage(pet.stageIndex + 1) : null;
+      alerts = [{ text: nextStage ? t('Tudo em dia! Faltam ') + Math.max(0, nextStage.care - pet.care) + ' ' + t('cuidados e ') + Math.max(0, Math.ceil(nextStage.min - pet.age)) + ' ' + t('min para evoluir.') : t('Tudo em dia! Seu bichinho chegou à última fase.'), action: '', label: '' }];
     }
     var next = E.nextRoutine(state);
     var quick = null;
@@ -2192,9 +2191,6 @@
     var pet = E.activePet(state);
     if (!pet) return;
     var species = DATA.species(pet.speciesId);
-    var stage = E.stageOf(pet);
-    var mood = E.moodOf(pet);
-    var moodEmoji = mood.emoji || '✨';
     
     openModal({
       title: '📸 Foto do ' + pet.name,
@@ -2219,12 +2215,12 @@
         '</div>' +
       '</div>',
       actions: [
-        { label: 'Baixar Foto', cls: 'ghost', onClick: function (modal) {
+        { label: 'Baixar Foto', cls: 'ghost', onClick: function (_modal) {
           // O download será feito através do botão principal na tela
           toast('Use o botão "Tirar Foto" para capturar e baixar.', 'info');
           return false;
         } },
-        { label: 'Fechar', cls: 'primary', onClick: function (modal) {
+        { label: 'Fechar', cls: 'primary', onClick: function (_modal) {
           return false;
         } }
       ]
@@ -2272,7 +2268,6 @@
     if (!petDisplay) return;
     
     var species = DATA.species(pet.speciesId);
-    var stage = E.stageOf(pet);
     
     // Criar canvas para captura
     var canvas = document.createElement('canvas');
@@ -2428,7 +2423,7 @@
     });
   }
 
-  function showGift(state, onGift) {
+  function showGift(state, _onGift) {
     var sync = global.TamaSync;
     var itemId = state._giftItemId;
     var item = DATA.item(itemId);
@@ -2457,7 +2452,7 @@
             navigator.share({ title: 'TamaVida Presente', text: 'Receba um presente no TamaVida! Código: ' + value, url: location.href })
               .catch(function () { /* noop */ });
           } else {
-            area = $('#giftCode', modal);
+            var area = $('#giftCode', modal);
             area.select();
             try { document.execCommand('copy'); toast('Código copiado!', 'good'); }
             catch (error) { toast('Copie o código manualmente.', 'bad'); }
@@ -2655,6 +2650,7 @@
   }
 
   global.TamaUI = {
+    esc: esc,
     init: init,
     render: render,
     updateLive: updateLive,
