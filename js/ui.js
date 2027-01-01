@@ -807,8 +807,9 @@
     }).join('') + '</div>';
     var items = DATA.ITEMS.filter(function (item) {
       if (filter === 'all') return true;
-      // Banho = itens de cuidado que limpam (dão higiene); remédio/elixir são de saúde.
+      // Cuidado divide-se em Banho (limpa/dá higiene) e Saúde (remédio, elixir, etc.).
       if (filter === 'bath') return item.type === 'care' && !!item.hygiene;
+      if (filter === 'care') return item.type === 'care' && !item.hygiene;
       return item.type === filter;
     });
     var owned = items.filter(function (item) {
