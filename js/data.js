@@ -873,6 +873,16 @@
 
   var CHANGES = [
     {
+      version: 'v54',
+      title: 'Modo foto consertado e ajustes nos minigames',
+      items: [
+        'O botão "Baixar Foto" do modo foto agora salva a imagem de verdade (antes ele só avisava para usar outro botão).',
+        'A foto é gerada por blob, corrigindo a download que não era liberada corretamente em alguns navegadores.',
+        'Minigame da pesca: a dica de teclado foi corrigida (as teclas vão de 1 a 9).',
+        'Progresso mais enxuto: o histórico de avisos não cresce mais sem limite no armazenamento.'
+      ]
+    },
+    {
       version: 'v53',
       title: 'Alertas de cuidado corrigidos e app mais econômico',
       items: [
@@ -1057,7 +1067,7 @@
   ];
 
   global.TamaData = {
-    VERSION: 'v53',
+    VERSION: 'v54',
     CHANGES: CHANGES,
     STAGES: STAGES,
     SPECIES: SPECIES,
