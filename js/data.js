@@ -873,6 +873,14 @@
 
   var CHANGES = [
     {
+      version: 'v52',
+      title: 'Correção: tela não pisca mais durante o jogo',
+      items: [
+        'A tela não pisca mais enquanto o jogo roda: a interface só é redesenhada quando algo muda de verdade.',
+        'Atualizações em tempo real mais leves e econômicas para a bateria do celular.'
+      ]
+    },
+    {
       version: 'v51',
       title: 'Réveillon: bichinhos assistindo aos fogos juntos',
       items: [
@@ -1039,7 +1047,7 @@
   ];
 
   global.TamaData = {
-    VERSION: 'v51',
+    VERSION: 'v52',
     CHANGES: CHANGES,
     STAGES: STAGES,
     SPECIES: SPECIES,
