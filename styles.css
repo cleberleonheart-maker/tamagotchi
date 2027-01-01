@@ -89,11 +89,13 @@ body {
   min-height: 100vh;
   font-family: 'Trebuchet MS', 'Segoe UI', system-ui, -apple-system, sans-serif;
   color: var(--text);
-  background:
+  background-color: var(--bg-2);
+  background-image:
     radial-gradient(900px 500px at 8% -5%, rgba(140, 90, 255, 0.22), transparent 65%),
     radial-gradient(700px 500px at 95% 0%, rgba(255, 110, 175, 0.16), transparent 60%),
     linear-gradient(160deg, var(--bg), var(--bg-2));
-  background-attachment: fixed;
+  /* Sem background-attachment: fixed — em mobile ele causa flicker
+     preto/branco do fundo (o gradiente opaco já cobre a tela inteira). */
   -webkit-tap-highlight-color: transparent;
 }
 
