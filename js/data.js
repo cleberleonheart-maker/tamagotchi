@@ -883,6 +883,15 @@
 
   var CHANGES = [
     {
+      version: 'v56',
+      title: 'Correção de vez: a tela não pisca mais nos dias de evento',
+      items: [
+        'Em dias de chuva, neve, festival, lua cheia ou festa, a mensagem do bichinho não trocava sozinha a cada segundo — e a tela "piscava". Agora o balão de fala fica estável.',
+        'As reações quando você alimenta, brinca ou cuida finalmente aparecem (antes a mensagem sazonal as sobrescrevia em 1 segundo).',
+        'Mensagem sazonal vira uma por dia, combinando com o evento do dia.'
+      ]
+    },
+    {
       version: 'v55',
       title: 'Acessibilidade, minigames sazonais e downloads mais confiáveis',
       items: [
@@ -1087,7 +1096,7 @@
   ];
 
   global.TamaData = {
-    VERSION: 'v55',
+    VERSION: 'v56',
     CHANGES: CHANGES,
     STAGES: STAGES,
     SPECIES: SPECIES,
