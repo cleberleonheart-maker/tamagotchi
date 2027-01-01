@@ -1705,4 +1705,29 @@ test('newYearCelebrated existe por padrão e persiste no save', () => {
   assert.equal(E.load().newYearCelebrated, '2027');
 });
 
+test('mensagem sazonal fica estável entre ticks (evita a tela piscar)', () => {
+  // encontra um dia com evento sazonal/climático, de forma determinística
+  const seasonalIds = ['natal', 'ano_novo', 'carnival', 'pascoa', 'halloween', 'chuva', 'neve', 'festival', 'lua'];
+  let day = null;
+  const base = new Date(2027, 0, 1, 12, 0, 0, 0);
+  for (let d = 0; d < 400 && !day; d++) {
+    const dt = new Date(base.getTime() + d * 86400000);
+    if (seasonalIds.indexOf(D.eventForDay(dt).id) !== -1) day = dt.getTime();
+  }
+  assert.ok(day, 'deveria encontrar um dia sazonal');
+  const state = fresh();
+  const pet = E.activePet(state);
+  pet.status = 'alive';
+  pet.stageIndex = 2;
+  // vários ticks no mesmo dia, dentro da janela de 45s do statusText:
+  // a mensagem não pode oscilar a cada tick (era a causa do piscar)
+  let first = null;
+  for (let i = 0; i < 8; i++) {
+    state.updatedAt = day - 1000;
+    E.tick(state, day + i * 1000);
+    if (first === null) first = pet.message;
+    else assert.equal(pet.message, first, 'mensagem sazonal deve permanecer estável');
+  }
+});
+
 console.log('\n' + passed + ' testes passaram.');

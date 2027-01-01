@@ -9,6 +9,8 @@
   var MAX_AGE_MINUTES_PER_TICK = 720;
   var MAX_PETS = 4;
   var lastLoadError = null;
+  // Última mensagem sazonal aplicada por bichinho (evita reatribuir todo tick).
+  var seasonalMsgCache = {};
 
   function now() { return Date.now(); }
   function clamp(value, min, max) {
@@ -268,7 +270,7 @@
     return celebrating;
   }
 
-  function seasonalMessage(eventId) {
+  function seasonalMessage(eventId, daySeed) {
     var messages = {
       natal: [
         '🎄 Feliz Natal! Que dia especial!',
@@ -323,6 +325,12 @@
     };
     var list = messages[eventId];
     if (!list) return null;
+    // Com daySeed a escolha é determinística (mesma mensagem o dia todo);
+    // sem ele, aleatório (uso pontual). Evita o balão trocar de texto a cada tick.
+    if (typeof daySeed === 'number' && isFinite(daySeed)) {
+      var idx = ((Math.floor(daySeed) % list.length) + list.length) % list.length;
+      return list[idx];
+    }
     return list[Math.floor(Math.random() * list.length)];
   }
 
@@ -1711,8 +1719,11 @@
       var personality = DATA.personality(pet.personalityId);
       var path = DATA.path(pet.path);
       var skills = skillEffects(pet);
-      var seasonal = seasonalMessage(event.id);
-      if (seasonal) pet.message = seasonal;
+      var seasonal = seasonalMessage(event.id, Math.floor(time / 86400000));
+      if (seasonal && seasonalMsgCache[pet.id] !== seasonal) {
+        seasonalMsgCache[pet.id] = seasonal;
+        pet.message = seasonal;
+      }
       function decay(key, base, factor) {
         var reduction = (1 - (bonus[key] || 0)) * buffFactor(state, key, time) * (1 - (skills[key + 'Decay'] || 0));
         var eventFactor = (event.effect && event.effect[key]) || 1;
