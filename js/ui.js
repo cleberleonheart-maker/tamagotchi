@@ -1594,9 +1594,37 @@
     renderRight(state);
   }
 
+  var lastUpdateState = null;
+
   function updateLive(state) {
     var pet = E.activePet(state);
     if (!pet) return;
+
+    // Throttle: só atualiza se o estado mudou significativamente
+    if (lastUpdateState) {
+      var moodChanged = lastUpdateState.mood !== E.moodOf(pet).id;
+      var statusChanged = lastUpdateState.status !== pet.status;
+      var sleepChanged = lastUpdateState.sleeping !== !!pet.sleeping;
+      var illnessChanged = lastUpdateState.illness !== !!pet.illness;
+      var statsChanged = STATS.some(function (stat) {
+        return Math.abs((lastUpdateState[stat.key] || 0) - pet[stat.key]) > 1;
+      });
+      if (!moodChanged && !statusChanged && !sleepChanged && !illnessChanged && !statsChanged) {
+        renderTopbar(state);
+        return;
+      }
+    }
+
+    lastUpdateState = {
+      mood: E.moodOf(pet).id,
+      status: pet.status,
+      sleeping: !!pet.sleeping,
+      illness: !!pet.illness
+    };
+    STATS.forEach(function (stat) {
+      lastUpdateState[stat.key] = pet[stat.key];
+    });
+
     STATS.forEach(function (stat) {
       var row = document.querySelector('[data-stat="' + stat.key + '"]');
       if (!row) return;
