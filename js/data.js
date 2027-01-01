@@ -873,6 +873,16 @@
 
   var CHANGES = [
     {
+      version: 'v53',
+      title: 'Alertas de cuidado corrigidos e app mais econômico',
+      items: [
+        'O painel de cuidados voltou a mostrar os avisos (fome, cansaço, banho, doença) em vez de linhas em branco.',
+        'A interface só é redesenhada quando algo muda de verdade: menos piscadas e mais bateria preservada.',
+        'Minigames e a lista de bichinhos não roubam mais o foco do teclado enquanto o jogo roda.',
+        'Timers pausam com o app em segundo plano, economizando bateria no celular.'
+      ]
+    },
+    {
       version: 'v52',
       title: 'Correção: tela não pisca mais durante o jogo',
       items: [
@@ -1047,7 +1057,7 @@
   ];
 
   global.TamaData = {
-    VERSION: 'v52',
+    VERSION: 'v53',
     CHANGES: CHANGES,
     STAGES: STAGES,
     SPECIES: SPECIES,

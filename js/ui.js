@@ -488,10 +488,12 @@
       '</div>';
   }
 
+  var lastPickerHtml = null;
+
   function renderPicker(state) {
     var mount = $('#petPicker');
     if (!mount) return;
-    mount.innerHTML = state.pets.map(function (pet) {
+    var html = state.pets.map(function (pet) {
       var species = E.speciesOf(pet);
       var active = pet.id === state.activePetId;
       return '<button class="pet-chip' + (active ? ' active' : '') + '" data-action="switch-pet" data-id="' + pet.id + '" type="button">' +
@@ -500,6 +502,10 @@
         '<span class="status-dot' + (pet.status !== 'alive' || pet.health < 40 ? ' bad' : '') + '"></span>' +
       '</button>';
     }).join('');
+    // Diff-driven: preserva o foco do teclado e evita redesenho desnecessário.
+    if (html === lastPickerHtml) return;
+    lastPickerHtml = html;
+    mount.innerHTML = html;
   }
 
   function isReveillon() {
@@ -665,11 +671,16 @@
     }).join('');
   }
 
+  var lastAlertsHtml = null;
+
   function renderAlerts(state) {
     var pet = E.activePet(state);
     var mount = $('#careAlerts');
     if (!mount || !pet) return;
-    var alerts = E.getAlerts(pet);
+    // getAlerts devolve strings; normaliza para o shape que o render espera.
+    var alerts = E.getAlerts(pet).map(function (alert) {
+      return typeof alert === 'string' ? { text: alert, action: '', label: '' } : alert;
+    });
     var otherCritical = pet.status === 'critical' ? null : E.criticalPet(state);
     if (pet.status === 'critical') {
       alerts = [{ text: 'Estado crítico! Reanime com um elixir.', action: 'revive', label: (state.inventory.elixir ? 'Reanimar' : 'Ver elixir') }];
@@ -695,7 +706,7 @@
       else if (pet.hygiene < 20) quick = { action: 'open-inventory', filter: 'care', label: 'Banho', icon: '🛁', text: 'Hora de um banho para ficar limpinho.' };
       else if (pet.happiness < 20) quick = { action: 'free', kind: 'pet', label: 'Carinho', icon: '🤗', text: 'Um carinho rápido melhora o humor.' };
     }
-    mount.innerHTML = alerts.map(function (alert) {
+    var html = alerts.map(function (alert) {
       var cls = pet.status === 'critical' ? 'critical' : (alert.action ? '' : ' ok');
       return '<div class="alert-row ' + cls + '">🔔 <span>' + esc(alert.text) + '</span>' +
         (alert.action ? '<button class="alert-action" type="button" data-action="' + alert.action + '">' + esc(alert.label) + '</button>' : '') +
@@ -706,6 +717,10 @@
         (quick.filter ? ' data-filter="' + quick.filter + '"' : '') +
         (quick.kind ? ' data-kind="' + quick.kind + '"' : '') + '>' + esc(quick.label) + '</button></div>' : '') +
       (next ? '<div class="alert-row routine">🗓️ <span>' + t('Próxima rotina: ') + next.emoji + ' ' + next.label + ' ' + t('às ') + next.time + '</span></div>' : '');
+    // Diff-driven: evita redesenhar (e re-anunciar em leitores de tela) sem mudança real.
+    if (html === lastAlertsHtml) return;
+    lastAlertsHtml = html;
+    mount.innerHTML = html;
   }
 
   function itemCard(item, state, pet, mode, prefix) {
@@ -1507,6 +1522,8 @@
       '<div class="care-calendar">' + days.join('') + '</div>';
   }
 
+  var lastGamesHtml = null;
+
   function renderRight(state) {
     var pet = E.activePet(state);
     if (!pet) return;
@@ -1515,7 +1532,7 @@
     renderFocus(state);
 
     var dailyGame = DATA.gameForDay(new Date());
-    $('#gamesList').innerHTML = '<button class="game-challenge" type="button" data-action="play-game" data-game="' + dailyGame.id + '"' + (pet.status !== 'alive' ? ' disabled' : '') + '>' +
+    var gamesHtml = '<button class="game-challenge" type="button" data-action="play-game" data-game="' + dailyGame.id + '"' + (pet.status !== 'alive' ? ' disabled' : '') + '>' +
         '<span>🎯 Desafio de hoje</span><b>' + esc(dailyGame.name) + '</b><small>Toque para jogar</small>' +
       '</button>' + DATA.GAMES.map(function (game) {
       return '<button class="game-row" type="button" data-action="play-game" data-game="' + game.id + '"' + (pet.status !== 'alive' ? ' disabled' : '') + '>' +
@@ -1524,6 +1541,11 @@
         '<span class="play-arrow">▶</span>' +
       '</button>';
     }).join('');
+    // Diff-driven: o desafio só muda no dia; evita destruir o foco do teclado.
+    if (gamesHtml !== lastGamesHtml) {
+      lastGamesHtml = gamesHtml;
+      $('#gamesList').innerHTML = gamesHtml;
+    }
 
     var next = pet.stageIndex < DATA.STAGES.length - 1 ? DATA.stage(pet.stageIndex + 1) : null;
     var goals = [];
@@ -2484,9 +2506,8 @@
     });
   }
 
-  function showGift(state, _onGift) {
+  function showGift(state, itemId) {
     var sync = global.TamaSync;
-    var itemId = state._giftItemId;
     var item = DATA.item(itemId);
     var code = sync ? sync.encodeGift(itemId, item ? item.name : '', state.inventory[itemId] || 1) : '';
     openModal({

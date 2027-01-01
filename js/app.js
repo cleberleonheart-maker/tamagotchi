@@ -696,13 +696,7 @@
         UI.toast('Item indisponível.', 'bad');
         return { ok: false };
       }
-      state._giftItemId = data.item;
-      UI.showGift(state, function (gifted) {
-        if (!gifted) return;
-        // O presente foi gerado, o código está no clipboard do usuário
-        // Removemos a referência temporária
-        state._giftItemId = null;
-      });
+      UI.showGift(state, data.item);
       return { ok: true };
     },
     'unequip': function () {
@@ -1430,7 +1424,8 @@
 
     document.addEventListener('click', handleClick);
     document.addEventListener('keydown', handleKeyboard);
-    document.getElementById('soundBtn').addEventListener('click', function () {
+    var soundBtn = document.getElementById('soundBtn');
+    if (soundBtn) soundBtn.addEventListener('click', function () {
       state.settings.sound = !state.settings.sound;
       A.setEnabled(state.settings.sound);
       if (state.settings.sound) A.play('click');
@@ -1438,10 +1433,12 @@
       persist();
       UI.toast(state.settings.sound ? 'Som ativado 🔊' : 'Som desativado 🔇', 'info');
     });
-    document.getElementById('photoBtn').addEventListener('click', function () {
+    var photoBtn = document.getElementById('photoBtn');
+    if (photoBtn) photoBtn.addEventListener('click', function () {
       UI.showPhotoMode(state);
     });
-    document.getElementById('settingsBtn').addEventListener('click', function () { perform('settings'); });
+    var settingsBtn = document.getElementById('settingsBtn');
+    if (settingsBtn) settingsBtn.addEventListener('click', function () { perform('settings'); });
     var updateBtn = document.getElementById('updateBtn');
     if (updateBtn) updateBtn.addEventListener('click', function () {
       A.play('click');
@@ -1502,21 +1499,35 @@
 
     scheduleReminders();
     setupBackgroundNotifications(!!state.settings.backgroundNotifications);
-    setInterval(onTick, 1000);
-    setInterval(persist, 10000);
+    // Timers pausados com o app oculto: economiza bateria/CPU em abas em segundo plano.
+    var tickTimer = null;
+    var persistTimer = null;
+    var updateTimer = null;
+    function startTimers() {
+      if (tickTimer === null) tickTimer = setInterval(onTick, 1000);
+      if (persistTimer === null) persistTimer = setInterval(persist, 10000);
+      if (updateTimer === null) updateTimer = setInterval(checkUpdateQuietly, 10 * 60 * 1000);
+    }
+    function stopTimers() {
+      if (tickTimer !== null) { clearInterval(tickTimer); tickTimer = null; }
+      if (persistTimer !== null) { clearInterval(persistTimer); persistTimer = null; }
+      if (updateTimer !== null) { clearInterval(updateTimer); updateTimer = null; }
+    }
+    startTimers();
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible') {
+        startTimers();
         onTick();
         UI.updateLive(state);
         flushPersist();
         scheduleReminders();
         checkUpdateQuietly();
       } else {
+        stopTimers();
         flushPersist();
       }
     });
     global.addEventListener('pageshow', checkUpdateQuietly);
-    setInterval(checkUpdateQuietly, 10 * 60 * 1000);
     global.addEventListener('beforeunload', flushPersist);
     global.addEventListener('pagehide', flushPersist);
 
