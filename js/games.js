@@ -293,11 +293,6 @@
       setTimeout(function () { item.dead = true; item.node.remove(); }, 600);
     }
 
-    keyHandler = function (event) {
-      if (!alive(token)) return;
-      if (event.key === 'Escape') { /* ignora escape para não fechar durante o jogo */ }
-    };
-
     var spawnTimer = setInterval(launch, 800);
     addCleanup(function () { clearInterval(spawnTimer); });
 
@@ -767,14 +762,14 @@
       catch: ' Mouse/toque: clique nas comidas. Teclado: ← → para escolher, Enter para pegar.',
       tap: ' Mouse/toque: toque nos corações. Teclado: teclas 1 a 9.',
       memory: ' Mouse/toque: clique nas cores. Teclado: teclas 1 a 4.',
-      fish: ' Mouse/toque: clique nos peixes. Teclado: teclas 1 a 5.',
+      fish: ' Mouse/toque: clique nos peixes. Teclado: teclas 1 a 9.',
       quiz: ' Mouse/toque: escolha uma resposta. Teclado: teclas 1 a 3.',
       bubble: ' Mouse/toque: clique na bolha certa. Teclado: teclas 1 a 9.',
       team: ' Mouse/toque: escolha a tarefa pedida. Teclado: teclas 1 a 3.',
       santa: ' Mouse/toque: clique nos presentes. Teclado: ← → para escolher, Enter para pegar.',
       fireworks: ' Mouse/toque: clique nos foguetes antes que explodam.'
     };
-    var seconds = id === 'memory' ? 45 : id === 'quiz' ? 30 : id === 'bubble' || id === 'team' || id === 'santa' ? 20 : 20;
+    var seconds = id === 'memory' ? 45 : id === 'quiz' ? 30 : 20;
     var parts = shell(definition.emoji + ' ' + definition.name, definition.desc + (hints[id] || ''), seconds);
     if (id === 'catch') playCatch(token, parts);
     else if (id === 'tap') playTap(token, parts);

@@ -25,7 +25,9 @@ const APP_SHELL = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => Promise.all(APP_SHELL.map((asset) =>
-      cache.add(asset).catch(() => undefined)
+      // Mantém a instalação resiliente (não aborta por um asset), mas registra
+      // a falha para diagnóstico — antes era engolida em silêncio.
+      cache.add(asset).catch((err) => { console.error('[sw] falha ao cachear:', asset, err); })
     )))
   );
 });

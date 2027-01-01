@@ -2280,7 +2280,7 @@
       sub: 'Escolha um filtro e tire uma foto do seu bichinho.',
       body: '<div class="photo-mode">' +
         '<div class="photo-preview">' +
-          '<div class="pet-display" id="photoPet">' +
+          '<div class="pet-display filter-normal" id="photoPet">' +
             '<span class="pet-emoji">' + species.emoji + '</span>' +
           '</div>' +
         '</div>' +
@@ -2298,52 +2298,27 @@
         '</div>' +
       '</div>',
       actions: [
-        { label: 'Baixar Foto', cls: 'ghost', onClick: function (_modal) {
-          // O download será feito através do botão principal na tela
-          toast('Use o botão "Tirar Foto" para capturar e baixar.', 'info');
+        { label: '⬇️ Baixar Foto', cls: 'primary', onClick: function () {
+          capturePhoto(state, pet);
           return false;
         } },
-        { label: 'Fechar', cls: 'primary', onClick: function (_modal) {
-          return false;
-        } }
-      ]
+        { label: 'Fechar', cls: 'ghost' }
+      ],
+      onMount: function (modal) {
+        var captureBtn = modal.querySelector('#photoCapture');
+        if (captureBtn) captureBtn.addEventListener('click', function () { capturePhoto(state, pet); });
+        var closeBtn = modal.querySelector('#photoClose');
+        if (closeBtn) closeBtn.addEventListener('click', function () { closeModal(); });
+        $$('.photo-filter-btn', modal).forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            $$('.photo-filter-btn', modal).forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            var petDisplay = modal.querySelector('#photoPet');
+            if (petDisplay) petDisplay.className = 'pet-display filter-' + btn.dataset.filter;
+          });
+        });
+      }
     });
-    
-    // Configurar o botão de captura
-    setTimeout(function () {
-      var captureBtn = document.getElementById('photoCapture');
-      if (captureBtn) {
-        captureBtn.addEventListener('click', function () {
-          capturePhoto(state, pet);
-        });
-      }
-      var closeBtn = document.getElementById('photoClose');
-      if (closeBtn) {
-        closeBtn.addEventListener('click', function () {
-          closeModal();
-        });
-      }
-      
-      // Adicionar eventos aos filtros
-      var filterBtns = $$('.photo-filter-btn');
-      filterBtns.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          $$('.photo-filter-btn').forEach(function (b) { b.classList.remove('active'); });
-          btn.classList.add('active');
-          var filter = btn.dataset.filter;
-          var petDisplay = document.getElementById('photoPet');
-          if (petDisplay) {
-            petDisplay.className = 'pet-display filter-' + filter;
-          }
-        });
-      });
-      
-      // Inicializar com filtro normal
-      var petDisplay = document.getElementById('photoPet');
-      if (petDisplay) {
-        petDisplay.className = 'pet-display filter-normal';
-      }
-    }, 50);
   }
 
   function capturePhoto(state, pet) {
@@ -2392,18 +2367,20 @@
     ctx.fillStyle = '#888';
     ctx.fillText('TamaVida - ' + new Date().toLocaleDateString('pt-BR'), 200, 360);
     
-    // Baixar imagem
-    var url = canvas.toDataURL('image/png');
-    var a = document.createElement('a');
-    a.href = url;
-    var stamp = new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-');
-    a.download = 'tamavida-' + pet.name + '-' + stamp + '.png';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    
-    toast('Foto salva!', 'good');
+    // Baixar imagem via blob: revokeObjectURL só é válido para object URLs.
+    canvas.toBlob(function (blob) {
+      if (!blob) { toast('Não foi possível gerar a foto.', 'bad'); return; }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      var stamp = new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-');
+      a.download = 'tamavida-' + pet.name + '-' + stamp + '.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      toast('Foto salva!', 'good');
+    }, 'image/png');
   }
 
   function showExport(state) {
