@@ -883,6 +883,16 @@
 
   var CHANGES = [
     {
+      version: 'v55',
+      title: 'Acessibilidade, minigames sazonais e downloads mais confiáveis',
+      items: [
+        'As reações do bichinho (balão de fala) agora são anunciadas para leitores de tela.',
+        'O minigame aleatório do atalho só inclui Papai Noel e fogos na época certa (Natal e Réveillon).',
+        'Links diretos de alimentação e jogo funcionam de forma mais confiável ao voltar ao app.',
+        'Todos os downloads (backup, histórico, cartão e foto) usam um fluxo único e mais robusto.'
+      ]
+    },
+    {
       version: 'v54',
       title: 'Modo foto consertado e ajustes nos minigames',
       items: [
@@ -1077,7 +1087,7 @@
   ];
 
   global.TamaData = {
-    VERSION: 'v54',
+    VERSION: 'v55',
     CHANGES: CHANGES,
     STAGES: STAGES,
     SPECIES: SPECIES,
