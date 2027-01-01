@@ -883,6 +883,15 @@
 
   var CHANGES = [
     {
+      version: 'v58',
+      title: 'Botão Banho corrigido: só conta itens de banho',
+      items: [
+        'O botão "Banho" marcava 7 itens no começo do jogo, mas só 1 era de banho de verdade — remédio e elixir (saúde) entravam na conta.',
+        'Agora o "Banho" mostra e filtra só itens de higiene (sabão, shampoo, escova, perfume, esponja e toalha).',
+        'Novo filtro "🛁 Banho" no inventário; o filtro "Cuidado" continua com todos os itens de cuidado.'
+      ]
+    },
+    {
       version: 'v57',
       title: 'Correção: o fundo não pisca mais preto e branco no celular',
       items: [
@@ -1104,7 +1113,7 @@
   ];
 
   global.TamaData = {
-    VERSION: 'v57',
+    VERSION: 'v58',
     CHANGES: CHANGES,
     STAGES: STAGES,
     SPECIES: SPECIES,
