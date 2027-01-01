@@ -657,7 +657,7 @@
     var actions = [
       { icon: '🍗', label: 'Alimentar', action: 'open-inventory', filter: 'food', extra: '<small>' + DATA.ITEMS.filter(function (item) { return item.type === 'food'; }).reduce(function (total, item) { return total + count(item.id); }, 0) + ' na bolsa</small>', cls: 'primary' },
       { icon: '🎮', label: 'Brincar', action: 'go-games', extra: '<small>+ moedas e XP</small>', cls: 'primary' },
-      { icon: '🛁', label: 'Banho', action: 'open-inventory', filter: 'care', extra: '<small>' + DATA.ITEMS.filter(function (item) { return item.type === 'care'; }).reduce(function (total, item) { return total + count(item.id); }, 0) + ' itens</small>' },
+      { icon: '🛁', label: 'Banho', action: 'open-inventory', filter: 'bath', extra: '<small>' + DATA.ITEMS.filter(function (item) { return item.type === 'care' && item.hygiene; }).reduce(function (total, item) { return total + count(item.id); }, 0) + ' itens</small>' },
       { icon: '🛋️', label: 'Decorar', action: 'open-inventory', filter: 'decor', extra: '<small>' + DATA.ITEMS.filter(function (item) { return item.type === 'decor'; }).reduce(function (total, item) { return total + count(item.id); }, 0) + ' itens</small>' },
       { icon: pet.sleeping ? '☀️' : '😴', label: pet.sleeping ? 'Acordar' : 'Dormir', action: 'free', kind: 'sleep', extra: '<small>recarrega energia</small>' },
       { icon: '💪', label: 'Treinar', action: 'free', kind: 'train', extra: '<small>' + COOLDOWN_LABELS.train + '</small>', disabled: pet.sleeping },
@@ -716,7 +716,7 @@
       if (pet.illness || pet.health < 40) quick = { action: 'care-menu', label: 'Cuidar', icon: '💊', text: 'A saúde precisa de atenção agora.' };
       else if (pet.hunger < 20) quick = { action: 'open-inventory', filter: 'food', label: 'Alimentar', icon: '🍗', text: 'Dê um lanche rápido para recuperar a fome.' };
       else if (pet.energy < 20) quick = { action: 'free', kind: 'sleep', label: 'Dormir', icon: '😴', text: 'Um descanso rápido vai recuperar a energia.' };
-      else if (pet.hygiene < 20) quick = { action: 'open-inventory', filter: 'care', label: 'Banho', icon: '🛁', text: 'Hora de um banho para ficar limpinho.' };
+      else if (pet.hygiene < 20) quick = { action: 'open-inventory', filter: 'bath', label: 'Banho', icon: '🛁', text: 'Hora de um banho para ficar limpinho.' };
       else if (pet.happiness < 20) quick = { action: 'free', kind: 'pet', label: 'Carinho', icon: '🤗', text: 'Um carinho rápido melhora o humor.' };
     }
     var html = alerts.map(function (alert) {
@@ -795,6 +795,7 @@
     var filters = [
       { id: 'all', label: 'Tudo' },
       { id: 'food', label: '🍗 Comida' },
+      { id: 'bath', label: '🛁 Banho' },
       { id: 'care', label: '🧴 Cuidado' },
       { id: 'toy', label: '🎲 Brinquedos' },
       { id: 'accessory', label: '🎩 Acessórios' },
@@ -804,7 +805,12 @@
       var active = entry.id === filter;
       return '<button class="filter-chip' + (active ? ' active' : '') + '" type="button" data-action="open-inventory" data-filter="' + entry.id + '" aria-pressed="' + active + '">' + entry.label + '</button>';
     }).join('') + '</div>';
-    var items = DATA.ITEMS.filter(function (item) { return filter === 'all' || item.type === filter; });
+    var items = DATA.ITEMS.filter(function (item) {
+      if (filter === 'all') return true;
+      // Banho = itens de cuidado que limpam (dão higiene); remédio/elixir são de saúde.
+      if (filter === 'bath') return item.type === 'care' && !!item.hygiene;
+      return item.type === filter;
+    });
     var owned = items.filter(function (item) {
       return (state.inventory[item.id] || 0) > 0 || (item.type === 'decor' && state.activeDecor === item.decor);
     });
