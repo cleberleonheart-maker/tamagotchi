@@ -883,6 +883,14 @@
 
   var CHANGES = [
     {
+      version: 'v57',
+      title: 'Correção: o fundo não pisca mais preto e branco no celular',
+      items: [
+        'No celular, o fundo do app podia piscar preto e branco o tempo todo. Corrigido: removido o background-attachment:fixed, que causava esse flicker em navegadores mobile.',
+        'Fundo com cor sólida de fallback para evitar qualquer flash branco.'
+      ]
+    },
+    {
       version: 'v56',
       title: 'Correção de vez: a tela não pisca mais nos dias de evento',
       items: [
@@ -1096,7 +1104,7 @@
   ];
 
   global.TamaData = {
-    VERSION: 'v56',
+    VERSION: 'v57',
     CHANGES: CHANGES,
     STAGES: STAGES,
     SPECIES: SPECIES,
