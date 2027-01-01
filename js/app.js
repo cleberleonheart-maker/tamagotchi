@@ -1321,8 +1321,15 @@
     }
   }
 
+  var lastUpdateTime = 0;
+  var updateInterval = 1000;
+
   function onTick() {
     if (document.visibilityState !== 'visible') return;
+    var now = Date.now();
+    if (now - lastUpdateTime < updateInterval) return;
+    lastUpdateTime = now;
+
     var events = E.tick(state);
     syncClock();
     announceStreak(events.streak);
