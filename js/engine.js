@@ -919,9 +919,13 @@
     });
     state.lastHistoryAt = num(raw.lastHistoryAt, 0, 0, Date.now() + 86400000);
     state.lastVisitAt = num(raw.lastVisitAt, now(), 0, Date.now() + 86400000);
+    // Mantém só as 50 entradas mais recentes: chaves de rotina embutem a data
+    // (rotina-feed:AAAA-MM-DD) e cresceriam sem limite no localStorage.
     state.lastAlertAt = {};
-    Object.keys(raw.lastAlertAt || {}).forEach(function (key) {
-      state.lastAlertAt[String(key).slice(0, 80)] = num(raw.lastAlertAt[key], 0, 0, Date.now() + 86400000);
+    Object.keys(raw.lastAlertAt || {}).map(function (key) {
+      return { key: String(key).slice(0, 80), at: num(raw.lastAlertAt[key], 0, 0, Date.now() + 86400000) };
+    }).sort(function (a, b) { return b.at - a.at; }).slice(0, 50).forEach(function (entry) {
+      state.lastAlertAt[entry.key] = entry.at;
     });
     if (raw.daily && typeof raw.daily.date === 'string') {
       state.daily = { date: raw.daily.date.slice(0, 10), quests: [], checkin: null };

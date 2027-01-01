@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tamavida-v53';
+const CACHE_NAME = 'tamavida-v54';
 const CACHE_PREFIX = 'tamavida-';
 const CACHE_VERSION = CACHE_NAME.slice(CACHE_PREFIX.length).replace('v', '');
 const CARE_CACHE = 'care-state';
@@ -6,16 +6,16 @@ const CARE_STATE_URL = './__care-state__.json';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=53',
-  './js/data.js?v=53',
-  './js/audio.js?v=53',
-  './js/engine.js?v=53',
-  './js/i18n.js?v=53',
-  './js/sync.js?v=53',
-  './js/games.js?v=53',
-  './js/ui.js?v=53',
-  './js/app.js?v=53',
-  './manifest.json?v=53',
+  './styles.css?v=54',
+  './js/data.js?v=54',
+  './js/audio.js?v=54',
+  './js/engine.js?v=54',
+  './js/i18n.js?v=54',
+  './js/sync.js?v=54',
+  './js/games.js?v=54',
+  './js/ui.js?v=54',
+  './js/app.js?v=54',
+  './manifest.json?v=54',
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -25,7 +25,9 @@ const APP_SHELL = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => Promise.all(APP_SHELL.map((asset) =>
-      cache.add(asset).catch(() => undefined)
+      // Mantém a instalação resiliente (não aborta por um asset), mas registra
+      // a falha para diagnóstico — antes era engolida em silêncio.
+      cache.add(asset).catch((err) => { console.error('[sw] falha ao cachear:', asset, err); })
     )))
   );
 });
