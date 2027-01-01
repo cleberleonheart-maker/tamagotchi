@@ -631,6 +631,16 @@
     return GAMES[dayIndex(date) % GAMES.length];
   }
 
+  // Jogos disponíveis hoje: os sazonais (santa/fogos) só fora da sua época.
+  function gamesForToday(date) {
+    var d = date || new Date();
+    return GAMES.filter(function (game) {
+      if (game.id === 'santa') return isChristmas(d);
+      if (game.id === 'fireworks') return isNewYearWeek(d);
+      return true;
+    });
+  }
+
   var ACHIEVEMENTS = [
     { id: 'first_feed', name: 'Primeira mordida', emoji: '🍎', desc: 'Alimente seu bichinho pela primeira vez.' },
     { id: 'first_play', name: 'Diversão começa', emoji: '🎈', desc: 'Brinque com seu bichinho.' },
@@ -1131,6 +1141,7 @@
     weightedRandomEvent: weightedRandomEvent,
     fishForDay: fishForDay,
     gameForDay: gameForDay,
+    gamesForToday: gamesForToday,
     item: function (id) {
       return ITEMS.find(function (item) { return item.id === id; }) || null;
     },

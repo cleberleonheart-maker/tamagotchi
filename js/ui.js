@@ -49,6 +49,19 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function pct(value) { return Math.max(0, Math.min(100, Math.round(value))); }
+
+  // Dispara o download de um blob via um <a> temporário. Evita repetir o
+  // padrão blob → objectURL → click → revoke em cada exportador.
+  function downloadBlob(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
   function normalizeText(value) {
     return String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   }
@@ -2367,18 +2380,10 @@
     ctx.fillStyle = '#888';
     ctx.fillText('TamaVida - ' + new Date().toLocaleDateString('pt-BR'), 200, 360);
     
-    // Baixar imagem via blob: revokeObjectURL só é válido para object URLs.
     canvas.toBlob(function (blob) {
       if (!blob) { toast('Não foi possível gerar a foto.', 'bad'); return; }
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
       var stamp = new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-');
-      a.download = 'tamavida-' + pet.name + '-' + stamp + '.png';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      downloadBlob(blob, 'tamavida-' + pet.name + '-' + stamp + '.png');
       toast('Foto salva!', 'good');
     }, 'image/png');
   }
@@ -2395,12 +2400,8 @@
         { label: '⬇️ Baixar', cls: 'ghost', onClick: function () {
           try {
             var blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
-            var url = URL.createObjectURL(blob);
-            var a = document.createElement('a');
             var stamp = new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-');
-            a.href = url; a.download = 'tamavida-backup-' + stamp + '.txt';
-            document.body.appendChild(a); a.click(); a.remove();
-            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            downloadBlob(blob, 'tamavida-backup-' + stamp + '.txt');
             state.lastExportAt = Date.now();
             toast('Backup baixado!', 'good');
           } catch (error) { toast('Não foi possível baixar o backup.', 'bad'); }
@@ -2710,6 +2711,7 @@
 
   global.TamaUI = {
     esc: esc,
+    downloadBlob: downloadBlob,
     init: init,
     render: render,
     updateLive: updateLive,
