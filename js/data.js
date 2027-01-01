@@ -631,6 +631,16 @@
     return GAMES[dayIndex(date) % GAMES.length];
   }
 
+  // Jogos disponíveis hoje: os sazonais (santa/fogos) só fora da sua época.
+  function gamesForToday(date) {
+    var d = date || new Date();
+    return GAMES.filter(function (game) {
+      if (game.id === 'santa') return isChristmas(d);
+      if (game.id === 'fireworks') return isNewYearWeek(d);
+      return true;
+    });
+  }
+
   var ACHIEVEMENTS = [
     { id: 'first_feed', name: 'Primeira mordida', emoji: '🍎', desc: 'Alimente seu bichinho pela primeira vez.' },
     { id: 'first_play', name: 'Diversão começa', emoji: '🎈', desc: 'Brinque com seu bichinho.' },
@@ -873,6 +883,16 @@
 
   var CHANGES = [
     {
+      version: 'v55',
+      title: 'Acessibilidade, minigames sazonais e downloads mais confiáveis',
+      items: [
+        'As reações do bichinho (balão de fala) agora são anunciadas para leitores de tela.',
+        'O minigame aleatório do atalho só inclui Papai Noel e fogos na época certa (Natal e Réveillon).',
+        'Links diretos de alimentação e jogo funcionam de forma mais confiável ao voltar ao app.',
+        'Todos os downloads (backup, histórico, cartão e foto) usam um fluxo único e mais robusto.'
+      ]
+    },
+    {
       version: 'v54',
       title: 'Modo foto consertado e ajustes nos minigames',
       items: [
@@ -1067,7 +1087,7 @@
   ];
 
   global.TamaData = {
-    VERSION: 'v54',
+    VERSION: 'v55',
     CHANGES: CHANGES,
     STAGES: STAGES,
     SPECIES: SPECIES,
@@ -1131,6 +1151,7 @@
     weightedRandomEvent: weightedRandomEvent,
     fishForDay: fishForDay,
     gameForDay: gameForDay,
+    gamesForToday: gamesForToday,
     item: function (id) {
       return ITEMS.find(function (item) { return item.id === id; }) || null;
     },

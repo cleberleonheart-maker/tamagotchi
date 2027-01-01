@@ -244,14 +244,7 @@
     });
     try {
       var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
-      var url = URL.createObjectURL(blob);
-      var link = document.createElement('a');
-      link.href = url;
-      link.download = 'tamavida-historico.csv';
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      UI.downloadBlob(blob, 'tamavida-historico.csv');
       UI.toast('Histórico exportado em CSV.', 'good');
     } catch (error) {
       UI.toast('Não foi possível exportar o CSV.', 'bad');
@@ -261,14 +254,7 @@
   function exportSaveFile() {
     try {
       var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
-      var url = URL.createObjectURL(blob);
-      var link = document.createElement('a');
-      link.href = url;
-      link.download = 'tamavida-save-' + new Date().toISOString().slice(0, 10) + '.json';
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      UI.downloadBlob(blob, 'tamavida-save-' + new Date().toISOString().slice(0, 10) + '.json');
       UI.toast('Backup salvo em arquivo JSON.', 'good');
     } catch (error) {
       UI.toast('Não foi possível salvar o backup em arquivo.', 'bad');
@@ -311,14 +297,7 @@
       });
       canvas.toBlob(function (blob) {
         if (!blob) return;
-        var url = URL.createObjectURL(blob);
-        var link = document.createElement('a');
-        link.href = url;
-        link.download = 'tamavida-momentos.png';
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        UI.downloadBlob(blob, 'tamavida-momentos.png');
       });
       UI.toast('Álbum de momentos exportado!', 'good');
     } catch (error) {
@@ -361,14 +340,7 @@
       ctx.fillText('Criado com carinho • ' + new Date().toLocaleDateString('pt-BR'), 48, 306);
       canvas.toBlob(function (blob) {
         if (!blob) return;
-        var url = URL.createObjectURL(blob);
-        var link = document.createElement('a');
-        link.href = url;
-        link.download = 'tamavida-cartao.png';
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        UI.downloadBlob(blob, 'tamavida-cartao.png');
       });
       UI.toast('Cartão de status exportado!', 'good');
     } catch (error) {
@@ -1257,7 +1229,7 @@
     } else if (matchesShortcut('shop', event)) {
       perform('open-shop');
     } else if (matchesShortcut('games', event)) {
-      var games = D.GAMES;
+      var games = D.gamesForToday ? D.gamesForToday() : D.GAMES;
       startGame(games[Math.floor(Math.random() * games.length)].id);
     }
   }
@@ -1577,15 +1549,18 @@
     var deepAction = params.get('action');
     if (deepAction === 'feed' || deepAction === 'play') {
       try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* noop */ }
-      var runDeepLink = function () {
+      var runDeepLink = function (retries) {
         if (document.querySelector('.overlay')) {
-          setTimeout(runDeepLink, 500);
+          // Limita o polling: se um modal travar (ex.: tutorial bloqueado),
+          // não fica esperando para sempre e disparando a ação tarde demais.
+          if (retries <= 0) return;
+          setTimeout(function () { runDeepLink(retries - 1); }, 500);
           return;
         }
         if (deepAction === 'feed') perform('open-inventory', { filter: 'food' });
         if (deepAction === 'play') perform('go-games');
       };
-      setTimeout(runDeepLink, 400);
+      setTimeout(function () { runDeepLink(20); }, 400);
     }
   }
 
