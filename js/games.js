@@ -277,19 +277,23 @@
       node.style.left = x + 'px';
       node.style.top = '110%';
       var item = { node: node, y: 110, speed: speed, dead: false, exploded: false };
-      node.addEventListener('click', function () { burst(item); });
+      node.addEventListener('click', function () { burst(item, true); });
       parts.arena.appendChild(node);
       rockets.push(item);
     }
 
-    function burst(item) {
+    // Só pontua estouro do próprio jogador; foguete que chega ao topo explode
+    // sem ponto (antes o jogo estourava sozinho e dava 16/16 sem interação).
+    function burst(item, byPlayer) {
       if (!alive(token) || item.dead || item.exploded) return;
       item.exploded = true;
-      score += 1;
-      setScore(parts, score);
+      if (byPlayer) {
+        score += 1;
+        setScore(parts, score);
+        if (global.TamaAudio) global.TamaAudio.play('coin');
+      }
       item.node.textContent = '💥';
       item.node.style.fontSize = '28px';
-      if (global.TamaAudio) global.TamaAudio.play('coin');
       setTimeout(function () { item.dead = true; item.node.remove(); }, 600);
     }
 
@@ -306,7 +310,7 @@
         item.y -= item.speed * dt;
         item.node.style.top = item.y + '%';
         if (item.y <= 10 && !item.exploded) {
-          burst(item);
+          burst(item, false);
         }
         if (item.y < -20) {
           item.dead = true;

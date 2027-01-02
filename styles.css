@@ -319,7 +319,18 @@ body[data-theme='day'] .room::before { background: linear-gradient(180deg, rgba(
 #screen[data-weather='chuva'] .weather-layer,
 #screen[data-weather='neve'] .weather-layer,
 #screen[data-event='natal'] .weather-layer,
-#screen[data-weather='natal'] .weather-layer { opacity: 1; }
+#screen[data-weather='natal'] .weather-layer,
+#screen[data-weather='ano_novo'] .weather-layer,
+#screen[data-weather='renovacao'] .weather-layer,
+#screen[data-weather='carnaval'] .weather-layer,
+#screen[data-weather='pascoa'] .weather-layer,
+#screen[data-weather='halloween'] .weather-layer,
+#screen[data-weather='ensolarado'] .weather-layer,
+#screen[data-weather='ventoso'] .weather-layer,
+#screen[data-weather='nevoa'] .weather-layer,
+#screen[data-weather='tempestade'] .weather-layer,
+#screen[data-weather='nublado'] .weather-layer,
+#screen[data-weather='arcoiris'] .weather-layer { opacity: 1; }
 #screen[data-weather='chuva'] .sky { filter: saturate(.55) brightness(.78); }
 #screen[data-weather='chuva'] .celestial { opacity: .35; }
 #screen[data-weather='chuva'] .cloud { background: rgba(104, 118, 150, .85); }
@@ -482,6 +493,8 @@ body[data-motion='reduce'] .weather-layer b { animation: none; opacity: .25 !imp
 
 .newyear-firework { position: absolute; pointer-events: none; animation: newyearFirework linear infinite; z-index: 9; filter: drop-shadow(0 0 6px rgba(255,255,100,.6)); }
 @keyframes newyearFirework { 0%, 100% { transform: translateY(0) scale(1); opacity: 0; } 20% { opacity: 1; } 50% { transform: translateY(-30px) scale(1.3); opacity: 1; } 80% { opacity: .6; } 100% { transform: translateY(-60px); opacity: 0; } }
+
+.renewal-sparkle { position: absolute; pointer-events: none; animation: carnivalFall linear infinite; z-index: 9; filter: drop-shadow(0 0 4px rgba(120,220,140,.6)); }
 
 .carnival-confetti { position: absolute; pointer-events: none; animation: carnivalFall linear infinite; z-index: 9; filter: drop-shadow(0 0 4px rgba(255,100,200,.6)); }
 @keyframes carnivalFall { 0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0; } 20% { opacity: 1; } 50% { transform: translateY(-25px) rotate(180deg); opacity: 1; } 100% { transform: translateY(-50px) rotate(360deg); opacity: 0; } }
