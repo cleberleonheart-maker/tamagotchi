@@ -181,6 +181,26 @@
     layer.innerHTML = html;
   }
 
+  function renderRenewalSparkles() {
+    var layer = document.getElementById('weatherLayer');
+    if (!layer || layer.dataset.renewalSparkles) return;
+    layer.dataset.renewalSparkles = '1';
+    var html = '';
+    var sparkleEmojis = ['🌱', '✨', '🍀', '🌸', '💚'];
+    for (var i = 0; i < 14; i += 1) {
+      var sTop = Math.round(-40 + Math.random() * 200);
+      var sLeft = Math.round(Math.random() * 100);
+      var sSize = (16 + Math.random() * 16).toFixed(0);
+      var sDuration = (2 + Math.random() * 2).toFixed(2);
+      var sDelay = (Math.random() * 3).toFixed(2);
+      var emoji = sparkleEmojis[Math.floor(Math.random() * sparkleEmojis.length)];
+      html += '<span class="renewal-sparkle" style="top:' + sTop + 'px;left:' + sLeft + '%;font-size:' + sSize +
+        'px;opacity:' + (0.7 + Math.random() * 0.3).toFixed(2) +
+        ';animation-duration:' + sDuration + 's;animation-delay:-' + sDelay + 's">' + emoji + '</span>';
+    }
+    layer.innerHTML = html;
+  }
+
   function renderCarnivalConfetti() {
     var layer = document.getElementById('weatherLayer');
     if (!layer || layer.dataset.carnivalConfetti) return;
@@ -410,8 +430,12 @@
     if (DATA.isNewYearWeek && DATA.isNewYearWeek(new Date())) {
       renderNewYearFireworks();
     }
-    // Confetes no Carnaval
-    if (DATA.isCarnival && DATA.isCarnival(new Date())) {
+    // Brotos e brilhos na Semana da Renovação (2 a 8/1)
+    if (DATA.isRenewalWeek && DATA.isRenewalWeek(new Date())) {
+      renderRenewalSparkles();
+    }
+    // Confetes na Semana do Carnaval (até a terça-feira)
+    if (DATA.isCarnivalWeek && DATA.isCarnivalWeek(new Date())) {
       renderCarnivalConfetti();
     }
     // Ovos na Páscoa
@@ -847,7 +871,7 @@
       '<span class="muted">Saldo: <b style="color:var(--yellow)">🪙 ' + state.coins + '</b></span>' +
       '<input id="shopSearch" class="shop-search" type="search" value="' + esc(shopSearchTerm) + '" placeholder="🔎 Buscar item..." aria-label="Buscar item na loja">' +
       '</div>' +
-      '<div class="item-grid">' + DATA.ITEMS.map(function (item) { return itemCard(item, state, pet, 'shop'); }).join('') + '</div>';
+      '<div class="item-grid">' + DATA.ITEMS.filter(function (item) { return item.price > 0; }).map(function (item) { return itemCard(item, state, pet, 'shop'); }).join('') + '</div>';
   }
 
   function achievementsMarkup(state) {
@@ -1652,7 +1676,13 @@
         return Math.abs((lastUpdateState[stat.key] || 0) - pet[stat.key]) > 1;
       });
       if (!moodChanged && !statusChanged && !sleepChanged && !illnessChanged && !statsChanged) {
+        // Updates leves que dependem do relógio (timer de foco, cooldowns e
+        // fala) rodam todo tick; o reste do redraw fica gated pelo diff.
         renderTopbar(state);
+        updateFocus(state);
+        updateCooldowns(pet);
+        var speechEl = $('#speech');
+        if (speechEl && speechEl.textContent !== (pet.message || '...')) speechEl.textContent = pet.message || '...';
         return;
       }
     }

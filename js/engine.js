@@ -85,6 +85,11 @@
     bumpRanking(state, 'checkin', 1);
     daily.checkin = { itemId: itemId, at: now() };
     addLog(state, '🎁 Check-in diário: ganhou ' + item.emoji + ' ' + item.name + '.', 'good');
+    // Semana da Renovação: check-in rende a conquista Recomeço (e o título)
+    if (DATA.isRenewalWeek && DATA.isRenewalWeek(new Date(timestamp || now()))) {
+      unlock(state, 'renovacao');
+      unlock(state, 'title_renovacao');
+    }
     return { ok: true, msg: '🎁 Check-in: +1 ' + item.name + ' ' + item.emoji, item: item, itemId: itemId };
   }
 
@@ -301,6 +306,12 @@
         '👻 Cuidado com os fantasmas! Só brincando!',
         '🍬 Doces de Halloween são os melhores!',
         '🦇 Uhuuu! Adoro essa noite assustadora!'
+      ],
+      renovacao: [
+        '🌱 Semana da Renovação! Vamos criar novos hábitos!',
+        '✨ Ano novo, eu novo! Hoje eu treino mais.',
+        '🎯 Metas novas: bora cumprir todas!',
+        '💪 Recomeços são sempre uma boa ideia!'
       ],
       chuva: [
         '🌧️ Chuva! Que dia perfeito para ficar dentro de casa.',
@@ -836,7 +847,13 @@
 
   function sanitizeSave(raw) {
     if (!raw || raw.version !== 1 || !Array.isArray(raw.pets)) return null;
-    var pets = raw.pets.map(sanitizePet).filter(Boolean).slice(0, MAX_PETS);
+    var pets = raw.pets.map(function (rawPet) {
+      var pet = sanitizePet(rawPet);
+      // Marca xp corrompido no raw (para recuperação por conquista). Temporário:
+      // removido logo abaixo, nunca é persistido. xp=0 legítimo NÃO é corrompido.
+      if (pet) pet._xpCorrupted = !(rawPet && typeof rawPet.xp === 'number' && isFinite(rawPet.xp) && rawPet.xp >= 0);
+      return pet;
+    }).filter(Boolean).slice(0, MAX_PETS);
     if (!pets.length) return null;
     var state = defaultState();
     var settings = raw.settings || {};
@@ -874,6 +891,10 @@
     state.updatedAt = num(raw.updatedAt, now(), 0, Date.now() + 86400000);
     state.coins = Math.floor(num(raw.coins, 150, 0, 1000000000));
 
+    // Não herda o kit inicial do defaultState: o save carrega só o que foi
+    // salvo. Sem isso, itens usados (chave removida ao zerar) voltavam a cada
+    // load — elixir/remédio infinito. O kit inicial fica só no defaultState().
+    state.inventory = {};
     Object.keys(raw.inventory || {}).forEach(function (id) {
       var item = DATA.item(id);
       var quantity = Math.floor(num(raw.inventory[id], 0, 0, 999));
@@ -899,7 +920,10 @@
 
     state.pets.forEach(function (pet) {
       var minXp = state.achievements.level_10 ? 20 * 81 : state.achievements.level_5 ? 20 * 16 : 0;
-      if ((!isFinite(pet.xp) || pet.xp <= 0) && minXp > 0) pet.xp = minXp;
+      // Recupera o nível só quando o xp do save estava corrompido — nunca em
+      // bichinho novo (xp 0 legítimo), que começaria no nível 5/10 indevidamente.
+      if (pet._xpCorrupted && minXp > 0) pet.xp = minXp;
+      delete pet._xpCorrupted;
       pet.level = levelFromXp(pet.xp);
     });
 
@@ -1603,7 +1627,19 @@
     var date = new Date(time);
     var isXmasDay = DATA.isChristmasDay && DATA.isChristmasDay(date);
     var isNYWeek = DATA.isNewYearWeek && DATA.isNewYearWeek(date);
+    var isCarnivalW = DATA.isCarnivalWeek && DATA.isCarnivalWeek(date);
+    var isRenewalW = DATA.isRenewalWeek && DATA.isRenewalWeek(date);
     var visitor = null;
+
+    // Visitantes temáticos só aparecem na sua época; o resto é o pool genérico
+    function themedVisitors(flag) {
+      return DATA.VISITORS.filter(function (v) { return v[flag] === true; });
+    }
+    function genericVisitors() {
+      return DATA.VISITORS.filter(function (v) {
+        return !v.onlyChristmasDay && !v.onlyNewYearWeek && !v.onlyCarnivalWeek && !v.onlyRenewalWeek;
+      });
+    }
 
     // No dia de Natal, o Papai Noel é o visitante garantido
     if (isXmasDay) {
@@ -1611,19 +1647,26 @@
       if (visitor.id === 'papai_noel') state.totals.santaVisits = Math.floor(num(state.totals.santaVisits, 0, 0, 1000000) + 1);
     } else if (isNYWeek) {
       // Durante a semana do Ano Novo, visitantes trazem presentes temáticos
-      var nyPool = DATA.VISITORS.filter(function (v) { return v.onlyNewYearWeek === true; });
+      var nyPool = themedVisitors('onlyNewYearWeek');
       if (nyPool.length > 0) {
         visitor = pick(nyPool);
         if (visitor.id.indexOf('ano_novo') !== -1 || visitor.id.indexOf('estoura_fogos') !== -1) state.totals.santaVisits = Math.floor(num(state.totals.santaVisits, 0, 0, 1000000) + 1);
       } else {
-        visitor = pick(DATA.VISITORS.filter(function (v) { return !v.onlyChristmasDay; }));
+        visitor = pick(genericVisitors());
       }
+    } else if (isCarnivalW) {
+      // Semana do Carnaval: o Bloco de Carnaval passa cantando por aqui
+      var carnivalPool = themedVisitors('onlyCarnivalWeek');
+      visitor = carnivalPool.length > 0 ? pick(carnivalPool) : pick(genericVisitors());
+    } else if (isRenewalW) {
+      // Semana da Renovação: amigo especial celebra os recomeços
+      var renewalPool = themedVisitors('onlyRenewalWeek');
+      visitor = renewalPool.length > 0 ? pick(renewalPool) : pick(genericVisitors());
     } else {
       var chance = typeof roll === 'number' ? roll : Math.random();
       if (chance > 0.35) return null;
       // Nunca escolhe o Papai Noel fora do dia 25/12
-      var pool = DATA.VISITORS.filter(function (v) { return !v.onlyChristmasDay; });
-      visitor = pick(pool);
+      visitor = pick(genericVisitors());
     }
 
     var companion = DATA.companion(visitor.id);
@@ -1907,6 +1950,11 @@
       } else {
         result.msg = pet.name + ' equipou ' + item.name + ' ' + item.emoji;
       }
+      // Semana do Carnaval: usar o acessório Confete desbloqueia a conquista Folião
+      if (itemId === 'confete' && DATA.isCarnivalWeek && DATA.isCarnivalWeek(new Date())) {
+        unlock(state, 'carnaval_hat');
+        unlock(state, 'title_foliao');
+      }
     } else if (item.type === 'decor') {
       var previousDecor = decorItemFor(state.activeDecor);
       state.activeDecor = item.decor;
@@ -1946,9 +1994,13 @@
         addLog(state, pet.name + ' comeu ' + item.name + '.', 'good');
         pet.message = pick(traitLines(pet, 'feed').concat(['Nhm! Estava com fome!', 'Delicioso! 😋', 'Obrigado pela comida!']));
       // Conquistas sazonais - comida
-      if (DATA.isEaster && DATA.isEaster(new Date())) {
-        if (item.id === 'ovo_chocolate') unlock(state, 'easter_egg');
-        if (item.id === 'abobora' || item.id === 'candy') unlock(state, 'halloween_treat');
+      if (DATA.isEaster && DATA.isEaster(new Date()) && item.id === 'ovo_chocolate') {
+        unlock(state, 'easter_egg');
+        unlock(state, 'title_pascoa');
+      }
+      if (DATA.isHalloween && DATA.isHalloween(new Date()) && (item.id === 'abobora' || item.id === 'candy')) {
+        unlock(state, 'halloween_treat');
+        unlock(state, 'title_halloween');
       }
     } else if (item.type === 'toy') {
         pet.hunger = clamp(pet.hunger - 5, 0, 100);
@@ -1974,6 +2026,7 @@
     result.deltas = statDeltas(before, pet);
     if (item.id === 'champagne' && DATA.isNewYearWeek && DATA.isNewYearWeek(new Date())) {
       unlock(state, 'espumante');
+      unlock(state, 'title_ano_novo');
     }
     // Conquistas sazonais - gerações
     if (state.totals.generationCount >= 2) unlock(state, 'generation_2');
@@ -2178,6 +2231,9 @@
     var item = DATA.item(itemId);
     var qty = Math.max(1, Math.min(99, Number(quantity) || 1));
     if (!item) return { ok: false, msg: 'Item inválido.' };
+    // Item especial (preço 0, ex.: chapéu de Natal) não está à venda — evita
+    // comprar de graça e vender por 1🪙 em loop infinito de moedas.
+    if (!(item.price > 0)) return { ok: false, msg: item.name + ' é um item especial e não está à venda.' };
     var cost = item.price * qty;
     if (state.coins < cost) return { ok: false, msg: 'Moedas insuficientes! Você tem ' + state.coins + ' 🪙.' };
     state.coins -= cost;
@@ -2238,7 +2294,8 @@
     if (!item || !state.inventory[itemId]) return { ok: false, msg: 'Você não tem esse item.' };
     var owned = state.inventory[itemId];
     var amount = Math.min(qty, owned);
-    var refund = Math.max(1, Math.floor(item.price * 0.5)) * amount;
+    // Item especial (preço 0) não devolve moedas — fecha o loop de lucro.
+    var refund = (item.price > 0 ? Math.max(1, Math.floor(item.price * 0.5)) : 0) * amount;
     state.inventory[itemId] = owned - amount;
     if (state.inventory[itemId] <= 0) delete state.inventory[itemId];
     state.coins += refund;

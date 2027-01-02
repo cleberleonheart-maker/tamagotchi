@@ -41,7 +41,7 @@ test('catálogo possui espécies, itens, fases e conquistas', () => {
   assert.ok(D.ACHIEVEMENTS.length >= 38);
   assert.equal(D.WALKS.length, 8);
   assert.equal(D.GAMES.length, 9);
-  assert.equal(D.VISITORS.length, 8);
+  assert.equal(D.VISITORS.length, 10);
   assert.equal(D.COMPANIONS.length, 4);
   assert.equal(D.ENEMIES.length, 6);
   assert.equal(D.item('apple').name, 'Maçã');
@@ -382,7 +382,7 @@ test('sanitização corrige saves corrompidos e rejeita lixo', () => {
   assert.equal(state.pets[0].hunger, 0);
   assert.equal(state.pets[0].stageIndex, D.STAGES.length - 1);
   assert.equal(state.activeDecor, null);
-  assert.equal(state.inventory.apple, 3);
+  assert.equal(state.inventory.apple, undefined);
   assert.equal(state.inventory.nope, undefined);
   assert.equal(E.sanitizeSave({ version: 2, pets: [] }), null);
   assert.equal(E.sanitizeSave(null), null);
@@ -1728,6 +1728,145 @@ test('mensagem sazonal fica estável entre ticks (evita a tela piscar)', () => {
     if (first === null) first = pet.message;
     else assert.equal(pet.message, first, 'mensagem sazonal deve permanecer estável');
   }
+});
+
+test('load não ressuscita o kit inicial nem itens corrompidos', () => {
+  const raw = {
+    version: 1,
+    coins: 100,
+    inventory: { apple: 2, elixir: 1 },
+    pets: [{ speciesId: 'draco', name: 'Teste' }]
+  };
+  const state = E.sanitizeSave(raw);
+  assert.equal(state.inventory.apple, 2);
+  assert.equal(state.inventory.elixir, 1);
+  assert.equal(state.inventory.medicine, undefined, 'kit inicial não pode voltar no load');
+  assert.equal(state.inventory.soap, undefined);
+  // Consome o elixir até zerar (chave removida) e recarrega: não pode ressuscitar
+  delete state.inventory.elixir;
+  const reloaded = E.sanitizeSave(JSON.parse(JSON.stringify(state)));
+  assert.equal(reloaded.inventory.elixir, undefined);
+});
+
+test('item especial (preço 0) não pode ser comprado nem vendido por moedas', () => {
+  const state = fresh();
+  const bought = E.buy(state, 'santahat');
+  assert.equal(bought.ok, false);
+  assert.equal(state.inventory.santahat, undefined);
+  state.inventory.santahat = 1;
+  const coins = state.coins;
+  const sold = E.sell(state, 'santahat');
+  assert.equal(sold.ok, true);
+  assert.equal(state.coins, coins, 'vender item especial não pode render moedas');
+  assert.equal(state.inventory.santahat, undefined);
+});
+
+test('xp corrompido recupera nível; xp 0 legítimo não vira nível 5/10', () => {
+  const base = {
+    version: 1,
+    coins: 10,
+    achievements: { level_5: Date.now() },
+    pets: [{ speciesId: 'draco', name: 'Teste' }]
+  };
+  // xp ausente (save antigo/corrompido) com conquista level_5 → recupera para 320
+  const corrupted = E.sanitizeSave(JSON.parse(JSON.stringify(base)));
+  assert.equal(corrupted.pets[0].xp, 20 * 16);
+  assert.equal(corrupted.pets[0].level, E.levelFromXp(20 * 16));
+  // xp 0 legítimo (bichinho novo) → permanece 0 mesmo com a conquista
+  const legit = JSON.parse(JSON.stringify(base));
+  legit.pets[0].xp = 0;
+  const kept = E.sanitizeSave(legit);
+  assert.equal(kept.pets[0].xp, 0);
+  assert.equal(kept.pets[0].level, 1);
+  // sem conquista, xp corrompido não recebe recuperação
+  const semConquista = JSON.parse(JSON.stringify(base));
+  delete semConquista.achievements;
+  const semRecup = E.sanitizeSave(semConquista);
+  assert.equal(semRecup.pets[0].xp, 0);
+});
+
+test('Semana da Renovação: janela de 2 a 8 de janeiro', () => {
+  assert.equal(D.isRenewalWeek(new Date(2027, 0, 2)), true);
+  assert.equal(D.isRenewalWeek(new Date(2027, 0, 5)), true);
+  assert.equal(D.isRenewalWeek(new Date(2027, 0, 8)), true);
+  assert.equal(D.isRenewalWeek(new Date(2027, 0, 1)), false, '1º ainda é semana do ano novo');
+  assert.equal(D.isRenewalWeek(new Date(2027, 0, 9)), false);
+  assert.equal(D.isRenewalWeek(new Date(2027, 1, 2)), false);
+  assert.equal(D.eventForDay(new Date(2027, 0, 5)).id, 'renovacao');
+  // ofertas de hábitos saudáveis durante a semana
+  const deals = D.dealsForDay(new Date(2027, 0, 5)).map((deal) => deal.itemId);
+  assert.deepEqual(deals, ['milk', 'carrot', 'energy']);
+});
+
+test('Semana do Carnaval: 7 dias até a terça-feira de Carnaval', () => {
+  // Carnaval 2027 cai em 9/2 (terça-feira)
+  assert.equal(D.isCarnival(new Date(2027, 1, 9)), true);
+  assert.equal(D.isCarnival(new Date(2027, 1, 8)), false);
+  assert.equal(D.isCarnivalWeek(new Date(2027, 1, 3)), true);
+  assert.equal(D.isCarnivalWeek(new Date(2027, 1, 9)), true);
+  assert.equal(D.isCarnivalWeek(new Date(2027, 1, 2)), false);
+  assert.equal(D.isCarnivalWeek(new Date(2027, 1, 10)), false);
+  assert.equal(D.eventForDay(new Date(2027, 1, 6)).id, 'carnaval');
+  // ofertas de carnaval durante a semana toda
+  const deals = D.dealsForDay(new Date(2027, 1, 5)).map((deal) => deal.itemId);
+  assert.ok(deals.indexOf('confete') !== -1);
+});
+
+test('check-in na Semana da Renovação desbloqueia Recomeço', () => {
+  const state = fresh();
+  const time = new Date(2027, 0, 5, 12, 0).getTime();
+  const result = E.dailyCheckin(state, time);
+  assert.equal(result.ok, true);
+  assert.ok(state.achievements.renovacao);
+  assert.ok(state.achievements.title_renovacao);
+  // fora da semana não desbloqueia
+  const other = fresh();
+  E.dailyCheckin(other, new Date(2027, 0, 20, 12, 0).getTime());
+  assert.equal(other.achievements.renovacao, undefined);
+});
+
+test('equipar Confete na Semana do Carnaval desbloqueia Folião', () => {
+  const state = fresh();
+  state.inventory.confete = 1;
+  const original = D.isCarnivalWeek;
+  D.isCarnivalWeek = () => true;
+  try {
+    const result = E.useItem(state, 'confete');
+    assert.equal(result.ok, true);
+    assert.ok(state.achievements.carnaval_hat);
+    assert.ok(state.achievements.title_foliao);
+  } finally {
+    D.isCarnivalWeek = original;
+  }
+  // fora da semana do carnaval não desbloqueia (mock para não depender da data do CI)
+  const other = fresh();
+  other.inventory.confete = 1;
+  D.isCarnivalWeek = () => false;
+  try {
+    E.useItem(other, 'confete');
+  } finally {
+    D.isCarnivalWeek = original;
+  }
+  assert.equal(other.achievements.carnaval_hat, undefined);
+});
+
+test('visitantes temáticos só aparecem na sua época', () => {
+  function visitOn(month, day) {
+    const state = fresh();
+    const time = new Date(2027, month, day, 12, 0).getTime();
+    state.createdAt = time - 60 * 60 * 1000;
+    state.lastVisitAt = 0;
+    const result = E.checkVisitors(state, time, 0.1);
+    return result && result.visitor ? result.visitor : null;
+  }
+  const renew = visitOn(0, 5);
+  assert.ok(renew && renew.onlyRenewalWeek === true, 'semana da renovação traz o amigo da renovação');
+  const carnival = visitOn(1, 6);
+  assert.ok(carnival && carnival.onlyCarnivalWeek === true, 'semana do carnaval traz o bloco');
+  const generic = visitOn(4, 15);
+  assert.ok(generic, 'dia comum ainda tem visitante');
+  assert.ok(!generic.onlyNewYearWeek && !generic.onlyCarnivalWeek && !generic.onlyRenewalWeek && !generic.onlyChristmasDay,
+    'visitante genérico não pode ser temático');
 });
 
 console.log('\n' + passed + ' testes passaram.');

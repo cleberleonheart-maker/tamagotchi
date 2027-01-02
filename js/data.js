@@ -369,7 +369,9 @@
     { id: 'papai_noel', name: 'Papai Noel', emoji: '🎅', msg: 'deixou presentes sob o trono!', gift: { coins: 80, item: 'panettone', qty: 1 }, onlyChristmasDay: true },
     { id: 'amigo_ano_novo', name: 'Amigo do Ano Novo', emoji: '🎊', msg: 'trouxe espumante e confetes!', gift: { coins: 60, item: 'champagne', qty: 1 }, onlyNewYearWeek: true },
     { id: 'fada_ano_novo', name: 'Fada do Ano Novo', emoji: '🧚‍♀️', msg: 'deixou foguetes de celebração!', gift: { coins: 45, dust: 3, item: 'bell', qty: 1 }, onlyNewYearWeek: true },
-    { id: 'amigo_estoura_fogos', name: 'Amigo dos Fogos', emoji: '🎆', msg: 'veio estourar fogos e trouxe presentes!', gift: { coins: 70, sticker: true, item: 'cake', qty: 1 }, onlyNewYearWeek: true }
+    { id: 'amigo_estoura_fogos', name: 'Amigo dos Fogos', emoji: '🎆', msg: 'veio estourar fogos e trouxe presentes!', gift: { coins: 70, sticker: true, item: 'cake', qty: 1 }, onlyNewYearWeek: true },
+    { id: 'amigo_renovacao', name: 'Amigo da Renovação', emoji: '🌱', msg: 'veio recomeçar o ano com você!', gift: { coins: 50, item: 'carrot', qty: 2 }, onlyRenewalWeek: true },
+    { id: 'bloco_carnaval', name: 'Bloco de Carnaval', emoji: '🎭', msg: 'passou cantando e trouxe confetes!', gift: { coins: 55, item: 'confete', qty: 1 }, onlyCarnivalWeek: true }
   ];
 
   var COMPANIONS = [
@@ -447,7 +449,8 @@
 
   var NATAL_EVENT = { id: 'natal', name: 'Natal', emoji: '🎄', desc: 'Chapéu de natal nos bichinhos e companheiros. Dura até 25/12.', effect: {} };
   var ANO_NOVO_EVENT = { id: 'ano_novo', name: 'Ano Novo', emoji: '🎆', desc: 'Semana do ano novo: moedas em dobro e brilho no ar.', effect: { coins: 1.5 } };
-  var CARNAVAL_EVENT = { id: 'carnaval', name: 'Carnaval', emoji: '🎭', desc: 'Confetes no ar e minigames pagam +50% de moedas.', effect: { coins: 1.5 } };
+  var RENOVACAO_EVENT = { id: 'renovacao', name: 'Semana da Renovação', emoji: '🌱', desc: 'Semana de recomeços: felicidade cai mais devagar e há visitantes especiais.', effect: { happiness: 0.85 } };
+  var CARNAVAL_EVENT = { id: 'carnaval', name: 'Carnaval', emoji: '🎭', desc: 'Semana do Carnaval: confetes no ar e minigames pagam +50% de moedas.', effect: { coins: 1.5 } };
   var PASCOA_EVENT = { id: 'pascoa', name: 'Páscoa', emoji: '🐰', desc: 'Ovos de chocolate dão +50% de fome e felicidade.', effect: { food: 1.5, happiness: 1.5 } };
   var HALLOWEEN_EVENT = { id: 'halloween', name: 'Halloween', emoji: '🎃', desc: 'Doces dão +50% de felicidade e batalhas causam 25% mais dano.', effect: { happiness: 1.5, battle: 1.25 } };
 
@@ -465,6 +468,12 @@
     var d = date || new Date();
     // 26/12 até 1º/01 (semana do ano novo)
     return (d.getMonth() === 11 && d.getDate() >= 26) || (d.getMonth() === 0 && d.getDate() <= 1);
+  }
+
+  // Semana da Renovação: 2 a 8 de janeiro (recomeço do ano, depois do Réveillon)
+  function isRenewalWeek(date) {
+    var d = date || new Date();
+    return d.getMonth() === 0 && d.getDate() >= 2 && d.getDate() <= 8;
   }
 
   // Réveillon: véspera de ano novo (31/12)
@@ -510,11 +519,27 @@
     return d.getDate() === easter.getDate() && d.getMonth() === easter.getMonth() && d.getFullYear() === easter.getFullYear();
   }
 
-  function isCarnival(date) {
+  // Terça-feira de Carnaval: 47 dias antes da Páscoa
+  function carnivalDate(date) {
     var d = date || new Date();
     var easter = easterDate(d.getFullYear());
-    var carnival = new Date(easter.getTime() - 47 * 24 * 60 * 60 * 1000); // terça-feira de Carnaval
+    var carnival = new Date(easter.getFullYear(), easter.getMonth(), easter.getDate());
+    carnival.setDate(carnival.getDate() - 47);
+    return carnival;
+  }
+
+  function isCarnival(date) {
+    var d = date || new Date();
+    var carnival = carnivalDate(d);
     return d.getDate() === carnival.getDate() && d.getMonth() === carnival.getMonth() && d.getFullYear() === carnival.getFullYear();
+  }
+
+  // Semana do Carnaval: 7 dias até a terça-feira de Carnaval (inclusive)
+  function isCarnivalWeek(date) {
+    var d = date || new Date();
+    var index = dayIndex(d);
+    var carnivalIndex = dayIndex(carnivalDate(d));
+    return index >= carnivalIndex - 6 && index <= carnivalIndex;
   }
 
   function isHalloween(date) {
@@ -614,7 +639,8 @@
     }
     if (isChristmas(d) || isChristmasDay(d)) return NATAL_EVENT;
     if (isNewYearWeek(d)) return ANO_NOVO_EVENT;
-    if (isCarnival(d)) return CARNAVAL_EVENT;
+    if (isRenewalWeek(d)) return RENOVACAO_EVENT;
+    if (isCarnivalWeek(d)) return CARNAVAL_EVENT;
     if (isEaster(d)) return PASCOA_EVENT;
     if (isHalloween(d)) return HALLOWEEN_EVENT;
     // Seleção aleatória ponderada, consistente por dia
@@ -685,6 +711,7 @@
     { id: 'carnaval_hat', name: 'Folião', emoji: '🎭', desc: 'Use o acessório Confete no Carnaval.' },
     { id: 'easter_egg', name: 'Caça ao Ovo', emoji: '🍫', desc: 'Coma um Ovo de Chocolate na Páscoa.' },
     { id: 'halloween_treat', name: 'Doces ou Travessuras', emoji: '🎃', desc: 'Coma uma Abóbora ou Doce no Halloween.' },
+    { id: 'renovacao', name: 'Recomeço', emoji: '🌱', desc: 'Faça check-in durante a Semana da Renovação.' },
     { id: 'generation_2', name: 'Segunda Geração', emoji: '👶', desc: 'Crie um filho(a) do seu bichinho.' },
     { id: 'generation_5', name: 'Família Grande', emoji: '👨‍👩‍👧‍👦', desc: 'Alcance 5 gerações de bichinhos.' },
     { id: 'generation_10', name: 'Dinastia', emoji: '👑', desc: 'Alcance 10 gerações de bichinhos.' },
@@ -692,6 +719,7 @@
     { id: 'title_ano_novo', name: 'Ano Novo', emoji: '🍾', desc: 'Beba Espumante na semana do Ano Novo. Título: Ano Novo.' },
     { id: 'title_pascoa', name: 'Coelhinho', emoji: '🐰', desc: 'Coma um Ovo de Chocolate na Páscoa. Título: Coelhinho.' },
     { id: 'title_halloween', name: 'Assustador', emoji: '🎃', desc: 'Coma uma Abóbora ou Doce no Halloween. Título: Assustador.' },
+    { id: 'title_renovacao', name: 'Renovado', emoji: '🌱', desc: 'Faça check-in na Semana da Renovação. Título: Renovado.' },
     { id: 'title_sabio', name: 'Sábio', emoji: '🧙‍♂️', desc: 'Alcance o nível 10 com seu bichinho. Título: Sábio.' },
     { id: 'title_colecionador', name: 'Colecionador', emoji: '🐾', desc: 'Adote todas as espécies. Título: Colecionador.' },
     { id: 'title_perfeito', name: 'Perfeito', emoji: '💯', desc: 'Deixe todos os stats acima de 90. Título: Perfeito.' }
@@ -848,7 +876,14 @@
         { itemId: 'cake', discount: 35, price: Math.max(1, Math.ceil(72 * 0.65)), stock: 4 }
       ];
     }
-    if (isCarnival(d)) {
+    if (isRenewalWeek(d)) {
+      return [
+        { itemId: 'milk', discount: 35, price: Math.max(1, Math.ceil(38 * 0.65)), stock: 6 },
+        { itemId: 'carrot', discount: 30, price: Math.max(1, Math.ceil(18 * 0.7)), stock: 8 },
+        { itemId: 'energy', discount: 25, price: Math.max(1, Math.ceil(65 * 0.75)), stock: 4 }
+      ];
+    }
+    if (isCarnivalWeek(d)) {
       return [
         { itemId: 'confete', discount: 50, price: Math.max(1, Math.ceil(100 * 0.5)), stock: 5 },
         { itemId: 'champagne', discount: 30, price: Math.max(1, Math.ceil(120 * 0.7)), stock: 4 },
@@ -882,6 +917,21 @@
   }
 
   var CHANGES = [
+    {
+      version: 'v59',
+      title: 'Semana da Renovação, Semana do Carnaval e correções',
+      items: [
+        'Nova Semana da Renovação (2 a 8 de janeiro): felicidade cai mais devagar, visitante especial, ofertas de hábitos saudáveis e a conquista Recomeço ao fazer check-in.',
+        'O Carnaval agora dura a semana inteira: 7 dias até a terça-feira de Carnaval, com confetes no ar, minigames +50% de moedas, ofertas especiais e a conquista Folião ao equipar o acessório Confete.',
+        'Efeitos sazonais finalmente visíveis: fogos, confetes, ovos, abóboras e climas eram renderizados numa camada invisível (opacidade zero) e agora aparecem na tela.',
+        'Itens usados não voltam mais ao inventário após recarregar o jogo — acabou o elixir e o remédio infinito.',
+        'Itens especiais de preço zero (como o Chapéu de Natal) não podem ser comprados nem vendidos; o loop de moedas foi fechado.',
+        'Bichinhos novos com XP zero não sobem para o nível 5/10 indevidamente ao carregar saves antigos.',
+        'Minigame fogos de artifício: só pontua o foguete estourado por você; os que sobem sozinhos explodem sem ponto.',
+        'Conquistas sazonais corrigidas: Folião, Caça ao Ovo e Doces ou Travessuras (e os títulos correspondentes) agora desbloqueiam de verdade.',
+        'Timer de foco, cooldowns e balão de fala continuam atualizando a cada segundo mesmo quando o resto da tela não muda.'
+      ]
+    },
     {
       version: 'v58',
       title: 'Botão Banho corrigido: só conta itens de banho',
@@ -1113,7 +1163,7 @@
   ];
 
   global.TamaData = {
-    VERSION: 'v58',
+    VERSION: 'v59',
     CHANGES: CHANGES,
     STAGES: STAGES,
     SPECIES: SPECIES,
@@ -1170,7 +1220,10 @@
     isNewYearWeek: isNewYearWeek,
     isNewYearEve: isNewYearEve,
     isNewYearPartyWindow: isNewYearPartyWindow,
+    isRenewalWeek: isRenewalWeek,
     isCarnival: isCarnival,
+    isCarnivalWeek: isCarnivalWeek,
+    carnivalDate: carnivalDate,
     isEaster: isEaster,
     isHalloween: isHalloween,
     seededRandom: seededRandom,
